@@ -153,7 +153,9 @@ let lastSweepAt = 0;
 /** Approves every waiting store and rider whose profile is ready. Run by the order sweep cron. */
 export async function autoApproveReadyAccounts() {
   // The cron endpoint is open, so one server instance checks at most once a minute.
-  if (!autoApprovalEnabled() || Date.now() - lastSweepAt < 60_000) return { vendors: 0, riders: 0 };
+  if (!autoApprovalEnabled() || Date.now() - lastSweepAt < 60_000) {
+    return { vendors: 0, riders: 0, failed: 0 };
+  }
   lastSweepAt = Date.now();
   const [vendors, riders] = await Promise.all([
     prisma.vendor.findMany({
@@ -171,11 +173,18 @@ export async function autoApproveReadyAccounts() {
   ]);
   let approvedVendors = 0;
   let approvedRiders = 0;
+  // A check that crashed is not the same as "not ready yet": count it so the cron reports it.
+  let failed = 0;
+  const countFailure = (error: unknown) => {
+    failed += 1;
+    console.error("Automatic approval check failed.", error);
+    return false;
+  };
   for (const vendor of vendors) {
-    if (await autoApproveVendor(vendor.id).catch(() => false)) approvedVendors += 1;
+    if (await autoApproveVendor(vendor.id).catch(countFailure)) approvedVendors += 1;
   }
   for (const rider of riders) {
-    if (await autoApproveRider(rider.id).catch(() => false)) approvedRiders += 1;
+    if (await autoApproveRider(rider.id).catch(countFailure)) approvedRiders += 1;
   }
-  return { vendors: approvedVendors, riders: approvedRiders };
+  return { vendors: approvedVendors, riders: approvedRiders, failed };
 }

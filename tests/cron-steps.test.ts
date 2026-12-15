@@ -21,7 +21,7 @@ test("a step that throws is reported as failed, logged, and does not stop the jo
   }
 });
 
-test("a step's own count of unsent messages is carried through", async () => {
+test("a step's own count of failed items (unsent messages, crashed checks) is carried through", async () => {
   const { runCronStep } = await import("../src/lib/cron-steps");
   assert.deepEqual(await runCronStep("profileNudges", async () => ({ sent: 0, failed: 4 })), {
     step: "profileNudges",
@@ -50,7 +50,7 @@ test("all steps fine: ok true, HTTP 200", async () => {
       { step: "orderSweep", ok: true, failed: 0 },
       { step: "profileNudges", ok: true, failed: 0 },
     ]),
-    { status: 200, body: { ok: true, failedSteps: [], unsent: {} } },
+    { status: 200, body: { ok: true, failedSteps: [], failedItems: {} } },
   );
 });
 
@@ -61,7 +61,7 @@ test("messages that could not be sent: ok false but HTTP 200, with counts per st
       { step: "orderSweep", ok: true, failed: 0 },
       { step: "profileNudges", ok: true, failed: 3 },
     ]),
-    { status: 200, body: { ok: false, failedSteps: [], unsent: { profileNudges: 3 } } },
+    { status: 200, body: { ok: false, failedSteps: [], failedItems: { profileNudges: 3 } } },
   );
 });
 
@@ -75,7 +75,7 @@ test("a crashed step makes the job answer HTTP 500 and names the step", async ()
     ]),
     {
       status: 500,
-      body: { ok: false, failedSteps: ["orderSweep"], unsent: { profileNudges: 1 } },
+      body: { ok: false, failedSteps: ["orderSweep"], failedItems: { profileNudges: 1 } },
     },
   );
 });
@@ -116,10 +116,29 @@ test("reminders and order chases count messages that failed instead of dropping 
   assert.match(sweep, /reminders, escalations, failed \}/);
 });
 
-test("the scheduled GitHub run fails on a crash and warns about unsent messages", async () => {
+test("the scheduled GitHub run fails on a crash and warns about failed items", async () => {
   const workflow = await source(".github/workflows/order-sweep.yml");
   assert.match(workflow, /curl --fail /);
   assert.match(workflow, /https:\/\/www\.lethela\.co\.za\/api\/cron\/order-sweep/);
   assert.match(workflow, /jq -r '\.ok'/);
   assert.match(workflow, /::warning title=Order sweep::/);
+});
+
+test("approval emails count refused sends as failed, not sent, and keep their batch pacing", async () => {
+  const broadcast = await source("src/lib/approval-broadcast.ts");
+  // A refused email is reported as failed (it used to be counted as sent).
+  assert.match(broadcast, /return "failed";/);
+  assert.match(broadcast, /return \{ sent, failed \};/);
+  // Failed attempts still use up the batch and the gap, and an empty batch still ends the broadcast.
+  assert.match(broadcast, /attempted >= MAX_SENDS_PER_RUN/);
+  assert.match(broadcast, /if \(attempted === 0\) finished = true;/);
+  // The one retry per address is kept.
+  assert.match(broadcast, /retry:\$\{recipient\.email\}/);
+});
+
+test("automatic approval counts checks that crashed instead of treating them as not ready", async () => {
+  const approval = await source("src/lib/auto-approval.ts");
+  assert.doesNotMatch(approval, /autoApprove(Vendor|Rider)\([^)]*\)\.catch\(\(\) => false\)/);
+  assert.equal((approval.match(/\.catch\(countFailure\)/g) || []).length, 2);
+  assert.match(approval, /return \{ vendors: approvedVendors, riders: approvedRiders, failed \};/);
 });

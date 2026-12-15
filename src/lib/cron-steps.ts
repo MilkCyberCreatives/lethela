@@ -3,9 +3,10 @@
  * reported as success.
  *
  * - A step that throws is a crash: the job answers HTTP 500, so the GitHub Actions run fails.
- * - A step that finished but reports `failed > 0` (messages it could not send) is shown in the
- *   response with `ok: false`, still with HTTP 200, so a delivery problem (for example an
- *   unverified email domain) is visible without turning every scheduled run red.
+ * - A step that finished but reports `failed > 0` (messages it could not send, or single checks
+ *   that crashed) is listed under `failedItems` with `ok: false`, still with HTTP 200, so a
+ *   delivery problem (for example an unverified email domain) is visible without turning every
+ *   scheduled run red.
  *
  * The cron endpoints are open, so the response only carries step names and counts: never order,
  * store, rider or customer details. Full errors go to the server log.
@@ -40,12 +41,12 @@ export async function runCronStep(
 /** Turns step results into the response body and HTTP status of a scheduled job. */
 export function summarizeCronSteps(results: CronStepResult[]) {
   const failedSteps = results.filter((result) => !result.ok).map((result) => result.step);
-  const unsent = Object.fromEntries(
+  const failedItems = Object.fromEntries(
     results.filter((result) => result.failed > 0).map((result) => [result.step, result.failed]),
   ) as Record<string, number>;
-  const ok = failedSteps.length === 0 && Object.keys(unsent).length === 0;
+  const ok = failedSteps.length === 0 && Object.keys(failedItems).length === 0;
   return {
     status: failedSteps.length > 0 ? 500 : 200,
-    body: { ok, failedSteps, unsent },
+    body: { ok, failedSteps, failedItems },
   };
 }

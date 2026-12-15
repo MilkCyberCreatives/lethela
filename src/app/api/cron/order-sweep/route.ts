@@ -13,7 +13,7 @@ export const maxDuration = 60;
 // are chased even when nobody has a Lethela page open. It needs no secret: the
 // sweep runs at most once a minute, only sends messages that are due (each once
 // per order) and returns nothing about any order: only which steps failed and how many
-// messages could not be sent (see src/lib/cron-steps.ts). A step that crashes makes this
+// messages or checks failed (see src/lib/cron-steps.ts). A step that crashes makes this
 // answer 500, so the scheduled GitHub run fails instead of showing success.
 export async function GET() {
   // Stores and riders who finished their profile without pressing Submit go live here.

@@ -21,12 +21,12 @@ jobs:
     timeout-minutes: 2
     steps:
       # A crashed step answers HTTP 500, so curl --fail fails this run. Messages that could not be
-      # sent (for example while the email domain is unverified) answer 200 with "ok": false and
-      # show as a warning. The answer holds only step names and counts.
+      # sent (for example while the email domain is unverified) or single checks that crashed answer
+      # 200 with "ok": false and show as a warning. The answer holds only step names and counts.
       - name: Call the live site
         run: |
           body="$(curl --fail --silent --show-error --max-time 60 https://www.lethela.co.za/api/cron/order-sweep)"
           echo "$body"
           if [ "$(printf '%s' "$body" | jq -r '.ok')" != "true" ]; then
-            echo "::warning title=Order sweep::Some messages were not sent: $body"
+            echo "::warning title=Order sweep::Some messages or checks failed: $body"
           fi
