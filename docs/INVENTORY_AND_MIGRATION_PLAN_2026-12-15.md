@@ -117,3 +117,17 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   report success when a step crashes (HTTP 500 naming the step) and report unsent messages (`ok: false`,
   HTTP 200, counts only). This does **not** fix the email failure itself: `lethela.co.za` is still not
   verified in Resend, so reminders keep failing until the domain is verified (DNS and account owner needed).
+- 2026-12-15: Owner recorded a **bounded standing authorization** for autonomous development (see
+  `docs/CLAUDE_CODE_HANDOVER.md`). Budget stays zero; the push/merge/deploy hold on the cron fix remains.
+- 2026-12-15: Cron fix extended (local commits only): approval emails now report refused sends as `failed`
+  (they used to count as sent; the batch pacing is unchanged), and automatic approval counts crashed checks.
+  The response key is now `failedItems`. Checks: 268 tests, typecheck, lint (one old warning in
+  `scripts/order-journey-test.mjs`), format. On the built app with scratch SQLite: healthy `{"ok":true}` 200;
+  empty database `failedSteps:["orderSweep","autoApproval"]` 500. Real reminder code with a simulated
+  Resend 403 (scratch DB, all outside requests blocked): new code `{"sent":0,"failed":2}`, old code
+  `{"sent":0}`. Not run against production; the approval broadcast ended on 26 Oct 2026 by design, so its
+  change is checked by tests only.
+- 2026-12-15: **New blocker found (not caused by this change):** `next build` now stops with a Next.js
+  security error. `npm audit --omit=dev` reports Next.js 16.4.2 affected by 7 moderate advisories (fixed in
+  16.5.1) and `ws` with 1 high (fixed in 8.23.0). Any new production build will fail until upgraded; the
+  current live deployment is unaffected. Next: a separate upgrade branch with full checks.

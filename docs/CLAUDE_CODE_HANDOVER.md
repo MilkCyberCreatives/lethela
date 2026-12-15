@@ -29,11 +29,46 @@ Short, durable instructions for any future Claude Code session (or developer) on
   repo, Vercel project and database. Do not start transfers, trials, paid plans or paid invitations. Missing
   memberships must not block repository development.
 
+## Standing owner authorization (bounded; recorded 15 Dec 2026)
+
+The owner authorizes Claude to complete **authorized development work** on its own judgment, without asking
+about routine decisions:
+
+- **Allowed without asking:**
+
+  - inspect the repo and read-only service data;
+  - edit on isolated branches, commit locally, and prepare reviewable diffs or draft PRs;
+  - resolve ordinary, reversible blockers;
+  - install reputable development dependencies when needed;
+  - run meaningful tests with local or mock data, and fix failures.
+
+  Choose maintainable, low-cost solutions that keep data and other developers' work intact. Record decisions,
+  checks and open issues. Never invent business facts or claim success that wasn't verified. When one part is
+  blocked, carry on with independent work.
+
+- **Budget is zero for new services.** No paid upgrade, card-backed trial, purchase, subscription, or
+  ownership/database migration until the owner changes the budget decision. Production services, data, keys
+  and access are preserved.
+- **Still needs explicit confirmation, or the owner doing it:**
+  - new security-sensitive access grants;
+  - destructive production actions;
+  - live database cutovers;
+  - consequential financial or legal actions;
+  - messages to customers or anyone else (only within a scope the owner states explicitly);
+  - pushing a branch, merging to `main`, or deploying production, unless the owner has cleared that item.
+- **Not covered:** impersonating the owner; approving Claude's own security or permission dialogs; bypassing a
+  denied action; disabling approval or security controls. It is not approval for unknown future actions.
+  Follow the platform's mandatory approval and authentication rules.
+- **How to ask when it is necessary:** one concise, bundled request naming the exact action, the recipient or
+  resource, the permissions, the cost or risk, and a recommendation.
+- **Current hold (15 Dec 2026):** the reminder/cron reporting fix may be built, verified and committed locally.
+  Pushing it, merging to `main` and deploying to production wait for owner review.
+
 ## Standing rules
 
-1. Read-only by default. No deploys, database writes or migrations, provider changes, messages to
-   customers/vendors/riders, purchases, access grants or transfers without explicit owner approval for that
-   specific action.
+1. Read-only towards production by default. No deploys, production database writes or migrations, provider
+   changes, messages to customers/vendors/riders, purchases, access grants or transfers without explicit owner
+   approval for that specific action. Local development work is covered by the standing authorization above.
 2. Never print, commit or ask for secrets. Record env var **names** only.
 3. Pushing **any** branch may trigger a Vercel preview build on the Git-connected project. Ask before pushing.
 4. Cron routes (`/api/cron/*`) send messages and change records. Do not call them by hand.
