@@ -103,3 +103,17 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   `BANK_DATA_ENCRYPTION_KEY` and `NEXTAUTH_SECRET` must be preserved. Vercel docs: a project transfer
   reports `transferredStoreIds`/`resourceTransferErrors` for connected Marketplace stores.
   Still blocked: Viewer access to the Milk Cyber Vercel team; owners of all other providers unknown.
+- 2026-12-15: Runbooks commit `019d942` pushed with owner approval. No PR.
+- 2026-12-15: **Migration deferred for budget (owner decision).** No ownership transfers, database moves, paid
+  plans, trials, or invitations that need payment until funds are available. Development continues on
+  `MilkCyberCreatives/lethela` with the existing production hosting and database; existing access and keys
+  are kept. Owner's browser check (reported, not verified from this session): project
+  `prj_fQ9srYuFRdvq4rldmokUAL0S7TzN` is accessible to milkcybercreatives; deployment
+  `dpl_6tZbUmEC77a6avc5iCsPkwLEpUU5` is Ready; apex and www domains are verified; Marketplace Neon store
+  `lethela-postgres` is connected. The effective `DATABASE_URL` wiring is still unverified. Inviting a member
+  to the Lethela Hobby team opened a Pro Trial checkout, which was **not** completed. No transfer, invitation,
+  trial or database change happened. The runbooks in `docs/migration/` stay ready for later.
+- 2026-12-15: Code fix (local, not pushed): the scheduled order sweep and the daily reminder cron no longer
+  report success when a step crashes (HTTP 500 naming the step) and report unsent messages (`ok: false`,
+  HTTP 200, counts only). This does **not** fix the email failure itself: `lethela.co.za` is still not
+  verified in Resend, so reminders keep failing until the domain is verified (DNS and account owner needed).

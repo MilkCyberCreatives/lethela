@@ -25,6 +25,9 @@ Short, durable instructions for any future Claude Code session (or developer) on
   approval.
 - Every other provider (database, storage, Resend, Ozow, Twilio, Pusher, Sentry, Google, DNS) is unverified.
   See `docs/migration/01_SOURCE_OWNER_ACCESS_CHECKLIST.md`.
+- **Ownership migration is deferred for budget** (owner decision, 15 Dec 2026). Develop against the existing
+  repo, Vercel project and database. Do not start transfers, trials, paid plans or paid invitations. Missing
+  memberships must not block repository development.
 
 ## Standing rules
 
