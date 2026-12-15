@@ -262,10 +262,12 @@ async function loadNudgeHistory(): Promise<NudgeHistory> {
   return history;
 }
 
-async function sendNudge(account: NudgeAccount, number: number) {
+type NudgeOutcome = "sent" | "skipped" | "failed";
+
+async function sendNudge(account: NudgeAccount, number: number): Promise<NudgeOutcome> {
   const nudgeId = `${PROFILE_NUDGE_PREFIX}${number}`;
   const key = `email:${account.email}`;
-  if (!(await claimOrderNotification(nudgeId, key, "email"))) return false;
+  if (!(await claimOrderNotification(nudgeId, key, "email"))) return "skipped";
 
   const message = buildApprovalEmail({
     audience: account.audience,
@@ -287,7 +289,7 @@ async function sendNudge(account: NudgeAccount, number: number) {
     // Nothing went out, so try again on a later run.
     await releaseOrderNotification(nudgeId, key, "email").catch(() => null);
     await recordNudgeError(error).catch(() => null);
-    return false;
+    return "failed";
   }
 
   if (
@@ -297,24 +299,29 @@ async function sendNudge(account: NudgeAccount, number: number) {
   ) {
     await sendTwilioWhatsApp({ to: account.phone, body: message.whatsapp }).catch(() => null);
   }
-  return true;
+  return "sent";
 }
 
 let lastRunAt = 0;
 
-/** Sends the reminders that are due. Called by the order sweep and the daily onboarding cron. */
+/**
+ * Sends the reminders that are due. Called by the order sweep and the daily onboarding cron.
+ * `failed` counts reminders that were due but could not be emailed (they are retried on a later
+ * run, and the provider's error is kept for the live site check).
+ */
 export async function runProfileNudges(now = new Date()) {
   if (!profileNudgesEnabled() || !hasEmailChannel() || !isDaytimeInSouthAfrica(now)) {
-    return { sent: 0 };
+    return { sent: 0, failed: 0 };
   }
   // The order sweep endpoint is open, so one server instance runs at most once a minute.
-  if (Date.now() - lastRunAt < 60_000) return { sent: 0 };
+  if (Date.now() - lastRunAt < 60_000) return { sent: 0, failed: 0 };
   lastRunAt = Date.now();
   const startedAt = Date.now();
 
   const [accounts, history] = await Promise.all([loadNudgeAccounts(), loadNudgeHistory()]);
   const seen = new Set<string>();
   let sent = 0;
+  let failed = 0;
   for (const account of accounts) {
     if (sent >= MAX_SENDS_PER_RUN || Date.now() - startedAt > MAX_RUN_MS) break;
     if (seen.has(account.email)) continue;
@@ -322,10 +329,13 @@ export async function runProfileNudges(now = new Date()) {
     const past = history.get(account.email) || { sent: 0, lastSentAt: null };
     const number = dueNudgeNumber(account, past.sent, past.lastSentAt, now);
     if (!number) continue;
-    if (await sendNudge(account, number).catch(() => false)) {
+    const outcome = await sendNudge(account, number).catch((): NudgeOutcome => "failed");
+    if (outcome === "sent") {
       sent += 1;
       await new Promise((resolve) => setTimeout(resolve, GAP_BETWEEN_SENDS_MS));
+    } else if (outcome === "failed") {
+      failed += 1;
     }
   }
-  return { sent };
+  return { sent, failed };
 }

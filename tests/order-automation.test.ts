@@ -147,7 +147,7 @@ test("the order sweep runs from pages people keep open", async () => {
 
 test("the order sweep also runs on a schedule when no page is open", async () => {
   const route = await source("src/app/api/cron/order-sweep/route.ts");
-  assert.match(route, /await runOrderSweep\(\)/);
+  assert.match(route, /await runCronStep\("orderSweep", \(\) => runOrderSweep\(\)\)/);
   assert.doesNotMatch(route, /assigned|reminders|escalations/);
   const workflow = await source(".github/workflows/order-sweep.yml");
   assert.match(workflow, /cron: "\*\/5 \* \* \* \*"/);

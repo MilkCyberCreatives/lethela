@@ -90,22 +90,29 @@ async function chaseUnacceptedOffers(now: Date, since: Date) {
   });
   let widened = 0;
   let escalations = 0;
+  // Rider offers and admin alerts that threw; reported by the cron instead of disappearing.
+  let failed = 0;
+  const countFailure = (error: unknown) => {
+    failed += 1;
+    console.error("Order sweep rider offer or alert failed.", error);
+    return null;
+  };
   for (const order of waiting) {
-    let round = await offerOrder(order.id).catch(() => null);
+    let round = await offerOrder(order.id).catch(countFailure);
     if (!round?.firstOfferedAt) continue;
     const waited = now.getTime() - new Date(round.firstOfferedAt).getTime();
     if (round.wave < 2 && waited >= WIDEN_AFTER_MS) {
-      round = (await offerOrder(order.id, { widen: true }).catch(() => null)) || round;
+      round = (await offerOrder(order.id, { widen: true }).catch(countFailure)) || round;
       widened += 1;
     }
     if (waited >= NO_ACCEPT_ALERT_AFTER_MS) {
       if (await claimOrderNotification(order.id, "no-rider-accepted", "auto")) {
         escalations += 1;
-        await notifyAdminsOfOrder(order.id, "no-rider-accepted").catch(() => null);
+        await notifyAdminsOfOrder(order.id, "no-rider-accepted").catch(countFailure);
       }
     }
   }
-  return { widened, escalations };
+  return { widened, escalations, failed };
 }
 
 let automationRunsTable: Promise<unknown> | null = null;
@@ -181,18 +188,25 @@ export async function runOrderSweep(options: { force?: boolean } = {}) {
 
   let reminders = 0;
   let escalations = offers.escalations;
+  // Messages that were due but threw while sending. They stay claimed (each goes out once), so
+  // they are counted here for the cron response instead of disappearing.
+  let failed = offers.failed;
+  const countFailure = (error: unknown) => {
+    failed += 1;
+    console.error("Order sweep message failed.", error);
+  };
   for (const order of unaccepted) {
     const waited = now.getTime() - (order.paymentCallbackAt || order.createdAt).getTime();
     if (waited >= STORE_REMINDER_AFTER_MS) {
       if (await claimOrderNotification(order.id, "store-reminder", "auto")) {
         reminders += 1;
-        await remindStoreOfPaidOrder(order.id).catch(() => null);
+        await remindStoreOfPaidOrder(order.id).catch(countFailure);
       }
     }
     if (waited >= STORE_ESCALATE_AFTER_MS) {
       if (await claimOrderNotification(order.id, "store-slow", "auto")) {
         escalations += 1;
-        await notifyAdminsOfOrder(order.id, "store-slow").catch(() => null);
+        await notifyAdminsOfOrder(order.id, "store-slow").catch(countFailure);
       }
     }
   }
@@ -205,18 +219,18 @@ export async function runOrderSweep(options: { force?: boolean } = {}) {
     if (waited >= RIDER_REMINDER_AFTER_MS) {
       if (await claimOrderNotification(order.id, `rider-reminder:${riderId}`, "auto")) {
         reminders += 1;
-        await remindRiderOfPickup(order.id, riderId).catch(() => null);
+        await remindRiderOfPickup(order.id, riderId).catch(countFailure);
       }
     }
     if (waited >= RIDER_ESCALATE_AFTER_MS) {
       if (await claimOrderNotification(order.id, `rider-slow:${riderId}`, "auto")) {
         escalations += 1;
-        await notifyAdminsOfOrder(order.id, "rider-slow").catch(() => null);
+        await notifyAdminsOfOrder(order.id, "rider-slow").catch(countFailure);
       }
     }
   }
 
-  return { ran: true as const, widened: offers.widened, reminders, escalations };
+  return { ran: true as const, widened: offers.widened, reminders, escalations, failed };
 }
 
 /**
