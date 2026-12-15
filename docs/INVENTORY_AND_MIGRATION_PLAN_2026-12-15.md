@@ -151,3 +151,12 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - 2026-12-15: **Owner instruction recorded:** strict standing permission to always push, merge and deploy (see
   `docs/CLAUDE_CODE_HANDOVER.md`). Budget, ownership/database moves, security grants, destructive data actions
   and messages to people still need explicit confirmation.
+- 2026-12-15: **Merged and deployed.** #91 (security upgrade) squash-merged as `d07011a`. Vercel production
+  deploy succeeded and the live public pages answered 200. #92 (cron fix) was brought up to date with `main`
+  (its audit step then passed). With Validate, E2E and Vercel all green, it was squash-merged as `6388d3a`.
+  Vercel production deploy: **success**. Live checks after deploy: `/`, `/signin`, `/signup`, `/checkout`,
+  `/vendors/register`, `/rider`, `/search` 200; `/api/ops/health` 401 (protected, as expected). Cron routes
+  were **not** called by hand, because they send messages and change records. The new response shape
+  (`ok`, `failedSteps`, `failedItems`) will first show in the next scheduled GitHub "Order sweep" run. Until
+  lethela.co.za is verified in Resend, expect that run to log a warning about failed emails. That warning is
+  the intended fix working: failures are no longer hidden.
