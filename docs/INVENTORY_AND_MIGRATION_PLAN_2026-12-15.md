@@ -131,3 +131,11 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   security error. `npm audit --omit=dev` reports Next.js 16.4.2 affected by 7 moderate advisories (fixed in
   16.5.1) and `ws` with 1 high (fixed in 8.23.0). Any new production build will fail until upgraded; the
   current live deployment is unaffected. Next: a separate upgrade branch with full checks.
+- 2026-12-15: Security upgrade prepared on a **separate local branch** `claude/security-upgrade-next-16-5`
+  (commit `cafcc32`, based on `main`, independent of the cron fix; not pushed). Next.js and
+  eslint-config-next 16.4.2 → 16.5.1 (released 7 Dec; 16.5.2 came out 15 Dec 18:55 UTC and was not chosen
+  because it was hours old), ws 8.23.2, fast-uri 4.2.4, glob 13.0.7, terser 5.51.4. Checks: 257 tests,
+  typecheck, lint, format, `npm audit --omit=dev --audit-level=high` passes, CI-style build passes (no
+  security stop), local smoke test 10/10 with all outside requests blocked. Left: 5 moderate glob/minimatch
+  advisories via ESLint (dev) and Sentry's build-time plugin (needs Sentry 11, breaking). Not run: Playwright
+  e2e. Merge order suggestion: upgrade first, then the cron fix, each through its own PR and a preview.
