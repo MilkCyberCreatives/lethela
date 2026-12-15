@@ -139,3 +139,9 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   security stop), local smoke test 10/10 with all outside requests blocked. Left: 5 moderate glob/minimatch
   advisories via ESLint (dev) and Sentry's build-time plugin (needs Sentry 11, breaking). Not run: Playwright
   e2e. Merge order suggestion: upgrade first, then the cron fix, each through its own PR and a preview.
+- 2026-12-15: Both branches pushed with owner approval (`claude/laughing-cannon-aycaia` at `d22f23b`,
+  `claude/security-upgrade-next-16-5` at `cafcc32`). No PRs. GitHub CI runs only on PRs and `main`, so it did
+  not run. Vercel preview builds: both **succeeded**. **Correction:** the cron branch (still Next.js 16.4.2)
+  built on Vercel, so the local security stop does **not** block every new production build, as written above.
+  The advisories are still real (npm audit) and the upgrade is still recommended; it is no longer urgent for
+  deploys. Previews were not opened or tested.
