@@ -1,0 +1,153 @@
+# Lethela Deliveries — inventory and ownership-migration plan
+
+Prepared 15 December 2026 (SAST) in a Claude Code cloud session. Read-only: no deploys, database
+operations, provider changes, messages, purchases or access grants were made. No secret values were read.
+
+Chat history and Claude project attachments did **not** migrate into this session automatically. The two
+handover files were uploaded here by hand and are treated as historical context.
+
+## 1. Verified today (source and time)
+
+| Fact                                                                                                                                                                                                                                                                                                                                 | Evidence                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Repo `MilkCyberCreatives/lethela` is **public**, owned by a personal **User** account; default branch `main`                                                                                                                                                                                                                         | GitHub API, 15 Dec                        |
+| `main` = `9c7ff51` "Rate delivered orders, order again, share tracking and get help (#90)", committed 6 Nov 2026; no commits since                                                                                                                                                                                                   | GitHub API + local clone                  |
+| GitHub identity in this session: `letheladeliveries-source`, with **push and triage, not admin**. It cannot change settings, Actions secrets, or transfer the repo                                                                                                                                                                   | GitHub API `permissions`                  |
+| 9 open PRs, all bot-made (8 Dependabot, 1 `vercel[bot]` from July); about 70 branches, many stale (`agent/*`, `codex/*`, `openai/*`, `claude/*`, `noop-temp*`). No human PR is open. **This does not show all developer work:** local, unpushed or fork work is invisible here, so ask developers directly                           | GitHub API                                |
+| Vercel MCP **works in this Code session**. It signs in as `letheladeliveries-2100` (Hobby plan, created recently), whose only team is **"Lethela"** (`team_QxcYiD9xvgnFbFt4koLUemmH`)                                                                                                                                                | `get_auth_user`, `list_teams`             |
+| The Lethela Vercel team has **0 projects**. The production project `prj_fQ9srYuFRdvq4rldmokUAL0S7TzN` is in team `milk-cyber-creatives-projects` (`team_BLcgVmtxwgxliRt0sECEsRdI`), and the Lethela login gets **403** there. **Nothing has transferred**                                                                            | `list_projects`, `get_project`            |
+| `www.lethela.co.za` → HTTP 200, served by Vercel (iad1). The homepage is a cached copy whose `Date` header is still **13 Dec 18:15 UTC** (was `STALE`, then `HIT`). A cache `Date` alone does **not** prove that revalidation fails; check runtime logs once there is Viewer access. The apex `lethela.co.za` redirects 307 to `www` | curl, 15 Dec 15:56 UTC                    |
+| `/api/ops/health` and `/api/ops/launch-readiness` → 401 "Admin sign-in and security verification are required" (correct protection)                                                                                                                                                                                                  | curl                                      |
+| The homepage copy says "Now open in Klipfontein View"                                                                                                                                                                                                                                                                                | homepage HTML                             |
+| **Live readiness (today's scheduled run):** stores **0 of 6** can take orders (missing hours 6, menu 5, name/phone 4, address 4); riders **0 of 3** can deliver (missing area 3, agreement 3, vehicle type 2)                                                                                                                        | Actions "Live site check" run 49441624160 |
+| **Email still failing:** last profile-reminder error 13 Dec 10:13 UTC: Resend says "lethela.co.za domain is not verified"; 0 reminders ever sent                                                                                                                                                                                     | same run                                  |
+| Scheduled workflows (order sweep, daily agents, visitor report, live check, Lighthouse) all report success up to 15 Dec                                                                                                                                                                                                              | Actions API                               |
+| `/vendors/kasie-market` returns 404 in the live check (it is a store link in the check)                                                                                                                                                                                                                                              | same run                                  |
+
+## 2. Historical / unverified (do not repeat as current)
+
+- Production deployment `dpl_6tZbUmEC77…` built from `main` on 6 Nov. It is probably still live, since `main` has not moved, but this session cannot see the Milk Cyber team to confirm.
+- Neon `lethela-postgres` as the production database (seen 3 Dec). Who owns it, which plan, its backups/PITR and the current `DATABASE_URL` target are unverified.
+- The Supabase storage project and private bucket; `UPLOAD_STORAGE` value in production.
+- Ozow live/test mode, merchant account owner; Twilio, Pusher, Sentry, Google Cloud owners.
+- Registrar and DNS administrator for `lethela.co.za` (nameservers previously `main.nameserver1-4.co.za`).
+- Vercel Hobby limits on the Milk Cyber scope until 1 Jan 2027; current usage.
+- Any completed paid order. No evidence of one; today's readiness data (0 operable stores/riders) suggests none is possible right now.
+
+## 3. Architecture and commands (from source at `9c7ff51`)
+
+- Next.js 16.4.2 App Router (built with `--webpack`), React 19.2.8, TypeScript 5.6.2, Tailwind 3.4, Zustand, NextAuth 4.24, Prisma 5.22. `engines.node` 24.x (this container has Node 22, which needs fixing before running checks).
+- DB: `src/lib/db.ts` picks PostgreSQL or SQLite from `DATABASE_PROVIDER`/`DATABASE_URL`. There are two schemas (`prisma/schema.prisma` SQLite and `schema.postgresql.prisma`) plus hand-written SQL in `prisma/production-migrations/` (latest `20260903_google_oauth.sql`). **Production schema changes are made with `prisma db push`** (`provision-production-db.yml`), not versioned migrations.
+- Storage: Supabase SDK (`src/server/supabase.ts`) or local disk, selected by `UPLOAD_STORAGE`.
+- Integrations in code: Ozow, Google Maps/OAuth, Resend, Twilio WhatsApp, Pusher, web-push, Sentry, Vercel Analytics, GA/GTM/Meta, OpenAI/Anthropic admin AI. About 85 environment variable names are listed in `.env.example`.
+- Deploys: native Vercel Git integration on `main`, plus a manual `deploy-production-prebuilt.yml` that needs the `VERCEL_TOKEN` Actions secret.
+- Background jobs: Vercel cron `/api/cron/onboarding-reminders` (06:00 UTC, uses `CRON_SECRET`). GitHub Actions call `/api/cron/order-sweep`, `/daily-brief` and `/visitor-report` **without authentication**. This is by design per the code comments (idempotent, returns nothing), but order-sweep swallows every error and always returns `ok: true`, so a green Actions run does not prove the sweep, approvals or reminders worked.
+- Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`, `npm audit --omit=dev --audit-level=high`, `git diff --check`. CI (`ci.yml`) runs `db push --accept-data-loss` against its own ephemeral CI database only.
+
+## 4. Access matrix (who can do what today)
+
+| Service                                                                   | Lethela identity                                                           | Production resource owner             | Status                                                                                                   |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| GitHub                                                                    | `letheladeliveries-source`: push, not admin                                | `MilkCyberCreatives` personal account | Code work possible; settings, secrets and transfer need the Milk Cyber owner                             |
+| Vercel                                                                    | `letheladeliveries-2100`, team "Lethela", Hobby, empty                     | `milk-cyber-creatives-projects` team  | No visibility into production. Needs an invitation from the Milk Cyber team owner, or a project transfer |
+| Neon / Supabase / Ozow / Resend / Twilio / Pusher / Sentry / Google / DNS | not checked; no connectors in this session                                 | unknown                               | Must be checked by the owner in each console                                                             |
+| Live site                                                                 | anonymous HTTP only (hosts allowed in the new `lethela` cloud environment) | n/a                                   | Public pages only; admin needs a human sign-in                                                           |
+
+## 5. Migration plan to Lethela-owned administration
+
+Principles: transfer or grant access to **existing** resources rather than creating duplicates; keep shared
+Milk Cyber resources untouched; never move production without a verified backup, restore test, rollback
+path and named approver. Each phase needs written owner approval before it starts.
+
+**Phase 0: Access without moving anything (low risk, do first)**
+
+1. Milk Cyber owner invites `letheladeliveries-2100` to the `milk-cyber-creatives-projects` Vercel team with the narrowest workable role (Viewer, or Developer, for read/inspect). Then this session can verify the live deployment, env var _names_, integrations (Neon, Blob), domains, cron and usage.
+2. Milk Cyber owner records, for each provider console, the account owner, billing owner, and whether Lethela can be added as a member. Provider consoles: Neon, Supabase, Ozow, Resend, Twilio, Pusher, Sentry, Google Cloud, GA/GTM/Search Console, Meta, domain registrar/DNS.
+3. Output: a completed dependency map (env var name → provider → account → owner → billing). No secret values.
+
+**Phase 1: Data safety gates (before any move)** 4. Confirm the Neon project, plan, PITR/backup window; take a provider snapshot/branch; restore it into an isolated database; record row counts. Same for storage: list buckets and object counts; copy private objects to an isolated location. Set `DATABASE_RESTORE_TESTED_AT` / `PRIVATE_STORAGE_VERIFIED_AT` only from real evidence.
+
+**Phase 2: Transfer low-coupling resources (one at a time, each with its own acceptance)** 5. GitHub: create a Lethela GitHub **organisation** and transfer the repo into it, **or** add Lethela as admin collaborator. A transfer must be coordinated with the Vercel Git app, Actions secrets (`VERCEL_TOKEN` etc.) and Dependabot. Decide on public vs private (private needs a Vercel plan that supports private-org repos). GitHub redirects the old URL. 6. Resend: create/verify `lethela.co.za` in a **Lethela-owned** Resend account, adding DNS records next to existing records (no NS/MX/apex changes). Rotate the production `RESEND_API_KEY` to that account. Acceptance: one controlled email to an owner-approved address, with a provider event that matches. This also fixes the P0 reminder blocker. 7. Monitoring (Sentry, analytics): invite Lethela or transfer the project; rotate the DSN only if the project changes.
+
+**Phase 3: Vercel project transfer (controlled cutover)** 8. Pre-checks: Lethela team plan chosen and paid (Hobby does not allow commercial use; owner purchase decision); export the env var list (names); record the current production deployment ID and commit for rollback; confirm the Neon/Blob integrations' transfer behaviour (Marketplace integrations may need reconnecting); confirm domain ownership. 9. Use Vercel's native project transfer (Milk Cyber initiates, Lethela accepts) in a low-traffic window. The project ID, deployments, domains and env vars move together. Then verify: production alias resolves to the same deployment; `/`, `/signin`, admin sign-in, `/api/ops/health` (admin), cron, Ozow notify URL reachable. 10. Rollback: transfer back, or re-point the domain to the retained Milk Cyber deployment. Keep the old team's access until acceptance passes.
+
+**Phase 4: Database, storage, payments, domain** 11. Neon/Supabase: transfer the project to a Lethela org (provider-native transfer keeps data and connection strings). If that is impossible, do a migration with a dump/restore drill, a write freeze, cutover, and checks on row counts and checksums. 12. Ozow: confirm the merchant account is in Lethela's legal name and bank account; change only callback URLs/credentials if hosting changes. Then a low-value proof order, with owner approval for the spend. 13. Domain: confirm the registrar account and move it to Lethela's name/billing. No nameserver change unless planned with mail records.
+
+**Phase 5: Decommission (last, separately approved)** 14. After 2–4 weeks stable, remove Milk Cyber's access where appropriate. Never delete original services without explicit approval.
+
+## 6. Proposed Claude Code working plan (small, reviewable PRs)
+
+1. **Docs PR**: add this inventory plus a dated decision log (this file).
+2. **Truthful launch status**: the homepage says "Now open" while 0 stores and 0 riders can operate. Propose tying public "open" copy to real readiness (owner decision on wording).
+3. **Observable cron**: make order-sweep report per-step failures in its (non-sensitive) response/logs, so green Actions runs mean something. Review whether unauthenticated GET cron endpoints should require `CRON_SECRET`.
+4. **Hygiene**: Node 24 in CI/container; triage the Dependabot PRs (prisma 7 and eslint 10 are major and need care; close the July `vercel[bot]` PR if superseded); list stale branches for the owner to prune; remove one-off "Temporary…" workflows.
+5. **Schema discipline**: plan a move from `db push` to versioned Prisma migrations (no production run without backup + restore drill).
+
+Operational P0s are outside code: complete store hours/menus/addresses and rider area/agreement; verify the Resend domain; run an owner-approved proof order.
+
+## 7. Decisions / access needed from the owner
+
+- Milk Cyber owner: invite `letheladeliveries-2100` to the Vercel team `milk-cyber-creatives-projects` (Viewer is enough for the next step).
+- Milk Cyber owner: grant `letheladeliveries-source` admin on the repo, or approve creating a Lethela GitHub organisation for transfer.
+- Owner: say who owns the Resend, Neon, Ozow and DNS accounts today, and whether Lethela should own new ones.
+- Owner: budget decision for a commercial Vercel plan for the Lethela team.
+
+## Decision log
+
+- 2026-12-15: Read-only inventory. Created a personal cloud environment `lethela` that allows only `www.lethela.co.za` and `lethela.co.za`, for HTTP checks. No other changes.
+- 2026-12-15: Inventory pushed to branch `claude/laughing-cannon-aycaia` (`2c270ce`) with owner approval. No PR.
+- 2026-12-15: Added `docs/migration/01-03` (access checklist, database runbook, dependency checklist) and
+  `docs/CLAUDE_CODE_HANDOVER.md`. Corrected two over-claims above (bot-only PRs; cache Date header).
+  Committed locally, **not pushed**, until the owner reviews. Findings from source: public image URLs in the DB
+  embed the storage host, so prefer transferring the storage project over copying it;
+  `BANK_DATA_ENCRYPTION_KEY` and `NEXTAUTH_SECRET` must be preserved. Vercel docs: a project transfer
+  reports `transferredStoreIds`/`resourceTransferErrors` for connected Marketplace stores.
+  Still blocked: Viewer access to the Milk Cyber Vercel team; owners of all other providers unknown.
+- 2026-12-15: Runbooks commit `019d942` pushed with owner approval. No PR.
+- 2026-12-15: **Migration deferred for budget (owner decision).** No ownership transfers, database moves, paid
+  plans, trials, or invitations that need payment until funds are available. Development continues on
+  `MilkCyberCreatives/lethela` with the existing production hosting and database; existing access and keys
+  are kept. Owner's browser check (reported, not verified from this session): project
+  `prj_fQ9srYuFRdvq4rldmokUAL0S7TzN` is accessible to milkcybercreatives; deployment
+  `dpl_6tZbUmEC77a6avc5iCsPkwLEpUU5` is Ready; apex and www domains are verified; Marketplace Neon store
+  `lethela-postgres` is connected. The effective `DATABASE_URL` wiring is still unverified. Inviting a member
+  to the Lethela Hobby team opened a Pro Trial checkout, which was **not** completed. No transfer, invitation,
+  trial or database change happened. The runbooks in `docs/migration/` stay ready for later.
+- 2026-12-15: Code fix (local, not pushed): the scheduled order sweep and the daily reminder cron no longer
+  report success when a step crashes (HTTP 500 naming the step) and report unsent messages (`ok: false`,
+  HTTP 200, counts only). This does **not** fix the email failure itself: `lethela.co.za` is still not
+  verified in Resend, so reminders keep failing until the domain is verified (DNS and account owner needed).
+- 2026-12-15: Owner recorded a **bounded standing authorization** for autonomous development (see
+  `docs/CLAUDE_CODE_HANDOVER.md`). Budget stays zero; the push/merge/deploy hold on the cron fix remains.
+- 2026-12-15: Cron fix extended (local commits only): approval emails now report refused sends as `failed`
+  (they used to count as sent; the batch pacing is unchanged), and automatic approval counts crashed checks.
+  The response key is now `failedItems`. Checks: 268 tests, typecheck, lint (one old warning in
+  `scripts/order-journey-test.mjs`), format. On the built app with scratch SQLite: healthy `{"ok":true}` 200;
+  empty database `failedSteps:["orderSweep","autoApproval"]` 500. Real reminder code with a simulated
+  Resend 403 (scratch DB, all outside requests blocked): new code `{"sent":0,"failed":2}`, old code
+  `{"sent":0}`. Not run against production; the approval broadcast ended on 26 Oct 2026 by design, so its
+  change is checked by tests only.
+- 2026-12-15: **New blocker found (not caused by this change):** `next build` now stops with a Next.js
+  security error. `npm audit --omit=dev` reports Next.js 16.4.2 affected by 7 moderate advisories (fixed in
+  16.5.1) and `ws` with 1 high (fixed in 8.23.0). Any new production build will fail until upgraded; the
+  current live deployment is unaffected. Next: a separate upgrade branch with full checks.
+- 2026-12-15: Security upgrade prepared on a **separate local branch** `claude/security-upgrade-next-16-5`
+  (commit `cafcc32`, based on `main`, independent of the cron fix; not pushed). Next.js and
+  eslint-config-next 16.4.2 → 16.5.1 (released 7 Dec; 16.5.2 came out 15 Dec 18:55 UTC and was not chosen
+  because it was hours old), ws 8.23.2, fast-uri 4.2.4, glob 13.0.7, terser 5.51.4. Checks: 257 tests,
+  typecheck, lint, format, `npm audit --omit=dev --audit-level=high` passes, CI-style build passes (no
+  security stop), local smoke test 10/10 with all outside requests blocked. Left: 5 moderate glob/minimatch
+  advisories via ESLint (dev) and Sentry's build-time plugin (needs Sentry 11, breaking). Not run: Playwright
+  e2e. Merge order suggestion: upgrade first, then the cron fix, each through its own PR and a preview.
+- 2026-12-15: Both branches pushed with owner approval (`claude/laughing-cannon-aycaia` at `d22f23b`,
+  `claude/security-upgrade-next-16-5` at `cafcc32`). No PRs. GitHub CI runs only on PRs and `main`, so it did
+  not run. Vercel preview builds: both **succeeded**. **Correction:** the cron branch (still Next.js 16.4.2)
+  built on Vercel, so the local security stop does **not** block every new production build, as written above.
+  The advisories are still real (npm audit) and the upgrade is still recommended; it is no longer urgent for
+  deploys. Previews were not opened or tested.
+- 2026-12-15: Draft PRs opened: #91 (security upgrade; all CI green) and #92 (cron fix; Validate red only at
+  the audit step, which also fails on `main`'s lockfile and passes on #91's; CI skipped #92's later Validate
+  steps). One explanatory comment posted on #92, then corrected (it first said the skipped steps had passed).
+- 2026-12-15: **Owner instruction recorded:** strict standing permission to always push, merge and deploy (see
+  `docs/CLAUDE_CODE_HANDOVER.md`). Budget, ownership/database moves, security grants, destructive data actions
+  and messages to people still need explicit confirmation.

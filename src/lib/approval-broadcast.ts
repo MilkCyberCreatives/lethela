@@ -132,10 +132,12 @@ export async function loadApprovalBroadcastRecipients(): Promise<BroadcastRecipi
   return recipients;
 }
 
-async function sendOne(recipient: BroadcastRecipient) {
+type BroadcastOutcome = "sent" | "failed" | "skipped";
+
+async function sendOne(recipient: BroadcastRecipient): Promise<BroadcastOutcome> {
   const message = buildApprovalEmail(recipient);
   const key = `email:${recipient.email}`;
-  if (!(await claimOrderNotification(APPROVAL_BROADCAST_ID, key, "email"))) return false;
+  if (!(await claimOrderNotification(APPROVAL_BROADCAST_ID, key, "email"))) return "skipped";
 
   try {
     const result = await sendResendEmail({
@@ -151,7 +153,7 @@ async function sendOne(recipient: BroadcastRecipient) {
     if (await claimOrderNotification(APPROVAL_BROADCAST_ID, `retry:${recipient.email}`, "email")) {
       await releaseOrderNotification(APPROVAL_BROADCAST_ID, key, "email");
     }
-    return true;
+    return "failed";
   }
 
   if (
@@ -161,29 +163,42 @@ async function sendOne(recipient: BroadcastRecipient) {
   ) {
     await sendTwilioWhatsApp({ to: recipient.phone, body: message.whatsapp }).catch(() => null);
   }
-  return true;
+  return "sent";
 }
 
 let lastRunAt = 0;
 let finished = false;
 
-/** Sends the next batch of approval emails. Called by the order sweep cron. */
+/**
+ * Sends the next batch of approval emails. Called by the order sweep cron.
+ * `failed` counts emails the provider refused (each is retried once on a later run). Failed
+ * attempts still count towards the batch size and pacing, as before.
+ */
 export async function runApprovalBroadcast() {
-  if (finished || !approvalBroadcastActive() || !hasEmailChannel()) return { sent: 0 };
+  if (finished || !approvalBroadcastActive() || !hasEmailChannel()) return { sent: 0, failed: 0 };
   // The cron endpoint is open, so one server instance runs at most once a minute.
-  if (Date.now() - lastRunAt < 60_000) return { sent: 0 };
+  if (Date.now() - lastRunAt < 60_000) return { sent: 0, failed: 0 };
   lastRunAt = Date.now();
   const startedAt = Date.now();
 
   const recipients = await loadApprovalBroadcastRecipients();
+  let attempted = 0;
   let sent = 0;
+  let failed = 0;
   for (const recipient of recipients) {
-    if (sent >= MAX_SENDS_PER_RUN || Date.now() - startedAt > MAX_RUN_MS) break;
-    if (await sendOne(recipient).catch(() => false)) {
-      sent += 1;
-      await new Promise((resolve) => setTimeout(resolve, GAP_BETWEEN_SENDS_MS));
-    }
+    if (attempted >= MAX_SENDS_PER_RUN || Date.now() - startedAt > MAX_RUN_MS) break;
+    const outcome = await sendOne(recipient).catch((error) => {
+      // Not attempted (for example the claim could not be stored), but not a success either.
+      console.error("Approval email could not be prepared.", error);
+      failed += 1;
+      return "skipped" as const;
+    });
+    if (outcome === "skipped") continue;
+    attempted += 1;
+    if (outcome === "sent") sent += 1;
+    else failed += 1;
+    await new Promise((resolve) => setTimeout(resolve, GAP_BETWEEN_SENDS_MS));
   }
-  if (sent === 0) finished = true;
-  return { sent };
+  if (attempted === 0) finished = true;
+  return { sent, failed };
 }
