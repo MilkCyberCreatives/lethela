@@ -55,22 +55,49 @@ about routine decisions:
   - live database cutovers;
   - consequential financial or legal actions;
   - messages to customers or anyone else (only within a scope the owner states explicitly);
-  - pushing a branch, merging to `main`, or deploying production, unless the owner has cleared that item.
 - **Not covered:** impersonating the owner; approving Claude's own security or permission dialogs; bypassing a
   denied action; disabling approval or security controls. It is not approval for unknown future actions.
   Follow the platform's mandatory approval and authentication rules.
 - **How to ask when it is necessary:** one concise, bundled request naming the exact action, the recipient or
   resource, the permissions, the cost or risk, and a recommendation.
-- **Current hold (15 Dec 2026):** the reminder/cron reporting fix may be built, verified and committed locally.
-  Pushing it, merging to `main` and deploying to production wait for owner review.
+
+## STRICT standing permission: push, merge, deploy (owner instruction, 15 Dec 2026)
+
+The owner has given Claude **full permission to always push, merge and deploy** for this repository:
+
+- **Push** commits to any branch of `MilkCyberCreatives/lethela`, and open, update and mark ready pull requests.
+- **Merge** pull requests into `main`.
+- **Deploy** to production. Merging to `main` deploys through the Vercel Git integration.
+
+Do not ask the owner again before these actions. This replaces the earlier "hold for review" on the cron fix.
+
+How to use it (quality gates Claude applies to itself, not requests for permission):
+
+- Merge only when CI on the PR head is green and there is no merge conflict. Never skip, disable or weaken a
+  check or test to get green.
+- Keep each change in its own PR. Record the PR, merge commit and production result in the decision log.
+- After a production deploy, check the live site (`/`, `/signin`, and the next scheduled live check). If
+  production breaks, roll back by reverting the merge in a new PR right away and record it.
+
+Unchanged by this permission (still need the owner's explicit confirmation or action):
+
+- spending money: the budget for new services is zero (no paid plans, trials, purchases, subscriptions);
+- ownership transfers and database moves or cutovers (deferred for budget);
+- new security-sensitive access grants, and changes to production secrets or keys;
+- destructive production data actions (deleting data, resetting or pushing schema to the production database);
+- messages to customers, vendors, riders or anyone else outside an explicitly stated scope.
+
+Platform-mandated approvals and security controls still apply and are never bypassed.
 
 ## Standing rules
 
-1. Read-only towards production by default. No deploys, production database writes or migrations, provider
-   changes, messages to customers/vendors/riders, purchases, access grants or transfers without explicit owner
-   approval for that specific action. Local development work is covered by the standing authorization above.
+1. Code deploys via push/merge are covered by the strict standing permission above. Everything else towards
+   production stays read-only by default: no production database writes or migrations, provider changes,
+   messages to customers/vendors/riders, purchases, access grants or transfers without explicit owner approval
+   for that specific action.
 2. Never print, commit or ask for secrets. Record env var **names** only.
-3. Pushing **any** branch may trigger a Vercel preview build on the Git-connected project. Ask before pushing.
+3. Pushing any branch may trigger a Vercel preview build; merging to `main` deploys production. Both are
+   covered by the strict standing permission above: no need to ask, but apply its quality gates.
 4. Cron routes (`/api/cron/*`) send messages and change records. Do not call them by hand.
 5. Values that must never change during migration: see section A of
    `docs/migration/03_TRANSFER_DEPENDENCY_CHECKLIST.md` (`BANK_DATA_ENCRYPTION_KEY`, `NEXTAUTH_SECRET`, …).

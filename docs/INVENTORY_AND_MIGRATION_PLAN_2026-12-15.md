@@ -145,3 +145,9 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   built on Vercel, so the local security stop does **not** block every new production build, as written above.
   The advisories are still real (npm audit) and the upgrade is still recommended; it is no longer urgent for
   deploys. Previews were not opened or tested.
+- 2026-12-15: Draft PRs opened: #91 (security upgrade; all CI green) and #92 (cron fix; Validate red only at
+  the audit step, which also fails on `main`'s lockfile and passes on #91's; CI skipped #92's later Validate
+  steps). One explanatory comment posted on #92, then corrected (it first said the skipped steps had passed).
+- 2026-12-15: **Owner instruction recorded:** strict standing permission to always push, merge and deploy (see
+  `docs/CLAUDE_CODE_HANDOVER.md`). Budget, ownership/database moves, security grants, destructive data actions
+  and messages to people still need explicit confirmation.
