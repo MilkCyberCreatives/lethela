@@ -82,7 +82,11 @@ async function check(name, fn) {
         .slice(0, 2)
         .join(" ") || "error";
     results.push({ name, ok: false, detail: message });
-    console.log(`[FAIL] ${name} - ${message}`);
+    // Screenshot every open page so a failure can be seen, not just read.
+    const label = name.replace(/[^a-z0-9]+/gi, "-").slice(0, 40);
+    const pages = contexts.flatMap((context) => context.pages());
+    const files = await Promise.all(pages.map((page) => shot(page, `fail-${label}`)));
+    console.log(`[FAIL] ${name} - ${message}${files.length ? ` (screenshots: ${SHOTS})` : ""}`);
     return false;
   }
 }
@@ -902,14 +906,14 @@ await check("Order again refills the cart from the delivered order", async () =>
 await check("Admin sees the order in Operations", async () => {
   await go(admin, "/admin");
   await admin
-    .getByRole("button", { name: /^Operations$/ })
+    .getByRole("button", { name: /^Operations(, .+ to do)?$/ })
     .first()
     .click();
   await admin.waitForTimeout(2500);
   let text = await bodyText(admin);
   if (!text.includes(state.ozow.ref)) {
     await admin
-      .getByRole("button", { name: /^Orders$/ })
+      .getByRole("button", { name: /^Orders(, .+ to do)?$/ })
       .first()
       .click();
     await admin.waitForTimeout(2500);
@@ -1108,7 +1112,7 @@ await check("Guest tracking page shows Delivered", async () => {
 await check("Admin Customers lists the guest as Guest", async () => {
   await go(admin, "/admin");
   await admin
-    .getByRole("button", { name: /^Customers$/ })
+    .getByRole("button", { name: /^Customers(, .+ to do)?$/ })
     .first()
     .click();
   await admin.waitForTimeout(2500);
@@ -1463,7 +1467,9 @@ await check("Every admin section loads without errors", async () => {
   ];
   const visited = [];
   for (const name of sections) {
-    const button = admin.getByRole("button", { name: new RegExp(`^${name}$`) }).first();
+    const button = admin
+      .getByRole("button", { name: new RegExp(`^${name}(, (\\d+|more than 99) to do)?$`) })
+      .first();
     if (!(await button.isVisible().catch(() => false))) {
       visited.push(`${name}:missing`);
       continue;
