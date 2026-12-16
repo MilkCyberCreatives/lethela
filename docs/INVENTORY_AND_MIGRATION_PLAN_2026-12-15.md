@@ -172,3 +172,12 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   store, and `scripts/live-check.mjs` asserts that it returns 404. It is not a bug.
 - 2026-12-16: **Owner decision:** keep store listing and checkout as they are. Stores are not hidden when no
   rider is approved or online. Do not reopen this unless the owner asks.
+- 2026-12-16: #94 squash-merged as `e7db770` (admin "Shown to customers" / "Not shown to customers" with
+  reasons, plus decision-log entries). Vercel production deploy: success. In a headless browser, `/`, `/signin`,
+  `/checkout`, `/search` and `/rider` load (200). Plain `curl` from the cloud session now gets Vercel's Security
+  Checkpoint (403, `x-vercel-mitigated: challenge`). That is bot mitigation against this client, not an app
+  fault. Use a browser for future live checks. **Cron fix confirmed in production:** the scheduled "Order
+  sweep" run on 16 Dec 06:31 UTC returned `{"ok":false,"failedSteps":[],"failedItems":{"profileNudges":8}}`
+  and logged a warning. The 8 failed reminder emails, previously reported as success, are now visible. The
+  likely cause is the unverified lethela.co.za domain in Resend (owner action). This was inferred, not
+  re-checked today.
