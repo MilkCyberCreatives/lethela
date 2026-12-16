@@ -181,3 +181,22 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   and logged a warning. The 8 failed reminder emails, previously reported as success, are now visible. The
   likely cause is the unverified lethela.co.za domain in Resend (owner action). This was inferred, not
   re-checked today.
+- 2026-12-16: **Full inspection and end-to-end test.**
+  - **Live site (read only, GET requests only, mobile Chromium):** all 43 sitemap pages and 7 more linked
+    pages load (200). There were no console errors, failed requests, broken images or links, horizontal
+    overflow or images without alt text, and each page has one `h1`.
+  - **Local full order journey** (`scripts/run-order-journey-test.sh`: throwaway Postgres, simulated Ozow,
+    email and WhatsApp to a local catcher, all other outside hosts blocked): **55/55** passed. It covered
+    customer, guest, store, rider and admin. It included Ozow signature, amount and duplicate refusals,
+    server-side price checks, rider offers and first-accept, delivery, earnings, ratings, sign-up, password
+    reset, automatic approval, and every dashboard tab.
+  - **Fixed:**
+    - The test silently skipped the admin Products section whenever items were waiting: the badge count
+      changed the button's name.
+    - Dashboard badge counts read "Products1" to screen readers; on phone tabs the count was hidden from
+      them entirely. Both now read "Products 1 to do".
+    - A failed journey check now screenshots every open page.
+    - Non-breaking `npm audit fix` (semver moderate ReDoS; in-range Sentry, typescript-eslint and minimatch
+      updates). The journey test was rerun on the new lockfile.
+  - **Left as is:** the 5 remaining moderate advisories need breaking upgrades (Sentry 11, ESLint 10). The
+    unauthenticated cron routes are rate-limited and idempotent by design.
