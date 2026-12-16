@@ -72,8 +72,8 @@ function Badge({ value, inverted = false }: { value: number; inverted?: boolean 
       )}
     >
       <span aria-hidden="true">{value > 99 ? "99+" : value}</span>
-      {/* Screen readers (and tests) hear "Products, 3 to do" rather than "Products3". */}
-      <span className="sr-only">, {value > 99 ? "more than 99" : value} to do</span>
+      {/* Screen readers (and tests) hear "Products 3 to do" rather than "Products3". */}
+      <span className="sr-only">{value > 99 ? "more than 99" : value} to do</span>
     </span>
   );
 }
@@ -211,7 +211,7 @@ export default function DashboardShell({
         </span>
         <span className="max-w-full truncate">{item.shortLabel ?? item.label}</span>
         {item.badge ? (
-          <span className="sr-only">, {item.badge > 99 ? "more than 99" : item.badge} to do</span>
+          <span className="sr-only">{item.badge > 99 ? "more than 99" : item.badge} to do</span>
         ) : null}
       </>
     );

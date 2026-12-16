@@ -906,14 +906,14 @@ await check("Order again refills the cart from the delivered order", async () =>
 await check("Admin sees the order in Operations", async () => {
   await go(admin, "/admin");
   await admin
-    .getByRole("button", { name: /^Operations(, .+ to do)?$/ })
+    .getByRole("button", { name: /^Operations( .+ to do)?$/ })
     .first()
     .click();
   await admin.waitForTimeout(2500);
   let text = await bodyText(admin);
   if (!text.includes(state.ozow.ref)) {
     await admin
-      .getByRole("button", { name: /^Orders(, .+ to do)?$/ })
+      .getByRole("button", { name: /^Orders( .+ to do)?$/ })
       .first()
       .click();
     await admin.waitForTimeout(2500);
@@ -1112,7 +1112,7 @@ await check("Guest tracking page shows Delivered", async () => {
 await check("Admin Customers lists the guest as Guest", async () => {
   await go(admin, "/admin");
   await admin
-    .getByRole("button", { name: /^Customers(, .+ to do)?$/ })
+    .getByRole("button", { name: /^Customers( .+ to do)?$/ })
     .first()
     .click();
   await admin.waitForTimeout(2500);
@@ -1468,7 +1468,7 @@ await check("Every admin section loads without errors", async () => {
   const visited = [];
   for (const name of sections) {
     const button = admin
-      .getByRole("button", { name: new RegExp(`^${name}(, (\\d+|more than 99) to do)?$`) })
+      .getByRole("button", { name: new RegExp(`^${name}( (\\d+|more than 99) to do)?$`) })
       .first();
     if (!(await button.isVisible().catch(() => false))) {
       visited.push(`${name}:missing`);
