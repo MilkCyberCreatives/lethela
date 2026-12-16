@@ -158,6 +158,7 @@ type VendorApplication = {
   openDays?: number;
   ownerCanSignIn?: boolean;
   readiness?: ApprovalReadiness;
+  customerVisibility?: { shown: boolean; reasons: string[] } | null;
 };
 
 type ApprovalReadiness = { canApprove: boolean; missing: string[]; later: string[] };
@@ -2247,6 +2248,7 @@ export default function AdminPage() {
             const location = [vendor.address, area, vendor.city].filter(Boolean).join(", ");
             const cuisines = parseCuisine(vendor.cuisine);
             const readiness = vendor.readiness;
+            const visibility = vendor.customerVisibility;
             const approved = ["APPROVED", "ACTIVE"].includes(vendor.status);
             const blockedReason = approved
               ? "Already approved"
@@ -2269,7 +2271,11 @@ export default function AdminPage() {
                         ? "Waiting for approval"
                         : statusText(vendor.status)}
                     </StatusBadge>
-                    {approved ? (
+                    {approved && visibility ? (
+                      <StatusBadge tone={visibility.shown ? "success" : "warning"}>
+                        {visibility.shown ? "Shown to customers" : "Not shown to customers"}
+                      </StatusBadge>
+                    ) : approved ? (
                       <StatusBadge tone={vendor.isActive ? "success" : "neutral"}>
                         {vendor.isActive ? "Live" : "Not live"}
                       </StatusBadge>
@@ -2281,6 +2287,11 @@ export default function AdminPage() {
                   </div>
                 </div>
 
+                {approved && visibility && !visibility.shown ? (
+                  <p className="mx-4 mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 sm:mx-5">
+                    Customers can&apos;t see this store yet: {visibility.reasons.join("; ")}.
+                  </p>
+                ) : null}
                 {readiness && !approved && readiness.missing.length > 0 ? (
                   <p className="mx-4 mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 sm:mx-5">
                     Still needs: {readiness.missing.join(", ").toLowerCase()}.
