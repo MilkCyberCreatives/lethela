@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdminRequest } from "@/lib/admin-auth";
 import { getVendorReadiness } from "@/lib/vendor-readiness";
+import { getCustomerVisibility } from "@/lib/customer-visibility";
 
 const STATUS_VALUES = new Set([
   "DRAFT",
@@ -89,6 +90,7 @@ export async function GET(req: NextRequest) {
         province: true,
         status: true,
         isActive: true,
+        temporaryClosed: true,
         ownerId: true,
         kycIdUrl: true,
         kycProofUrl: true,
@@ -130,6 +132,38 @@ export async function GET(req: NextRequest) {
     pendingProducts.map((row) => [row.vendorId, row._count._all]),
   );
 
+  // Same item rule as the public store list (getHomeVendors): approved, in-stock, non-alcohol
+  // products or published, non-alcohol menu items.
+  const approvedIds = rows
+    .filter((row) => ["APPROVED", "ACTIVE"].includes(row.status))
+    .map((row) => row.id);
+  const [orderableProducts, orderableItems] = approvedIds.length
+    ? await Promise.all([
+        prisma.product.groupBy({
+          by: ["vendorId"],
+          where: {
+            vendorId: { in: approvedIds },
+            status: "APPROVED",
+            inStock: true,
+            isAlcohol: false,
+          },
+          _count: { _all: true },
+        }),
+        prisma.item.groupBy({
+          by: ["vendorId"],
+          where: { vendorId: { in: approvedIds }, draft: false, isAlcohol: false },
+          _count: { _all: true },
+        }),
+      ])
+    : [[], []];
+  const orderableByVendor = new Map<string, number>();
+  for (const row of [...orderableProducts, ...orderableItems]) {
+    orderableByVendor.set(
+      row.vendorId,
+      (orderableByVendor.get(row.vendorId) ?? 0) + row._count._all,
+    );
+  }
+
   // Readiness is worked out here so the list never sends banking details or password data.
   const items = rows.map(
     ({ bankName, bankAccountName, bankAccountNumber, owner, _count, ...vendor }) => {
@@ -142,8 +176,22 @@ export async function GET(req: NextRequest) {
         menuItemCount: _count.items,
         operatingHoursCount: _count.hours,
       });
+      const missing = readiness.checks
+        .filter((check) => check.required && !check.complete)
+        .map((check) => check.label);
+      const approved = ["APPROVED", "ACTIVE"].includes(vendor.status);
       return {
         ...vendor,
+        customerVisibility: approved
+          ? getCustomerVisibility({
+              name: vendor.name,
+              slug: vendor.slug,
+              isActive: vendor.isActive,
+              temporaryClosed: vendor.temporaryClosed,
+              missing,
+              orderableItemCount: orderableByVendor.get(vendor.id) ?? 0,
+            })
+          : null,
         hasBankAccount: Boolean(bankAccountNumber),
         productCount: _count.products,
         menuItemCount: _count.items,
@@ -152,9 +200,7 @@ export async function GET(req: NextRequest) {
         ownerCanSignIn: Boolean(owner?.passwordHash) || Boolean(owner?.accounts.length),
         readiness: {
           canApprove: readiness.canSubmit,
-          missing: readiness.checks
-            .filter((check) => check.required && !check.complete)
-            .map((check) => check.label),
+          missing,
           later: readiness.checks
             .filter((check) => !check.required && !check.complete)
             .map((check) => check.label),
