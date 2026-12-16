@@ -170,3 +170,5 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   could pay for an order no rider can deliver (the order sweep then alerts admins). No live effect today
   because no store is listed. **Correction:** the `/vendors/kasie-market` 404 is expected. It is a demo seed
   store, and `scripts/live-check.mjs` asserts that it returns 404. It is not a bug.
+- 2026-12-16: **Owner decision:** keep store listing and checkout as they are. Stores are not hidden when no
+  rider is approved or online. Do not reopen this unless the owner asks.
