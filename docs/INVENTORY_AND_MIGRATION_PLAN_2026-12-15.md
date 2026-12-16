@@ -172,3 +172,31 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   store, and `scripts/live-check.mjs` asserts that it returns 404. It is not a bug.
 - 2026-12-16: **Owner decision:** keep store listing and checkout as they are. Stores are not hidden when no
   rider is approved or online. Do not reopen this unless the owner asks.
+- 2026-12-16: #94 squash-merged as `e7db770` (admin "Shown to customers" / "Not shown to customers" with
+  reasons, plus decision-log entries). Vercel production deploy: success. In a headless browser, `/`, `/signin`,
+  `/checkout`, `/search` and `/rider` load (200). Plain `curl` from the cloud session now gets Vercel's Security
+  Checkpoint (403, `x-vercel-mitigated: challenge`). That is bot mitigation against this client, not an app
+  fault. Use a browser for future live checks. **Cron fix confirmed in production:** the scheduled "Order
+  sweep" run on 16 Dec 06:31 UTC returned `{"ok":false,"failedSteps":[],"failedItems":{"profileNudges":8}}`
+  and logged a warning. The 8 failed reminder emails, previously reported as success, are now visible. The
+  likely cause is the unverified lethela.co.za domain in Resend (owner action). This was inferred, not
+  re-checked today.
+- 2026-12-16: **Full inspection and end-to-end test.**
+  - **Live site (read only, GET requests only, mobile Chromium):** all 43 sitemap pages and 7 more linked
+    pages load (200). There were no console errors, failed requests, broken images or links, horizontal
+    overflow or images without alt text, and each page has one `h1`.
+  - **Local full order journey** (`scripts/run-order-journey-test.sh`: throwaway Postgres, simulated Ozow,
+    email and WhatsApp to a local catcher, all other outside hosts blocked): **55/55** passed. It covered
+    customer, guest, store, rider and admin. It included Ozow signature, amount and duplicate refusals,
+    server-side price checks, rider offers and first-accept, delivery, earnings, ratings, sign-up, password
+    reset, automatic approval, and every dashboard tab.
+  - **Fixed:**
+    - The test silently skipped the admin Products section whenever items were waiting: the badge count
+      changed the button's name.
+    - Dashboard badge counts read "Products1" to screen readers; on phone tabs the count was hidden from
+      them entirely. Both now read "Products 1 to do".
+    - A failed journey check now screenshots every open page.
+    - Non-breaking `npm audit fix` (semver moderate ReDoS; in-range Sentry, typescript-eslint and minimatch
+      updates). The journey test was rerun on the new lockfile.
+  - **Left as is:** the 5 remaining moderate advisories need breaking upgrades (Sentry 11, ESLint 10). The
+    unauthenticated cron routes are rate-limited and idempotent by design.
