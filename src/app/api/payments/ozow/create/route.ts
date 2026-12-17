@@ -1,3 +1,4 @@
+import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
 // /src/app/api/payments/ozow/create/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/server/db";
@@ -97,6 +98,10 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
       { ok: false, error: "Too many checkout requests. Please try again shortly." },
       { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } },
     );
+  }
+
+  if (isOrderingPaused()) {
+    return NextResponse.json({ ok: false, error: ORDERING_PAUSED_MESSAGE }, { status: 503 });
   }
 
   const requestOrigin = req.nextUrl.origin;
