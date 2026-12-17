@@ -403,6 +403,19 @@ export default function ProductsManager() {
                     </span>
                   ) : null}
                 </div>
+                <label className="grid gap-1 text-xs text-slate-600">
+                  Or paste a photo link from Open Food Facts (uses no storage)
+                  <input
+                    className={dashField.input}
+                    type="url"
+                    inputMode="url"
+                    placeholder="https://images.openfoodfacts.org/…"
+                    value={form.image.startsWith("http") ? form.image : ""}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, image: event.target.value.trim() }))
+                    }
+                  />
+                </label>
                 {form.image ? (
                   <div className="overflow-hidden rounded-lg border border-slate-200 bg-slate-50 sm:max-w-xs">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

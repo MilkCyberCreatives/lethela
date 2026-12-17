@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ProductImageSchema } from "@/lib/product-images";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { describeSpellingFixes, tidyProductName } from "@/lib/product-name-spelling";
@@ -25,7 +26,7 @@ const ItemInputSchema = z.object({
   description: z.string().trim().max(1000).nullable().optional(),
   priceCents: z.number().int().min(100).max(2_000_000),
   tags: z.array(z.string().trim().min(1).max(32)).max(12).default([]),
-  image: z.string().trim().max(1000).nullable().optional(),
+  image: ProductImageSchema,
   isAlcohol: z.boolean().default(false),
   draft: z.boolean().optional(),
 });

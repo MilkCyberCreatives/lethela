@@ -262,3 +262,21 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   fine; Search Console tag not set. All Google steps are owner actions (Lethela's Google account).
 - #99 merged and deployed; Klipfontein Tavern's 56 product names corrected in place, still awaiting
   admin approval.
+
+### 17 Dec 2026: built-in photo storage and photo links
+
+- Found: every upload on the live site failed ("Upload failed") and no uploaded photo existed anywhere,
+  so storage (Supabase) was never working. Cause not visible without the Vercel/Supabase accounts.
+- Owner decision: build storage into Lethela's own database, no paid services.
+- Uploads now go to the `app_stored_files` table by default in production (`UPLOAD_STORAGE` unset or
+  `database`). Photos are shrunk to WebP (max 1200 px, documents 2200 px) with metadata, including
+  phone location, removed. Public photos are served at `/media/...` with year-long caching; private
+  documents only through `/api/files` with the existing access checks.
+- The app creates the table itself on first use (additive, `CREATE TABLE IF NOT EXISTS`); the same
+  SQL is in `prisma/production-migrations/20261217_stored_files.sql`. The table is in both Prisma
+  schemas so a future `db push` keeps it. Checked on a local Postgres: the created table matches the schema.
+- Photo links: products and menu items may use a photo link from Open Food Facts instead of an
+  upload (no storage used). Other websites are refused. Linked photos show a credit on the product
+  page; the terms page has a Photo credits section.
+- If uploads still fail after deploy: production may have `UPLOAD_STORAGE=supabase` set; change it
+  to `database` in Vercel and redeploy.

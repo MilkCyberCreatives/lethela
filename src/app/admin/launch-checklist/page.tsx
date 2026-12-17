@@ -37,7 +37,7 @@ function productionDatabaseReady() {
 }
 
 function durableStorageReady() {
-  if (storageProvider() === "supabase") return true;
+  if (storageProvider() === "supabase" || storageProvider() === "database") return true;
   return (
     storageProvider() === "local" &&
     configured("STORAGE_LOCAL_DIR") &&

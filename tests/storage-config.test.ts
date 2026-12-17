@@ -129,3 +129,28 @@ test("Supabase remains the durable provider on Vercel", () => {
     assert.equal(hasPrivateStorageConfig(), true);
   });
 });
+
+test("Production stores uploads in Lethela's own database by default", () => {
+  withCleanStorageEnv(() => {
+    process.env.VERCEL = "1";
+    assert.equal(storageProvider(), "database");
+    assert.equal(hasPrivateStorageConfig(), true);
+  });
+});
+
+test("The database is used in production even when old Supabase settings remain", () => {
+  withCleanStorageEnv(() => {
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role";
+    process.env.SUPABASE_STORAGE_BUCKET = "public-uploads";
+    assert.equal(storageProvider(), "database");
+  });
+});
+
+test("UPLOAD_STORAGE=database chooses the built-in storage anywhere", () => {
+  withCleanStorageEnv(() => {
+    process.env.NODE_ENV = "development";
+    process.env.UPLOAD_STORAGE = "database";
+    assert.equal(storageProvider(), "database");
+  });
+});

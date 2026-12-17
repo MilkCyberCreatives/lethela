@@ -135,6 +135,31 @@ export default function TermsPage() {
         </p>
       </Section>
 
+      <Section title="Photo credits">
+        <p>
+          Some product photos come from{" "}
+          <a
+            href="https://world.openfoodfacts.org"
+            className="underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Food Facts
+          </a>{" "}
+          contributors and are shared under the{" "}
+          <a
+            href="https://creativecommons.org/licenses/by-sa/3.0/"
+            className="underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Creative Commons Attribution-ShareAlike licence
+          </a>
+          . Lethela has cropped or rotated some of them. Product names and brands belong to their
+          owners.
+        </p>
+      </Section>
+
       <Section title="ECTA notice, liability and governing law">
         <p>
           These website terms form part of the site notice for purposes of South African electronic
