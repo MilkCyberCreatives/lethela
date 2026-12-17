@@ -421,7 +421,8 @@ async function openAIModerate(text: string): Promise<ModerationResult> {
 }
 
 function mockModerate(text: string): ModerationResult {
-  const banned = /(weapons|illegal drugs|hate|explicit sexual)/i;
+  // Whole words only, so names such as "Chateau" (which contains "hate") are not refused.
+  const banned = /\b(weapons?|illegal drugs|hate|explicit sexual)\b/i;
   if (banned.test(text)) return { ok: true, allowed: false, reasons: ["Prohibited content"] };
   return { ok: true, allowed: true };
 }

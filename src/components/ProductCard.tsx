@@ -38,13 +38,16 @@ export default function ProductCard({
   return (
     <div className="overflow-hidden rounded-2xl border border-white/10 bg-lethela-secondary transition">
       {p.image ? (
-        <Link href={`/products/${encodeURIComponent(p.id)}`} className="relative block h-40 w-full">
+        <Link
+          href={`/products/${encodeURIComponent(p.id)}`}
+          className="relative block h-40 w-full bg-white"
+        >
           <Image
             src={p.image}
             alt={p.name}
             fill
             sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-            className="object-cover"
+            className="object-contain p-2"
           />
         </Link>
       ) : (

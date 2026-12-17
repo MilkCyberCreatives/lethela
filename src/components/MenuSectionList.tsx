@@ -51,13 +51,13 @@ export default function MenuSectionList({
               >
                 <div className="flex min-w-0 items-start gap-3 sm:pr-3">
                   {it.image ? (
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg">
+                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white">
                       <Image
                         src={it.image}
                         alt={it.name}
                         fill
                         sizes="64px"
-                        className="object-cover"
+                        className="object-contain p-1"
                       />
                     </div>
                   ) : null}

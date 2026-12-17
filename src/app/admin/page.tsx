@@ -2560,13 +2560,13 @@ export default function AdminPage() {
                     const saving = savingKey === `product:${product.id}` || bulkSaving;
                     return (
                       <li key={product.id} className="flex gap-3 px-4 py-4 sm:px-5">
-                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white">
                           {product.image ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={product.image}
                               alt=""
-                              className="h-full w-full object-cover"
+                              className="h-full w-full object-contain p-1"
                               loading="lazy"
                             />
                           ) : (

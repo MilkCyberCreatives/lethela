@@ -24,7 +24,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
     <article className="snap-start overflow-hidden rounded-xl border border-white/10 bg-white/[0.045] transition hover:border-lethela-primary/50">
       <Link
         href={`/products/${encodeURIComponent(product.id)}`}
-        className="relative block aspect-[4/3] w-full bg-white/10"
+        className={`relative block aspect-[4/3] w-full ${product.image ? "bg-white" : "bg-white/10"}`}
       >
         {product.image ? (
           <Image
@@ -32,7 +32,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
             alt={product.name}
             fill
             sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw"
-            className="object-cover"
+            className="object-contain p-3"
           />
         ) : null}
       </Link>
