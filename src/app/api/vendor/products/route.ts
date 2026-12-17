@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { describeSpellingFixes, tidyProductName } from "@/lib/product-name-spelling";
 import { aiModerateProduct } from "@/lib/ai";
 import { requireVendorAccount } from "@/lib/authz";
 import {
@@ -70,7 +71,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = parsed.data;
+    // New products get their spelling fixed. Editing a name later keeps exactly what is typed,
+    // so a store can always undo a fix it does not want.
+    const tidied = tidyProductName(parsed.data.name);
+    const body = { ...parsed.data, name: tidied.name };
     if (body.isAlcohol && !(await hasCurrentLiquorLicence(vendorId))) {
       return NextResponse.json({ ok: false, error: LIQUOR_LICENCE_REQUIRED }, { status: 403 });
     }
@@ -113,7 +117,12 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json({ ok: true, product });
+    return NextResponse.json({
+      ok: true,
+      product,
+      spellingFixes: tidied.fixes,
+      spellingNote: describeSpellingFixes(tidied.fixes),
+    });
   } catch (error: any) {
     return NextResponse.json(
       { ok: false, error: error.message || "Failed to create product" },

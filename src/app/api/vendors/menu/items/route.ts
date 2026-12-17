@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { describeSpellingFixes, tidyProductName } from "@/lib/product-name-spelling";
 import { requireVendorAccount } from "@/lib/authz";
 import {
   LIQUOR_LICENCE_REQUIRED,
@@ -68,6 +69,7 @@ export async function POST(req: Request) {
     }
 
     await ensureSectionOwner(vendorId, parsed.data.sectionId);
+    const tidied = tidyProductName(parsed.data.name);
 
     // Liquor may be saved as a draft, but only shows to customers with a current licence.
     if (parsed.data.isAlcohol && !parsed.data.draft && !(await hasCurrentLiquorLicence(vendorId))) {
@@ -78,7 +80,7 @@ export async function POST(req: Request) {
       data: {
         vendorId,
         sectionId: parsed.data.sectionId,
-        name: parsed.data.name,
+        name: tidied.name,
         description: parsed.data.description || null,
         priceCents: parsed.data.priceCents,
         tags: JSON.stringify(parsed.data.tags),
@@ -94,6 +96,8 @@ export async function POST(req: Request) {
         ...item,
         tags: parsed.data.tags,
       },
+      spellingFixes: tidied.fixes,
+      spellingNote: describeSpellingFixes(tidied.fixes),
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Failed to create menu item.";

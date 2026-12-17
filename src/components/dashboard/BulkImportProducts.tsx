@@ -107,7 +107,11 @@ export default function BulkImportProducts() {
         const createJson = await createResponse.json();
         setLog(
           (current) =>
-            `${current}Imported ${row.name}: ${createJson.ok ? "ok" : createJson.error}\n`,
+            `${current}Imported ${row.name}: ${
+              createJson.ok
+                ? `ok${createJson.spellingNote ? ` (${createJson.spellingNote})` : ""}`
+                : createJson.error
+            }\n`,
         );
       }
       setLog((current) => `${current}Import completed.`);

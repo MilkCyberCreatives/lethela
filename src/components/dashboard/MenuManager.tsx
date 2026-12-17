@@ -238,7 +238,11 @@ export default function MenuManager() {
       const currentSectionId = itemForm.sectionId;
       resetItemForm(currentSectionId);
       await load();
-      setStatus(editingItemId ? "Menu item updated." : "Menu item created.");
+      setStatus(
+        editingItemId
+          ? "Menu item updated."
+          : `Menu item created.${json.spellingNote ? ` ${json.spellingNote}` : ""}`,
+      );
     } catch (error: unknown) {
       setStatus(error instanceof Error ? error.message : "Failed to save menu item.");
     } finally {

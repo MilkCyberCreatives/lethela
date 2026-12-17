@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { aiModerateProduct } from "@/lib/ai";
+import { tidyProductName } from "@/lib/product-name-spelling";
 import { requireVendorAccount } from "@/lib/authz";
 import {
   LIQUOR_LICENCE_REQUIRED,
@@ -118,8 +119,12 @@ export async function PATCH(req: Request, { params }: Params) {
       }
     }
 
+    // Saving the built-in spelling fix of the saved name (a typo or capitals only) is not a new
+    // product, so an approved product stays on sale.
+    const nameChangeIsSpellingFix =
+      data.name !== undefined && data.name === tidyProductName(ownedProduct.name).name;
     const approvalSensitiveChange =
-      changed("name", data.name) ||
+      (changed("name", data.name) && !nameChangeIsSpellingFix) ||
       changed("slug", data.slug) ||
       changed("description", data.description) ||
       changed("priceCents", data.priceCents) ||

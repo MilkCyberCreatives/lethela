@@ -176,7 +176,11 @@ export default function ProductsManager() {
       }
 
       resetForm();
-      setStatus(editingId ? `Updated "${json.product.name}".` : `Added "${json.product.name}".`);
+      setStatus(
+        editingId
+          ? `Updated "${json.product.name}".`
+          : `Added "${json.product.name}".${json.spellingNote ? ` ${json.spellingNote}` : ""}`,
+      );
       await load();
     } catch (error: unknown) {
       setStatus(error instanceof Error ? error.message : "Failed to save product");
