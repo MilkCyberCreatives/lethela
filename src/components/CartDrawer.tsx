@@ -222,13 +222,13 @@ export default function CartDrawer() {
                 className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-3"
               >
                 {item.image ? (
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded bg-white">
                     <Image
                       src={item.image}
                       alt={item.name}
                       fill
                       sizes="64px"
-                      className="object-cover"
+                      className="object-contain p-1"
                     />
                   </div>
                 ) : (

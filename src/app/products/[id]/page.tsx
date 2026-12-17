@@ -154,7 +154,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
       {product.isAlcohol ? <AgeGate /> : null}
       <MainHeader />
       <section className="container grid gap-8 py-10 md:grid-cols-[minmax(0,1fr),minmax(320px,0.8fr)] md:py-14">
-        <div className="relative min-h-72 overflow-hidden rounded-2xl border border-white/10 bg-white/5 md:min-h-[480px]">
+        <div
+          className={`relative min-h-72 overflow-hidden rounded-2xl border border-white/10 md:min-h-[480px] ${product.image ? "bg-white" : "bg-white/5"}`}
+        >
           {product.image ? (
             <Image
               src={product.image}
@@ -162,7 +164,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
               fill
               priority
               sizes="(min-width:768px) 55vw, 100vw"
-              className="object-cover"
+              className="object-contain p-6"
             />
           ) : (
             <div className="grid h-full min-h-72 place-items-center text-sm text-white/45">
