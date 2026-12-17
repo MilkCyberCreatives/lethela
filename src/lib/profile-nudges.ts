@@ -3,10 +3,12 @@ import { buildApprovalEmail } from "@/lib/approval-email";
 import { isBroadcastableEmail } from "@/lib/approval-broadcast";
 import {
   hasEmailChannel,
+  adminWhatsAppNumbers,
   hasWhatsAppChannel,
   sendResendEmail,
   sendTwilioWhatsApp,
 } from "@/lib/notification-channels";
+import { loadLastWhatsAppError } from "@/lib/whatsapp-errors";
 import { claimOrderNotification, releaseOrderNotification } from "@/lib/order-notifications";
 import { getRiderReadiness } from "@/lib/rider-readiness";
 import {
@@ -168,11 +170,12 @@ export async function loadNudgeAccounts(): Promise<NudgeAccount[]> {
  * the public /api/ops/readiness endpoint and the live site check.
  */
 export async function getOperatingSummary() {
-  const [vendors, riders, history, lastError] = await Promise.all([
+  const [vendors, riders, history, lastError, lastWhatsAppError] = await Promise.all([
     loadVendors(),
     loadRiders(),
     loadNudgeHistory(),
     loadLastNudgeError(),
+    loadLastWhatsAppError(),
   ]);
   const reminders = [...history.values()];
   const lastSentAt = reminders.reduce<Date | null>(
@@ -210,6 +213,9 @@ export async function getOperatingSummary() {
       emailSetUp: hasEmailChannel(),
       // Yes/no only. Stores and admins hear about paid orders by email and WhatsApp.
       whatsappSetUp: hasWhatsAppChannel(),
+      // Yes/no only: whether the admins' WhatsApp number for reports and order alerts is set.
+      adminWhatsAppSet: adminWhatsAppNumbers().length > 0,
+      lastWhatsAppError,
       lastError,
     },
   };

@@ -161,7 +161,9 @@ if (summary?.ok) {
   const reminders = summary.reminders;
   if (reminders) {
     lines.push(
-      `INFO messages: email ${reminders.emailSetUp ? "set up" : "NOT set up"}, WhatsApp ${reminders.whatsappSetUp === true ? "set up" : reminders.whatsappSetUp === false ? "NOT set up (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_WHATSAPP_FROM)" : "unknown"}`,
+      `INFO messages: email ${reminders.emailSetUp ? "set up" : "NOT set up"}, WhatsApp ${reminders.whatsappSetUp === true ? "set up" : reminders.whatsappSetUp === false ? "NOT set up (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_WHATSAPP_FROM)" : "unknown"}` +
+        `${reminders.adminWhatsAppSet === false ? "; admin WhatsApp number NOT set (ADMIN_NOTIFICATION_WHATSAPP_TO)" : reminders.adminWhatsAppSet === true ? "; admin WhatsApp number set" : ""}` +
+        `; last WhatsApp error ${reminders.lastWhatsAppError ? `${reminders.lastWhatsAppError.at}: ${reminders.lastWhatsAppError.reason}` : "none recorded"}`,
       `INFO profile reminders: ${reminders.emailsSent} emails to ${reminders.people} people, last ${reminders.lastSentAt || "never"}${reminders.emailSetUp ? "" : " (email NOT set up: RESEND_API_KEY / ADMIN_NOTIFICATION_EMAIL_FROM)"}` +
         `${reminders.lastError ? `; last email error ${reminders.lastError.at}: ${reminders.lastError.reason}` : ""}`,
     );
