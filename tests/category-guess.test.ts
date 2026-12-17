@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { inferProductCategory } from "@/lib/categories";
+
+test("packaged chips are snacks whatever their flavour", () => {
+  for (const name of [
+    "Simba Zinger Wings 120g",
+    "Simba KFC Original Recipe 120g",
+    "Doritos Sweet Chilli Pepper 145",
+    "Lays Potato Chips Salted 120g",
+  ]) {
+    assert.equal(
+      inferProductCategory({ name, description: "Snacks and extras from Klipfontein Tavern." }),
+      "Snacks",
+      name,
+    );
+  }
+});
+
+test("ice, cups and straws are groceries, not food", () => {
+  for (const name of [
+    "Ice 2kg",
+    "4kg Ice Bag",
+    "Fomo Cup",
+    "500ml Plastic Cup",
+    "Aro Paper Straws White 66mm X 195mm",
+  ]) {
+    assert.equal(inferProductCategory({ name }), "Groceries", name);
+  }
+});
+
+test("real food keeps its category", () => {
+  assert.equal(inferProductCategory({ name: "6 piece chicken wings" }), "Wings");
+  assert.equal(inferProductCategory({ name: "Quarter kota with chips" }), "Kota");
+  assert.equal(inferProductCategory({ name: "Fried rice and chicken" }), "Chicken");
+});

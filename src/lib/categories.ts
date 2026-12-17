@@ -221,6 +221,15 @@ export function inferProductCategory(input: {
   const haystack = `${input.name} ${input.description || ""}`.toLowerCase();
 
   if (input.isAlcohol) return "Liquor";
+  // Packaged chips are snacks even when the flavour is "Zinger Wings" or "KFC chicken".
+  if (
+    /\b(simba|lay'?s|doritos|nik ?naks|fritos|cheese curls)\b|snacks and extras|potato chips|corn chips/.test(
+      haystack,
+    )
+  )
+    return "Snacks";
+  // Tavern and spaza extras such as ice, cups and straws.
+  if (/\b(ice|ice bag|cups?|straws?)\b/.test(haystack)) return "Groceries";
   if (/kota|spatlho|magwinya/.test(haystack)) return "Kota";
   if (/pizza/.test(haystack)) return "Pizza";
   if (/wing|drumstick/.test(haystack)) return "Wings";
