@@ -230,3 +230,12 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
     deploys will show it. Stores and admins hear about paid orders by email, WhatsApp and browser push.
   - Not verified: a real end-to-end Ozow payment in production; whether `EMAIL_VERIFICATION_REQUIRED` is on in
     production (it is off unless set to true).
+- 2026-12-17: #98 squash-merged as `38acea1` and deployed (live pages load in a browser). The live site check on
+  `38acea1` reports: **"email set up, WhatsApp set up; admin WhatsApp number NOT set
+  (ADMIN_NOTIFICATION_WHATSAPP_TO); last WhatsApp error none recorded"**. That explains the silent morning
+  reports: WhatsApp was never tried because no admin number is set, and email was refused (Resend domain).
+  Admin alerts by WhatsApp (paid order, store or rider slow, no rider accepted) also have no recipient. Store,
+  rider and customer WhatsApp messages go to their own numbers and are not affected by this setting. Whether
+  Twilio accepts them is not yet known; the first refusal will show in the live check. **Owner action:** set
+  `ADMIN_NOTIFICATION_WHATSAPP_TO` (comma-separated admin WhatsApp numbers) in the Vercel production project.
+  That project is under Milk Cyber Creatives, which the Lethela account cannot reach.
