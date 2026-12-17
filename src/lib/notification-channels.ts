@@ -79,6 +79,13 @@ export function hasEmailChannel() {
   return Boolean(hasResendConfig() && notificationEmailFrom());
 }
 
+/** The admins' WhatsApp numbers for reports and order alerts (ADMIN_NOTIFICATION_WHATSAPP_TO). */
+export function adminWhatsAppNumbers() {
+  return splitCsv(process.env.ADMIN_NOTIFICATION_WHATSAPP_TO)
+    .map(normalizeWhatsAppRecipient)
+    .filter(Boolean);
+}
+
 export function hasWhatsAppChannel() {
   return Boolean(
     process.env.TWILIO_ACCOUNT_SID?.trim() &&
@@ -160,6 +167,10 @@ export async function sendTwilioWhatsApp(message: WhatsAppMessage) {
 
       if (!response.ok) {
         const text = await response.text().catch(() => "");
+        // Loaded on demand: whatsapp-errors uses the order notification log, which imports this file.
+        await import("@/lib/whatsapp-errors")
+          .then(({ recordWhatsAppError }) => recordWhatsAppError(text || `HTTP ${response.status}`))
+          .catch(() => undefined);
         throw new Error(text || "Failed to send WhatsApp notification.");
       }
     }),
