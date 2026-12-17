@@ -21,10 +21,10 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
   const area = vendor?.township || vendor?.suburb || vendor?.city || "Nearby";
 
   return (
-    <article className="snap-start overflow-hidden rounded-xl border border-white/10 bg-white/[0.045] transition hover:border-lethela-primary/50">
+    <article className="lift-card group snap-start overflow-hidden rounded-xl border border-white/10 bg-white/[0.045] hover:border-lethela-primary/50">
       <Link
         href={`/products/${encodeURIComponent(product.id)}`}
-        className={`relative block aspect-square w-full ${product.image ? "bg-white" : "bg-white/10"}`}
+        className={`photo-link relative block aspect-square w-full overflow-hidden ${product.image ? "bg-white" : "bg-white/10"}`}
       >
         {product.image ? (
           <Image
@@ -32,7 +32,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
             alt={product.name}
             fill
             sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw"
-            className="object-contain p-2"
+            className="card-photo object-contain p-2"
           />
         ) : null}
       </Link>
@@ -54,7 +54,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
         </div>
 
         <Button
-          className="mt-4 min-h-11 w-full rounded-md bg-lethela-primary text-sm font-semibold text-white hover:opacity-95"
+          className="press mt-4 min-h-11 w-full rounded-md bg-lethela-primary text-sm font-semibold text-white hover:opacity-95"
           onClick={() => {
             add(
               {

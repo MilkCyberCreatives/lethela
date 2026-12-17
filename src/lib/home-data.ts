@@ -33,6 +33,7 @@ type VendorWithAlcohol = {
   cuisine: string;
   halaal?: boolean | null;
   image?: string | null;
+  coverImage?: string | null;
   etaMins?: number | null;
   products: Array<{ isAlcohol: boolean }>;
   reviews?: Array<{ rating: number }>;
@@ -268,6 +269,7 @@ export async function getHomeVendors(suburb: string | null, take = 18): Promise<
           cuisine: true,
           halaal: true,
           image: true,
+          coverImage: true,
           etaMins: true,
           status: true,
           isActive: true,
@@ -317,6 +319,7 @@ export async function getHomeVendors(suburb: string | null, take = 18): Promise<
         cuisine: vendor.cuisine,
         halaal: vendor.halaal,
         image: vendor.image,
+        coverImage: vendor.coverImage,
         etaMins: vendor.etaMins,
         products: vendor.products,
         reviews: vendor.reviews,

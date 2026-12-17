@@ -6,6 +6,10 @@ export type Vendor = {
   name: string;
   slug: string;
   cover: string;
+  // The store's own cover photo was uploaded (otherwise cover is a stock fallback).
+  hasCover?: boolean;
+  // The store's logo, shown on its card. Null shows the store's initials instead.
+  logo?: string | null;
   badge: string | null;
   rating: number | null;
   reviewCount?: number;

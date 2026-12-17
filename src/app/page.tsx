@@ -75,7 +75,10 @@ export default async function HomePage() {
     getHomeVendors(null, 6),
     getHomeProducts(null, 36),
   ]);
-  const products = distinctPhotos(homeProducts);
+  // The home page shows only products with a photo, so it always looks finished. Store pages
+  // still list everything. With too few photos yet, keep every product rather than empty rails.
+  const withPhotos = homeProducts.filter((product) => product.image);
+  const products = distinctPhotos(withPhotos.length >= 4 ? withPhotos : homeProducts);
   const joiningStores = await getJoiningStores(vendors.map((vendor) => vendor.id));
 
   const groceryProducts = products
@@ -165,7 +168,7 @@ function ProductRail({
   if (products.length === 0) return null;
 
   return (
-    <section className="container py-8">
+    <section className="reveal-on-scroll container py-8">
       <SectionHeader eyebrow={eyebrow} title={title} href={href} />
       {subtitle ? <p className="-mt-3 mb-5 text-sm text-white/62">{subtitle}</p> : null}
       <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[82%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
@@ -181,7 +184,7 @@ function VendorRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
   if (vendors.length === 0) return null;
 
   return (
-    <section id="vendors-near-you" className="container py-8">
+    <section id="vendors-near-you" className="reveal-on-scroll container py-8">
       <SectionHeader eyebrow="Order now" title={title} href="/search" />
       <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[88%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mx-0 md:scroll-px-0 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
         {vendors.map((vendor) => (
