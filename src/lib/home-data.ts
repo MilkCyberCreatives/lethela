@@ -14,6 +14,7 @@ import {
   isPublicCatalogProduct,
   isPublicCatalogVendor,
   isPublicMarketplaceVendor,
+  photosFirst,
 } from "@/lib/public-catalog";
 import {
   canReadSqliteCatalog,
@@ -180,7 +181,8 @@ export async function getHomeProducts(suburb: string | null, take = 24): Promise
           },
         },
         orderBy: { updatedAt: "desc" },
-        take: Math.min(60, Math.max(6, take)),
+        // Read more than needed so products with a photo can be shown first.
+        take: Math.min(200, Math.max(6, take) * 4),
       }),
     [],
   );
@@ -191,12 +193,14 @@ export async function getHomeProducts(suburb: string | null, take = 24): Promise
       .slice(0, Math.min(60, Math.max(6, take)));
   }
 
-  return rows
-    .filter(
+  return photosFirst(
+    rows.filter(
       (item) =>
         isPublicCatalogProduct(item) &&
         isPublicMarketplaceVendor(publicReadinessFlags(item.vendor)),
-    )
+    ),
+  )
+    .slice(0, Math.min(60, Math.max(6, take)))
     .map((item) => ({
       id: item.id,
       name: item.name,

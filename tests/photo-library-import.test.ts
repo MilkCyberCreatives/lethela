@@ -45,3 +45,17 @@ test("every product and menu route stores its own copy of pasted library photos"
     assert.match(source, /image: photo\.image \|\| null|data\.image = photo\.image/, file);
   }
 });
+
+test("products with a photo are listed first, keeping their order", async () => {
+  const { photosFirst } = await import("@/lib/public-catalog");
+  const list = [
+    { id: "a", image: null },
+    { id: "b", image: "/media/b.webp" },
+    { id: "c", image: "" },
+    { id: "d", image: "/media/d.webp" },
+  ];
+  assert.deepEqual(
+    photosFirst(list).map((item) => item.id),
+    ["b", "d", "a", "c"],
+  );
+});

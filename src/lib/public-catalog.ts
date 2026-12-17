@@ -200,3 +200,8 @@ export function buildPublicVendorCard(
 }
 
 const DEFAULT_CARD_DELIVERY_FEE_CENTS = 1000;
+
+/** Products with a photo come first; otherwise the order is kept (newest change first). */
+export function photosFirst<T extends { image?: string | null }>(items: T[]) {
+  return [...items.filter((item) => item.image), ...items.filter((item) => !item.image)];
+}
