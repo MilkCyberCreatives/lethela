@@ -40,7 +40,7 @@ export default function ProductCard({
       {p.image ? (
         <Link
           href={`/products/${encodeURIComponent(p.id)}`}
-          className="relative block h-40 w-full bg-white"
+          className="relative block h-56 w-full bg-white"
         >
           <Image
             src={p.image}
