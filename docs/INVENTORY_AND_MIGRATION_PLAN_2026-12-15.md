@@ -278,5 +278,8 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - Photo links: products and menu items may use a photo link from Open Food Facts instead of an
   upload (no storage used). Other websites are refused. Linked photos show a credit on the product
   page; the terms page has a Photo credits section.
-- If uploads still fail after deploy: production may have `UPLOAD_STORAGE=supabase` set; change it
-  to `database` in Vercel and redeploy.
+- After deploy, uploads still failed. The readiness report (#102) showed production had
+  `UPLOAD_STORAGE=supabase` set and Supabase did not answer ("fetch failed"). Owner decision: fix in
+  code. Production now always uses the database and ignores `UPLOAD_STORAGE=supabase` (and `local`
+  on Vercel); Supabase is used only outside production when named. The env check scripts no longer
+  require Supabase keys. Files stored earlier on Supabase stay unreachable (they already were).

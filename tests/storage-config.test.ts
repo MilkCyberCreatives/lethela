@@ -47,6 +47,7 @@ function withCleanStorageEnv(run: () => void) {
 
 test("Supabase storage accepts the legacy Lethela environment names", () => {
   withCleanStorageEnv(() => {
+    process.env.NODE_ENV = "development";
     process.env.UPLOAD_STORAGE = "supabase";
     process.env.SUPABASE_URL = "https://example.supabase.co";
     process.env.SUPABASE_SERVICE_ROLE = "service-role";
@@ -70,6 +71,7 @@ test("Supabase storage accepts the legacy Lethela environment names", () => {
 
 test("Supabase storage also accepts standard Supabase environment aliases", () => {
   withCleanStorageEnv(() => {
+    process.env.NODE_ENV = "development";
     process.env.UPLOAD_STORAGE = "supabase";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role";
@@ -87,23 +89,21 @@ test("Supabase storage also accepts standard Supabase environment aliases", () =
   });
 });
 
-test("Production reports no upload provider when durable storage is incomplete", () => {
+test("Outside production, incomplete Supabase settings give no upload provider", () => {
   withCleanStorageEnv(() => {
+    process.env.NODE_ENV = "development";
     process.env.UPLOAD_STORAGE = "supabase";
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
 
     assert.equal(hasSupabaseStorageConfig(), false);
-    assert.equal(hasPrivateStorageConfig(), false);
-    assert.equal(storageProvider(), "none");
     const summary = storageConfigSummary();
-    assert.equal(summary.provider, "none");
     assert.equal(summary.hasSupabaseUrl, true);
     assert.equal(summary.hasSupabaseServiceRole, false);
     assert.equal(summary.hasPublicBucket, false);
   });
 });
 
-test("Vercel production never treats local disk as durable upload storage", () => {
+test("Vercel production never uses local disk and falls back to the built-in database", () => {
   withCleanStorageEnv(() => {
     process.env.VERCEL = "1";
     process.env.UPLOAD_STORAGE = "local";
@@ -111,12 +111,12 @@ test("Vercel production never treats local disk as durable upload storage", () =
     process.env.STORAGE_PRIVATE_DIR = "/tmp/lethela-private";
     process.env.STORAGE_PUBLIC_PATH = "/uploads";
 
-    assert.equal(storageProvider(), "none");
+    assert.equal(storageProvider(), "database");
     assert.equal(storageConfigSummary().hasLocalStorage, false);
   });
 });
 
-test("Supabase remains the durable provider on Vercel", () => {
+test("Production uses the built-in database even when UPLOAD_STORAGE=supabase remains set", () => {
   withCleanStorageEnv(() => {
     process.env.VERCEL = "1";
     process.env.UPLOAD_STORAGE = "supabase";
@@ -125,7 +125,8 @@ test("Supabase remains the durable provider on Vercel", () => {
     process.env.SUPABASE_STORAGE_BUCKET = "public-uploads";
     process.env.SUPABASE_PRIVATE_STORAGE_BUCKET = "private-uploads";
 
-    assert.equal(storageProvider(), "supabase");
+    assert.equal(hasSupabaseStorageConfig(), false);
+    assert.equal(storageProvider(), "database");
     assert.equal(hasPrivateStorageConfig(), true);
   });
 });

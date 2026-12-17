@@ -23,12 +23,6 @@ CRON_SECRET=ffffffffffffffffffffffffffffffffffff
 BANK_DATA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
 DATABASE_PROVIDER=postgresql
 DATABASE_URL=postgresql://user:pass@db.example.co.za:5432/lethela
-UPLOAD_STORAGE=supabase
-SUPABASE_URL=https://project.supabase.co
-SUPABASE_SERVICE_ROLE=service-role-key-value
-SUPABASE_BUCKET=lethela-public
-SUPABASE_PRIVATE_BUCKET=lethela-private
-STORAGE_BUCKET_URL=https://project.supabase.co/storage/v1/object/public/lethela-public
 OZOW_IS_TEST=false
 NEXT_PUBLIC_OZOW_IS_TEST=false
 RESEND_API_KEY=re_live_key
