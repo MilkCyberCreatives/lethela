@@ -3,12 +3,22 @@ import assert from "node:assert/strict";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 
 const previousMode = process.env.NEXT_PUBLIC_MARKETPLACE_LAUNCH_MODE;
+const previousPaused = process.env.NEXT_PUBLIC_ORDERING_PAUSED;
+
+test.beforeEach(() => {
+  process.env.NEXT_PUBLIC_ORDERING_PAUSED = "false";
+});
 
 test.afterEach(() => {
   if (previousMode === undefined) {
     delete process.env.NEXT_PUBLIC_MARKETPLACE_LAUNCH_MODE;
   } else {
     process.env.NEXT_PUBLIC_MARKETPLACE_LAUNCH_MODE = previousMode;
+  }
+  if (previousPaused === undefined) {
+    delete process.env.NEXT_PUBLIC_ORDERING_PAUSED;
+  } else {
+    process.env.NEXT_PUBLIC_ORDERING_PAUSED = previousPaused;
   }
 });
 
@@ -41,4 +51,13 @@ test("public label requires explicit mode and minimum catalogue", () => {
   const status = getMarketplaceLaunchStatus({ approvedVendorCount: 3, publicProductCount: 20 });
   assert.equal(status.phase, "PUBLIC");
   assert.match(status.eyebrow, /Now delivering/i);
+});
+
+// Owner, 17 Dec 2026: ordering is paused, so the banner must not say delivery is open.
+test("paused ordering says ordering opens soon instead of open now", () => {
+  process.env.NEXT_PUBLIC_ORDERING_PAUSED = "true";
+  const status = getMarketplaceLaunchStatus({ approvedVendorCount: 1, publicProductCount: 50 });
+  assert.match(status.eyebrow, /Ordering opens soon/i);
+  assert.doesNotMatch(status.eyebrow, /now open|now delivering|launching/i);
+  assert.match(status.description, /Checkout opens soon/i);
 });

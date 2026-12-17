@@ -36,18 +36,18 @@ export default function ProductCard({
   const vendorSlug = p.vendor?.slug || "unknown-vendor";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-lethela-secondary transition">
+    <div className="lift-card group overflow-hidden rounded-2xl border border-white/10 bg-lethela-secondary">
       {p.image ? (
         <Link
           href={`/products/${encodeURIComponent(p.id)}`}
-          className="relative block h-56 w-full bg-white"
+          className="photo-link relative block h-56 w-full overflow-hidden bg-white"
         >
           <Image
             src={p.image}
             alt={p.name}
             fill
             sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
-            className="object-contain p-2"
+            className="card-photo object-contain p-2"
           />
         </Link>
       ) : (
@@ -86,7 +86,7 @@ export default function ProductCard({
 
         <div className="mt-3">
           <Button
-            className="min-h-11 w-full bg-lethela-primary hover:opacity-95"
+            className="press min-h-11 w-full bg-lethela-primary hover:opacity-95"
             onClick={() => {
               add(
                 {

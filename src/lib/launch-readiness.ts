@@ -1,3 +1,5 @@
+import { isOrderingPaused } from "@/lib/ordering";
+
 export type MarketplaceLaunchPhase = "PRE_LAUNCH" | "PILOT" | "PUBLIC";
 
 export type MarketplaceLaunchStatus = {
@@ -30,6 +32,16 @@ export function getMarketplaceLaunchStatus({
       headline: "Township favourites, delivered fast.",
       description:
         "Order KoTa, chicken and everyday essentials from local stores, delivered by community riders.",
+    };
+  }
+
+  // While the owner has ordering paused, the banner must not promise fast delivery today.
+  if (isOrderingPaused()) {
+    return {
+      phase: "PILOT",
+      eyebrow: "Ordering opens soon in Klipfontein View.",
+      headline: "Township favourites, delivered fast.",
+      description: "Browse approved local stores and fill your cart now. Checkout opens soon.",
     };
   }
 

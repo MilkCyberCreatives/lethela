@@ -18,6 +18,7 @@ import {
   type JoiningStore,
 } from "@/lib/home-data";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
+import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Vendor } from "@/types";
@@ -70,10 +71,14 @@ export default async function HomePage() {
   // Lethela delivers in one pilot zone, so every approved store is listed. Matching the area
   // text here hid approved stores that typed their area differently ("Klipfontein", "Midrand");
   // checkout still refuses addresses outside the delivery distance.
-  const [vendors, products] = await Promise.all([
+  const [vendors, homeProducts] = await Promise.all([
     getHomeVendors(null, 6),
     getHomeProducts(null, 36),
   ]);
+  // The home page shows only products with a photo, so it always looks finished. Store pages
+  // still list everything. With too few photos yet, keep every product rather than empty rails.
+  const withPhotos = homeProducts.filter((product) => product.image);
+  const products = distinctPhotos(withPhotos.length >= 4 ? withPhotos : homeProducts);
   const joiningStores = await getJoiningStores(vendors.map((vendor) => vendor.id));
 
   const groceryProducts = products
@@ -94,7 +99,7 @@ export default async function HomePage() {
   const hasMarketplaceItems = vendors.length > 0;
   const launchStatus = getMarketplaceLaunchStatus({
     approvedVendorCount: vendors.length,
-    publicProductCount: products.length,
+    publicProductCount: homeProducts.length,
   });
 
   return (
@@ -163,7 +168,7 @@ function ProductRail({
   if (products.length === 0) return null;
 
   return (
-    <section className="container py-8">
+    <section className="reveal-on-scroll container py-8">
       <SectionHeader eyebrow={eyebrow} title={title} href={href} />
       {subtitle ? <p className="-mt-3 mb-5 text-sm text-white/62">{subtitle}</p> : null}
       <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[82%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
@@ -179,7 +184,7 @@ function VendorRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
   if (vendors.length === 0) return null;
 
   return (
-    <section id="vendors-near-you" className="container py-8">
+    <section id="vendors-near-you" className="reveal-on-scroll container py-8">
       <SectionHeader eyebrow="Order now" title={title} href="/search" />
       <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[88%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mx-0 md:scroll-px-0 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
         {vendors.map((vendor) => (

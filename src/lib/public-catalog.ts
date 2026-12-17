@@ -10,6 +10,7 @@ type PublicVendorSource = {
   cuisine?: unknown;
   halaal?: boolean | null;
   image?: string | null;
+  coverImage?: string | null;
   etaMins?: number | null;
   deliveryFee?: number | null;
   status?: string | null;
@@ -175,7 +176,11 @@ export function buildPublicVendorCard(
     id: source.id,
     name: source.name,
     slug: source.slug,
-    cover: getPublicVendorImage(source.image, hasAlcohol),
+    // image is the store's logo; coverImage is its cover photo. A logo stretched across the
+    // card looked broken, and a stock photo misled (a tavern shown as grilled chicken).
+    cover: getPublicVendorImage(source.coverImage, hasAlcohol),
+    hasCover: Boolean(source.coverImage?.trim()),
+    logo: source.image?.trim() || null,
     badge: getPublicVendorBadge(source),
     rating: averageRating,
     reviewCount: reviewValues.length,
@@ -202,6 +207,18 @@ export function buildPublicVendorCard(
 const DEFAULT_CARD_DELIVERY_FEE_CENTS = 1000;
 
 /** Products with a photo come first; otherwise the order is kept (newest change first). */
+// Several sizes of one drink share the same photo. On a short rail that reads as the same
+// item repeated, so keep the first product for each photo (products without one stay).
+export function distinctPhotos<T extends { image?: string | null }>(items: T[]) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (!item.image) return true;
+    if (seen.has(item.image)) return false;
+    seen.add(item.image);
+    return true;
+  });
+}
+
 export function photosFirst<T extends { image?: string | null }>(items: T[]) {
   return [...items.filter((item) => item.image), ...items.filter((item) => !item.image)];
 }
