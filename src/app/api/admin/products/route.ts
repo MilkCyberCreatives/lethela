@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
     prisma.product.findMany({
       where: status === "ALL" ? {} : { status },
       orderBy: { updatedAt: "desc" },
-      take: 200,
+      // "Approve all" acts on this list, so a store with hundreds of items must fit in it.
+      take: 2000,
       select: {
         id: true,
         name: true,

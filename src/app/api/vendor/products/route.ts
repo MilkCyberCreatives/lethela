@@ -34,7 +34,8 @@ export async function GET() {
     const items = await prisma.product.findMany({
       where: { vendorId },
       orderBy: { updatedAt: "desc" },
-      take: 200,
+      // A tavern or spaza can list hundreds of items; the dashboard must show them all.
+      take: 2000,
       select: {
         id: true,
         name: true,
