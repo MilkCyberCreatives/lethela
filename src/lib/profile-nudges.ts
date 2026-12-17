@@ -9,6 +9,8 @@ import {
   sendTwilioWhatsApp,
 } from "@/lib/notification-channels";
 import { loadLastWhatsAppError } from "@/lib/whatsapp-errors";
+import { loadLastUploadError } from "@/lib/upload-errors";
+import { storageProvider } from "@/server/supabase";
 import { claimOrderNotification, releaseOrderNotification } from "@/lib/order-notifications";
 import { getRiderReadiness } from "@/lib/rider-readiness";
 import {
@@ -170,13 +172,15 @@ export async function loadNudgeAccounts(): Promise<NudgeAccount[]> {
  * the public /api/ops/readiness endpoint and the live site check.
  */
 export async function getOperatingSummary() {
-  const [vendors, riders, history, lastError, lastWhatsAppError] = await Promise.all([
-    loadVendors(),
-    loadRiders(),
-    loadNudgeHistory(),
-    loadLastNudgeError(),
-    loadLastWhatsAppError(),
-  ]);
+  const [vendors, riders, history, lastError, lastWhatsAppError, lastUploadError] =
+    await Promise.all([
+      loadVendors(),
+      loadRiders(),
+      loadNudgeHistory(),
+      loadLastNudgeError(),
+      loadLastWhatsAppError(),
+      loadLastUploadError(),
+    ]);
   const reminders = [...history.values()];
   const lastSentAt = reminders.reduce<Date | null>(
     (latest, entry) =>
@@ -218,6 +222,9 @@ export async function getOperatingSummary() {
       lastWhatsAppError,
       lastError,
     },
+    // Where uploaded photos and documents go (database, supabase, local or none) and why the
+    // last upload failed, if one did. No names, links or file contents.
+    uploads: { storage: storageProvider(), lastError: lastUploadError },
   };
 }
 
