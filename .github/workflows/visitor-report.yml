@@ -23,4 +23,9 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Call the live site
-        run: curl --fail --silent --show-error --max-time 90 https://www.lethela.co.za/api/cron/visitor-report
+        run: |
+          body="$(curl --fail --silent --show-error --max-time 90 https://www.lethela.co.za/api/cron/visitor-report)"
+          echo "$body"
+          if [ "$(printf '%s' "$body" | jq -r '.ok')" != "true" ]; then
+            echo "::warning title=Visitor report::Not delivered to the admins: $body"
+          fi

@@ -142,3 +142,29 @@ test("automatic approval counts checks that crashed instead of treating them as 
   assert.equal((approval.match(/\.catch\(countFailure\)/g) || []).length, 2);
   assert.match(approval, /return \{ vendors: approvedVendors, riders: approvedRiders, failed \};/);
 });
+
+test("daily reports say ok only when the admins got them or none was due", async () => {
+  for (const name of ["daily-brief", "visitor-report"]) {
+    const route = await source(`src/app/api/cron/${name}/route.ts`);
+    assert.match(route, /ok: reportOk\(result\?\.status\)/);
+    assert.match(
+      route,
+      /status === "sent" \|\| status === "already-sent" \|\| status === "too-early" \|\| status === "off"/,
+    );
+    assert.doesNotMatch(route, /ok: Boolean\(result\)/);
+  }
+  for (const file of ["daily-agents.yml", "visitor-report.yml"]) {
+    const workflow = await source(`.github/workflows/${file}`);
+    assert.match(workflow, /jq -r '\.ok'/);
+    assert.match(workflow, /::warning title=/);
+  }
+});
+
+test("the readiness report says whether WhatsApp is set up (yes or no only)", async () => {
+  const [nudges, liveCheck] = await Promise.all([
+    source("src/lib/profile-nudges.ts"),
+    source("scripts/live-check.mjs"),
+  ]);
+  assert.match(nudges, /whatsappSetUp: hasWhatsAppChannel\(\)/);
+  assert.match(liveCheck, /WhatsApp \$\{reminders\.whatsappSetUp === true/);
+});

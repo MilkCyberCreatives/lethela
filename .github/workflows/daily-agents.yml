@@ -26,4 +26,9 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Call the live site
-        run: curl --fail --silent --show-error --max-time 120 https://www.lethela.co.za/api/cron/daily-brief
+        run: |
+          body="$(curl --fail --silent --show-error --max-time 120 https://www.lethela.co.za/api/cron/daily-brief)"
+          echo "$body"
+          if [ "$(printf '%s' "$body" | jq -r '.ok')" != "true" ]; then
+            echo "::warning title=Morning brief::Not delivered to the admins: $body"
+          fi

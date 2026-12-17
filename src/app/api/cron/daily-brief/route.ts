@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { sendDailyBrief } from "@/lib/daily-brief";
 
+// "failed" (no channel delivered) and "no-channel" (nothing set up) mean the admins got nothing,
+// so the scheduled GitHub run warns instead of showing success.
+const reportOk = (status?: string) =>
+  status === "sent" || status === "already-sent" || status === "too-early" || status === "off";
+
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -13,7 +18,7 @@ export async function GET() {
     return null;
   });
   return NextResponse.json(
-    { ok: Boolean(result), status: result?.status || "error" },
+    { ok: reportOk(result?.status), status: result?.status || "error" },
     { status: result ? 200 : 500, headers: { "cache-control": "no-store" } },
   );
 }

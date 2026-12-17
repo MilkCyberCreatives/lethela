@@ -208,6 +208,8 @@ export async function getOperatingSummary() {
       people: reminders.length,
       lastSentAt: lastSentAt ? new Date(lastSentAt).toISOString() : null,
       emailSetUp: hasEmailChannel(),
+      // Yes/no only. Stores and admins hear about paid orders by email and WhatsApp.
+      whatsappSetUp: hasWhatsAppChannel(),
       lastError,
     },
   };
