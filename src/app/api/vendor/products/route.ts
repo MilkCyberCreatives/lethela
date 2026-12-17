@@ -1,3 +1,4 @@
+import { photoToSave } from "@/server/photo-library-import";
 import { NextResponse } from "next/server";
 import { ProductImageSchema } from "@/lib/product-images";
 import { z } from "zod";
@@ -103,6 +104,9 @@ export async function POST(req: Request) {
       );
     }
 
+    const photo = await photoToSave(body.image);
+    if (photo.response) return photo.response;
+
     const product = await prisma.product.create({
       data: {
         vendorId,
@@ -110,7 +114,7 @@ export async function POST(req: Request) {
         slug: body.slug,
         description: body.description || null,
         priceCents: body.priceCents,
-        image: body.image || null,
+        image: photo.image || null,
         isAlcohol: Boolean(body.isAlcohol),
         abv: body.abv ?? null,
         inStock: body.inStock ?? true,
