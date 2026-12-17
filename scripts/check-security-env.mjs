@@ -45,14 +45,6 @@ function read(values, key) {
   return String(values[key] || "").trim();
 }
 
-function readAny(values, ...keys) {
-  for (const key of keys) {
-    const value = read(values, key);
-    if (value) return value;
-  }
-  return "";
-}
-
 const { values, source } = loadValues(process.argv[2]);
 const errors = [];
 const warnings = [];
@@ -89,24 +81,12 @@ if (!bankKey) {
   }
 }
 
+// Production stores uploads in Lethela's own database (src/server/database-files.ts). Supabase is
+// no longer used in production, so no Supabase keys are required; local disk is not durable.
 const uploadStorage = read(values, "UPLOAD_STORAGE").toLowerCase();
-if (uploadStorage !== "supabase") {
-  errors.push("UPLOAD_STORAGE: production must use durable private-capable Supabase storage.");
-}
-if (!readAny(values, "SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")) {
-  errors.push("SUPABASE_URL/NEXT_PUBLIC_SUPABASE_URL: must be configured.");
-}
-if (!readAny(values, "SUPABASE_SERVICE_ROLE", "SUPABASE_SERVICE_ROLE_KEY")) {
+if (uploadStorage === "local") {
   errors.push(
-    "SUPABASE_SERVICE_ROLE/SUPABASE_SERVICE_ROLE_KEY: must be configured as a server-only secret.",
-  );
-}
-if (!readAny(values, "SUPABASE_BUCKET", "SUPABASE_STORAGE_BUCKET")) {
-  errors.push("SUPABASE_BUCKET/SUPABASE_STORAGE_BUCKET: a public upload bucket is required.");
-}
-if (!readAny(values, "SUPABASE_PRIVATE_BUCKET", "SUPABASE_PRIVATE_STORAGE_BUCKET")) {
-  errors.push(
-    "SUPABASE_PRIVATE_BUCKET/SUPABASE_PRIVATE_STORAGE_BUCKET: a non-public KYC, banking and licence bucket is required.",
+    "UPLOAD_STORAGE: local disk is not durable in production. Leave it unset or set it to database.",
   );
 }
 

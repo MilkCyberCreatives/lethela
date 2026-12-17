@@ -71,14 +71,6 @@ function read(key, values) {
   return (values[key] || "").trim();
 }
 
-function readAny(values, ...keys) {
-  for (const key of keys) {
-    const value = read(key, values);
-    if (value) return value;
-  }
-  return "";
-}
-
 function isTruthy(value) {
   const normalized = String(value || "")
     .trim()
@@ -105,14 +97,6 @@ function requireNonPlaceholder(key, message) {
   const value = read(key, values);
   if (looksLikePlaceholder(value)) {
     errors.push(`${key}: ${message}`);
-  }
-  return value;
-}
-
-function requireAnyNonPlaceholder(keys, message) {
-  const value = readAny(values, ...keys);
-  if (looksLikePlaceholder(value)) {
-    errors.push(`${keys.join("/")}: ${message}`);
   }
   return value;
 }
@@ -193,42 +177,24 @@ warnIfMissing(
   "optional — order tracking uses the keyless Google Maps embed when unset.",
 );
 
-const uploadStorage = read("UPLOAD_STORAGE", values) || "local";
-if (!["local", "supabase"].includes(uploadStorage)) {
-  errors.push("UPLOAD_STORAGE: must be either 'local' or 'supabase'.");
-}
-
-if (uploadStorage === "local" && isVercelDeployment(values)) {
-  errors.push(
-    "UPLOAD_STORAGE: local uploads are not durable on Vercel/serverless. Use UPLOAD_STORAGE=supabase for this deployment.",
-  );
+// Production stores uploads in Lethela's own database unless UPLOAD_STORAGE=local names a
+// persistent folder on a non-Vercel server. Supabase is never used in production.
+const uploadStorage = (read("UPLOAD_STORAGE", values) || "database").toLowerCase();
+if (!["database", "local", "supabase"].includes(uploadStorage)) {
+  errors.push("UPLOAD_STORAGE: must be 'database' (or unset), or 'local' on a non-Vercel server.");
 }
 
 if (uploadStorage === "supabase") {
-  requireAnyNonPlaceholder(
-    ["SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"],
-    "must be set for Supabase uploads.",
+  warnings.push(
+    "UPLOAD_STORAGE: 'supabase' is ignored in production; uploads go to Lethela's own database. Set it to database or remove it.",
   );
-  requireAnyNonPlaceholder(
-    ["SUPABASE_SERVICE_ROLE", "SUPABASE_SERVICE_ROLE_KEY"],
-    "must be set as a server-only secret for Supabase uploads.",
+}
+
+if (uploadStorage === "local" && isVercelDeployment(values)) {
+  warnings.push(
+    "UPLOAD_STORAGE: local disk is not durable on Vercel, so uploads go to Lethela's own database instead.",
   );
-  requireAnyNonPlaceholder(
-    ["SUPABASE_BUCKET", "SUPABASE_STORAGE_BUCKET"],
-    "must be set for public Supabase uploads.",
-  );
-  requireAnyNonPlaceholder(
-    ["SUPABASE_PRIVATE_BUCKET", "SUPABASE_PRIVATE_STORAGE_BUCKET"],
-    "must be set to a non-public bucket for KYC, banking, and licence documents.",
-  );
-  const storageBucketUrl = requireNonPlaceholder(
-    "STORAGE_BUCKET_URL",
-    "should be set so uploaded media resolves to an absolute public URL.",
-  );
-  if (storageBucketUrl && !isHttpsUrl(storageBucketUrl)) {
-    errors.push("STORAGE_BUCKET_URL: must be a valid HTTPS URL.");
-  }
-} else {
+} else if (uploadStorage === "local") {
   requireNonPlaceholder("STORAGE_LOCAL_DIR", "must be set to a persistent absolute upload folder.");
   requireNonPlaceholder("STORAGE_PUBLIC_PATH", "must be set to the public upload URL path.");
   requireNonPlaceholder(

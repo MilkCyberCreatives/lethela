@@ -57,16 +57,15 @@ test("private file reads reject unavailable local storage", () => {
   );
 });
 
-test("production and security checks accept the same Supabase aliases as runtime", () => {
+test("production and security checks no longer require Supabase for uploads", () => {
   const productionCheck = source("scripts/check-production-env.mjs");
   const securityCheck = source("scripts/check-security-env.mjs");
 
   for (const check of [productionCheck, securityCheck]) {
-    assert.match(check, /NEXT_PUBLIC_SUPABASE_URL/);
-    assert.match(check, /SUPABASE_SERVICE_ROLE_KEY/);
-    assert.match(check, /SUPABASE_STORAGE_BUCKET/);
-    assert.match(check, /SUPABASE_PRIVATE_STORAGE_BUCKET/);
+    assert.doesNotMatch(check, /SUPABASE_SERVICE_ROLE/);
+    assert.doesNotMatch(check, /SUPABASE_PRIVATE_STORAGE_BUCKET/);
   }
+  assert.match(productionCheck, /'supabase' is ignored in production/);
 });
 
 test("Next image configuration accepts either Supabase URL name", () => {

@@ -56,18 +56,22 @@ function isVercelRuntime() {
   );
 }
 
-// Built-in storage in Lethela's own database. It is the default in production; Supabase or local
-// disk are used only when UPLOAD_STORAGE names them.
+// Built-in storage in Lethela's own database. Production always uses it, unless UPLOAD_STORAGE
+// names local disk on a server (not Vercel) that keeps its files. Supabase, a paid outside service, is never
+// used in production even when an old UPLOAD_STORAGE=supabase setting remains: the owner chose
+// built-in storage, and the old Supabase project no longer answers. Outside production, Supabase
+// and local disk are used only when UPLOAD_STORAGE names them.
 export function hasDatabaseStorageConfig() {
   const mode = normalizedStorageMode();
   if (mode === "database") return true;
-  return !mode && isProductionRuntime();
+  if (!isProductionRuntime()) return false;
+  return mode !== "local" || isVercelRuntime();
 }
 
 export function hasSupabaseStorageConfig() {
   const mode = normalizedStorageMode();
   if (mode === "local" || mode === "database") return false;
-  if (!mode && isProductionRuntime()) return false;
+  if (isProductionRuntime()) return false;
   return Boolean(supabaseUrl() && supabaseServiceRole() && supabasePublicBucket());
 }
 
