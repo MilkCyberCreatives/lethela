@@ -200,3 +200,15 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
       updates). The journey test was rerun on the new lockfile.
   - **Left as is:** the 5 remaining moderate advisories need breaking upgrades (Sentry 11, ESLint 10). The
     unauthenticated cron routes are rate-limited and idempotent by design.
+- 2026-12-17: **Sentry upgrade.** `@sentry/nextjs` 10.78.1 → 11.27.0. All 5 remaining moderate advisories (glob,
+  minimatch) came through Sentry's build-time bundler plugin; `npm audit` now reports **0 vulnerabilities**,
+  including dev dependencies. Checks: typecheck, 273 unit tests, lint, format, production build, and the full
+  local order journey **55/55**.
+- 2026-12-17: **Finding (not changed): Sentry is not active.** There is no `instrumentation.ts` and no
+  `withSentryConfig` in `next.config.mjs`, so `sentry.client/server/edge.config.ts` are never loaded and
+  `Sentry.init` never runs. The `captureException` calls in `error.tsx`, `global-error.tsx` and three API
+  routes (`withSentryRoute`: Ozow create, storage upload, menu import) do nothing, whether or not `SENTRY_DSN` is
+  set. The client config also reads `SENTRY_DSN`, which a browser never sees (it would need
+  `NEXT_PUBLIC_SENTRY_DSN`). Turning it on would send error details (URLs, and possibly customer data in error
+  messages) to the Sentry account behind `SENTRY_DSN`. That needs the owner's decision and a check of which
+  account that is. Crashes are still logged to Vercel's logs by `logError`.
