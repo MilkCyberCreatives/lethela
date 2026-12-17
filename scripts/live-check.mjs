@@ -161,11 +161,12 @@ if (summary?.ok) {
   const reminders = summary.reminders;
   if (reminders) {
     lines.push(
+      `INFO messages: email ${reminders.emailSetUp ? "set up" : "NOT set up"}, WhatsApp ${reminders.whatsappSetUp === true ? "set up" : reminders.whatsappSetUp === false ? "NOT set up (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_WHATSAPP_FROM)" : "unknown"}`,
       `INFO profile reminders: ${reminders.emailsSent} emails to ${reminders.people} people, last ${reminders.lastSentAt || "never"}${reminders.emailSetUp ? "" : " (email NOT set up: RESEND_API_KEY / ADMIN_NOTIFICATION_EMAIL_FROM)"}` +
         `${reminders.lastError ? `; last email error ${reminders.lastError.at}: ${reminders.lastError.reason}` : ""}`,
     );
   }
-  console.log(lines.slice(reminders ? -3 : -2).join("\n"));
+  console.log(lines.slice(reminders ? -4 : -2).join("\n"));
 } else {
   lines.push(`INFO readiness -> ${readiness.response?.status ?? readiness.error?.message}`);
   console.log(lines.at(-1));

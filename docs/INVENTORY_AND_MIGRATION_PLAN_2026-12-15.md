@@ -212,3 +212,21 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   `NEXT_PUBLIC_SENTRY_DSN`). Turning it on would send error details (URLs, and possibly customer data in error
   messages) to the Sentry account behind `SENTRY_DSN`. That needs the owner's decision and a check of which
   account that is. Crashes are still logged to Vercel's logs by `logError`.
+- 2026-12-17: **Owner decision:** leave Sentry error reporting off; do not add `instrumentation.ts` or
+  `withSentryConfig`. Crashes stay in Vercel's logs via `logError`. Do not reopen this unless the owner asks.
+- 2026-12-17: **Go-live readiness assessment. Verdict: not ready to take orders yet.** The software is ready
+  (local journey 55/55, live public pages clean, npm audit 0). Operations are not. From the live site check on
+  `a8381e4` and the scheduled job logs:
+  - Ozow online payment is set up in **live mode**; cash on delivery is off.
+  - **Stores: 0 of 6 can take orders.** Missing: opening hours 6, products or menu 5, store name and phone 4,
+    store address 4.
+  - **Riders: 0 of 3 can deliver; 0 online.** Missing: area 3, rider agreement 3, delivery method 2, name and
+    phone 1.
+  - **Email is not working:** Resend refuses every send ("The lethela.co.za domain is not verified", last
+    17 Dec 10:21 UTC). Affected: store and admin order emails, password reset, profile reminders, morning brief
+    and visitor report. Both daily reports returned `{"ok":true,"status":"failed"}` on 17 Dec: nothing reached
+    the admins by email or WhatsApp. Fixed in this change so those jobs warn.
+  - **WhatsApp status unknown:** the readiness report now says yes or no; the first live check after this
+    deploys will show it. Stores and admins hear about paid orders by email, WhatsApp and browser push.
+  - Not verified: a real end-to-end Ozow payment in production; whether `EMAIL_VERIFICATION_REQUIRED` is on in
+    production (it is off unless set to true).
