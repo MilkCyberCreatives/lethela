@@ -168,7 +168,13 @@ if (summary?.ok) {
         `${reminders.lastError ? `; last email error ${reminders.lastError.at}: ${reminders.lastError.reason}` : ""}`,
     );
   }
-  console.log(lines.slice(reminders ? -4 : -2).join("\n"));
+  const uploads = summary.uploads;
+  if (uploads) {
+    lines.push(
+      `INFO uploads: storage ${uploads.storage}; last upload error ${uploads.lastError ? `${uploads.lastError.at}: ${uploads.lastError.reason}` : "none recorded"}`,
+    );
+  }
+  console.log(lines.slice(-(2 + (reminders ? 2 : 0) + (uploads ? 1 : 0))).join("\n"));
 } else {
   lines.push(`INFO readiness -> ${readiness.response?.status ?? readiness.error?.message}`);
   console.log(lines.at(-1));

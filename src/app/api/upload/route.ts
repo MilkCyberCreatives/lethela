@@ -1,4 +1,5 @@
 import { randomUUID } from "crypto";
+import { recordUploadError } from "@/lib/upload-errors";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { logError } from "@/lib/logger";
@@ -155,6 +156,7 @@ export async function POST(req: Request) {
           : uploaded.url;
       return NextResponse.json({ ok: true, path: uploaded.path, url, visibility });
     } catch (error) {
+      await recordUploadError(config.provider, error);
       logError("Upload storage operation failed.", {
         requestId,
         userId: session.user.id,
