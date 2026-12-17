@@ -252,3 +252,13 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   automatic fix of an approved product's name does not send it back for approval.
 - Klipfontein Tavern: account created 17 Dec on the owner's instruction, 56 non-alcohol products
   imported, profile and hours saved, store auto-approved. Liquor waits for the licence.
+
+### 17 Dec 2026: Google listing checklist
+
+- Added `docs/GOOGLE_LISTING_CHECKLIST.md`: Business Profile as a service-area business (no public
+  address), Search Console via `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, and the ECT Act s43 address
+  question for the owner.
+- Verified on the live site: no Lethela street address published; robots.txt and sitemap.xml (43 pages)
+  fine; Search Console tag not set. All Google steps are owner actions (Lethela's Google account).
+- #99 merged and deployed; Klipfontein Tavern's 56 product names corrected in place, still awaiting
+  admin approval.

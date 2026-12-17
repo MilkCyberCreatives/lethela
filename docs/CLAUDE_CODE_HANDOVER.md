@@ -109,6 +109,7 @@ Platform-mandated approvals and security controls still apply and are never bypa
 
 - Inventory and plan: `docs/INVENTORY_AND_MIGRATION_PLAN_2026-12-15.md`
 - Migration runbooks: `docs/migration/01_…`, `02_…`, `03_…`
+- Google listing (Business Profile, Search Console, no public address): `docs/GOOGLE_LISTING_CHECKLIST.md`
 - Daily operating truth: the "Live site check" GitHub Actions run log (store/rider readiness and email errors).
 
 ## Update rule
