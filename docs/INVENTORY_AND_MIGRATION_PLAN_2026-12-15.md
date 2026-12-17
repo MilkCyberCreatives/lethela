@@ -212,3 +212,5 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   `NEXT_PUBLIC_SENTRY_DSN`). Turning it on would send error details (URLs, and possibly customer data in error
   messages) to the Sentry account behind `SENTRY_DSN`. That needs the owner's decision and a check of which
   account that is. Crashes are still logged to Vercel's logs by `logError`.
+- 2026-12-17: **Owner decision:** leave Sentry error reporting off; do not add `instrumentation.ts` or
+  `withSentryConfig`. Crashes stay in Vercel's logs via `logError`. Do not reopen this unless the owner asks.
