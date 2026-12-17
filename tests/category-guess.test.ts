@@ -34,3 +34,13 @@ test("real food keeps its category", () => {
   assert.equal(inferProductCategory({ name: "Quarter kota with chips" }), "Kota");
   assert.equal(inferProductCategory({ name: "Fried rice and chicken" }), "Chicken");
 });
+
+test("vendor and admin product lists fit a store with hundreds of items", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const file of [
+    "src/app/api/vendor/products/route.ts",
+    "src/app/api/admin/products/route.ts",
+  ]) {
+    assert.match(await readFile(file, "utf8"), /take: 2000,/, file);
+  }
+});
