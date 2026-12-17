@@ -202,6 +202,18 @@ export function buildPublicVendorCard(
 const DEFAULT_CARD_DELIVERY_FEE_CENTS = 1000;
 
 /** Products with a photo come first; otherwise the order is kept (newest change first). */
+// Several sizes of one drink share the same photo. On a short rail that reads as the same
+// item repeated, so keep the first product for each photo (products without one stay).
+export function distinctPhotos<T extends { image?: string | null }>(items: T[]) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    if (!item.image) return true;
+    if (seen.has(item.image)) return false;
+    seen.add(item.image);
+    return true;
+  });
+}
+
 export function photosFirst<T extends { image?: string | null }>(items: T[]) {
   return [...items.filter((item) => item.image), ...items.filter((item) => !item.image)];
 }

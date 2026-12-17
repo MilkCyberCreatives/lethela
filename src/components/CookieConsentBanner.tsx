@@ -37,16 +37,16 @@ export default function CookieConsentBanner() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="cookie-consent-title"
-      className="cookie-consent-banner fixed inset-x-0 bottom-0 z-[120] max-h-[85dvh] overflow-y-auto border-t border-white/15 bg-[#151515] px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl"
+      className="cookie-consent-banner fixed inset-x-0 bottom-0 z-[120] max-h-[85dvh] overflow-y-auto border-t border-white/15 bg-[#151515] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:py-4 text-white shadow-2xl"
     >
-      <div className="container flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className="container flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
         <div className="max-w-3xl">
           <p id="cookie-consent-title" className="text-sm font-semibold">
             Cookies on Lethela
           </p>
-          <p className="mt-1 text-sm leading-6 text-white/75">
-            Lethela uses cookies to keep the platform working, improve performance and understand
-            how people use the site. You can accept or decline non-essential cookies.
+          <p className="mt-1 text-xs leading-5 text-white/75 md:text-sm md:leading-6">
+            We use cookies to run Lethela and to see how the site is used. You can accept or decline
+            the non-essential ones.
           </p>
         </div>
 
@@ -54,14 +54,14 @@ export default function CookieConsentBanner() {
           <button
             type="button"
             onClick={() => save("declined")}
-            className="min-h-11 flex-1 rounded-md border border-white/20 px-4 py-2 text-sm font-semibold text-white sm:flex-none"
+            className="min-h-10 flex-1 rounded-md border border-white/20 px-4 py-2 text-sm font-semibold text-white sm:flex-none"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={() => save("accepted")}
-            className="min-h-11 flex-1 rounded-md bg-lethela-primary px-4 py-2 text-sm font-semibold text-white sm:flex-none"
+            className="min-h-10 flex-1 rounded-md bg-lethela-primary px-4 py-2 text-sm font-semibold text-white sm:flex-none"
           >
             Accept
           </button>

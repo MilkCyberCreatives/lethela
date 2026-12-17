@@ -18,6 +18,7 @@ import {
   type JoiningStore,
 } from "@/lib/home-data";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
+import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
 import type { Vendor } from "@/types";
@@ -70,10 +71,11 @@ export default async function HomePage() {
   // Lethela delivers in one pilot zone, so every approved store is listed. Matching the area
   // text here hid approved stores that typed their area differently ("Klipfontein", "Midrand");
   // checkout still refuses addresses outside the delivery distance.
-  const [vendors, products] = await Promise.all([
+  const [vendors, homeProducts] = await Promise.all([
     getHomeVendors(null, 6),
     getHomeProducts(null, 36),
   ]);
+  const products = distinctPhotos(homeProducts);
   const joiningStores = await getJoiningStores(vendors.map((vendor) => vendor.id));
 
   const groceryProducts = products
@@ -94,7 +96,7 @@ export default async function HomePage() {
   const hasMarketplaceItems = vendors.length > 0;
   const launchStatus = getMarketplaceLaunchStatus({
     approvedVendorCount: vendors.length,
-    publicProductCount: products.length,
+    publicProductCount: homeProducts.length,
   });
 
   return (
