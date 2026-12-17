@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ProductImageSchema } from "@/lib/product-images";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { describeSpellingFixes, tidyProductName } from "@/lib/product-name-spelling";
@@ -20,7 +21,7 @@ const ProductInputSchema = z.object({
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase kebab-case"),
   description: z.string().trim().max(1200).optional().nullable(),
   priceCents: z.number().int().min(100).max(2_000_000),
-  image: z.string().trim().max(1000).optional().nullable(),
+  image: ProductImageSchema,
   isAlcohol: z.boolean().optional(),
   abv: z.number().min(0).max(100).optional().nullable(),
   inStock: z.boolean().optional(),

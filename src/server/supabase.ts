@@ -2,6 +2,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import {
+  databasePublicUrl,
+  prepareFileForStorage,
+  readDatabaseFile,
+  saveDatabaseFile,
+} from "@/server/database-files";
 
 type UploadInput = {
   path: string;
@@ -50,12 +56,23 @@ function isVercelRuntime() {
   );
 }
 
+// Built-in storage in Lethela's own database. It is the default in production; Supabase or local
+// disk are used only when UPLOAD_STORAGE names them.
+export function hasDatabaseStorageConfig() {
+  const mode = normalizedStorageMode();
+  if (mode === "database") return true;
+  return !mode && isProductionRuntime();
+}
+
 export function hasSupabaseStorageConfig() {
-  if (normalizedStorageMode() === "local") return false;
+  const mode = normalizedStorageMode();
+  if (mode === "local" || mode === "database") return false;
+  if (!mode && isProductionRuntime()) return false;
   return Boolean(supabaseUrl() && supabaseServiceRole() && supabasePublicBucket());
 }
 
 export function hasPrivateStorageConfig() {
+  if (hasDatabaseStorageConfig()) return true;
   return hasSupabaseStorageConfig() && Boolean(supabasePrivateBucket());
 }
 
@@ -76,10 +93,11 @@ export function hasLocalStorageConfig() {
 }
 
 export function hasStorageConfig() {
-  return hasSupabaseStorageConfig() || hasLocalStorageConfig();
+  return hasDatabaseStorageConfig() || hasSupabaseStorageConfig() || hasLocalStorageConfig();
 }
 
 export function storageProvider() {
+  if (hasDatabaseStorageConfig()) return "database";
   if (hasSupabaseStorageConfig()) return "supabase";
   if (hasLocalStorageConfig()) return "local";
   return "none";
@@ -141,6 +159,18 @@ export async function uploadStoredFile(input: UploadInput) {
   const filename = assertSafeStoragePath(input.path);
   const visibility = input.visibility || "public";
 
+  if (storageProvider() === "database") {
+    const prepared = await prepareFileForStorage(input.buffer, input.contentType, visibility);
+    const storedPath = filename.replace(/\.[a-z0-9]+$/i, `.${prepared.extension}`);
+    await saveDatabaseFile(storedPath, prepared.buffer, prepared.mime);
+    return {
+      path: storedPath,
+      url: visibility === "public" ? databasePublicUrl(storedPath) : null,
+      provider: "database" as const,
+      visibility,
+    };
+  }
+
   if (storageProvider() === "supabase") {
     const supa = createAdminClient();
     const bucket = visibility === "private" ? supabasePrivateBucket() : supabasePublicBucket();
@@ -192,6 +222,12 @@ export async function uploadStoredFile(input: UploadInput) {
 export async function readPrivateStoredFile(filename: string) {
   const safeFilename = assertSafeStoragePath(filename);
   if (!safeFilename.startsWith("private/")) throw new Error("Private file path required.");
+
+  if (storageProvider() === "database") {
+    const stored = await readDatabaseFile(safeFilename);
+    if (!stored) throw new Error("Document not found.");
+    return stored.data;
+  }
 
   if (storageProvider() === "supabase") {
     const bucket = supabasePrivateBucket();

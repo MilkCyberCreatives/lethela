@@ -26,6 +26,14 @@ const configuredRemotePatterns = [
     process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL,
     "/storage/v1/object/public/**",
   ),
+  // Free photo libraries a store may link to instead of uploading (see src/lib/product-images.ts).
+  { protocol: "https", hostname: "images.openfoodfacts.org", pathname: "/images/products/**" },
+  { protocol: "https", hostname: "static.openfoodfacts.org", pathname: "/images/products/**" },
+  {
+    protocol: "https",
+    hostname: "openfoodfacts-images.s3.eu-west-3.amazonaws.com",
+    pathname: "/data/**",
+  },
 ].filter(Boolean);
 
 function originHost(value) {

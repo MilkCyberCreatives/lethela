@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { isPhotoLibraryImage } from "@/lib/product-images";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -132,7 +133,11 @@ export default async function ProductDetailPage({ params }: PageProps) {
     "@type": "Product",
     name: product.name,
     description: product.description || undefined,
-    image: product.image ? absoluteUrl(product.image) : undefined,
+    image: product.image
+      ? /^https?:\/\//.test(product.image)
+        ? product.image
+        : absoluteUrl(product.image)
+      : undefined,
     brand: { "@type": "Brand", name: product.vendor.name },
     offers: {
       "@type": "Offer",
@@ -164,6 +169,16 @@ export default async function ProductDetailPage({ params }: PageProps) {
               Product image coming soon
             </div>
           )}
+          {isPhotoLibraryImage(product.image) ? (
+            <a
+              href="https://world.openfoodfacts.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-2 right-2 rounded bg-black/60 px-2 py-0.5 text-[11px] text-white/80"
+            >
+              Photo: Open Food Facts (CC BY-SA)
+            </a>
+          ) : null}
         </div>
         <div className="self-center">
           <p className="text-xs uppercase tracking-[0.16em] text-lethela-primary-bright">

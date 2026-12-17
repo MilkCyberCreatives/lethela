@@ -9,7 +9,7 @@ const FIELD_MESSAGES: Record<string, string> = {
   slug: "The product link can only use small letters, numbers and dashes.",
   priceCents: "The price must be between R1 and R20 000.",
   description: "The description is too long.",
-  image: "The photo link is too long.",
+  image: "Upload a photo, or paste a photo link from Open Food Facts.",
   tags: "Use up to 12 short tags.",
   abv: "The alcohol percentage must be between 0 and 100.",
 };

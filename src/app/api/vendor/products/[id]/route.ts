@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ProductImageSchema } from "@/lib/product-images";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { aiModerateProduct } from "@/lib/ai";
@@ -21,7 +22,7 @@ const ProductPatchSchema = z.object({
     .optional(),
   description: z.string().trim().max(1200).nullable().optional(),
   priceCents: z.number().int().min(100).max(2_000_000).optional(),
-  image: z.string().trim().max(1000).nullable().optional(),
+  image: ProductImageSchema,
   isAlcohol: z.boolean().optional(),
   abv: z.number().min(0).max(100).nullable().optional(),
   inStock: z.boolean().optional(),
