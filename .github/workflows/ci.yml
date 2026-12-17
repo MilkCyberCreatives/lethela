@@ -105,6 +105,8 @@ jobs:
       ALLOW_PRODUCTION_DEMO_CATALOG: "true"
       ALLOW_PUBLIC_DEMO_ORDER: "true"
       NEXT_PUBLIC_MARKETPLACE_LAUNCH_MODE: public
+      # The live site has ordering paused by the owner; the demo checkout test still needs it.
+      NEXT_PUBLIC_ORDERING_PAUSED: "false"
       E2E_BASE_URL: http://localhost:3000
     steps:
       - name: Check out repository

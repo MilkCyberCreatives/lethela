@@ -17,10 +17,12 @@ import {
 import { useUIStore } from "@/store/ui";
 import { trackWhatsAppClick } from "@/lib/visitor";
 import { buildWhatsAppOrderLink } from "@/lib/whatsapp-order";
+import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
 
 export default function CartDrawer() {
   // Checkout already shows the order, so the floating cart bar would only cover the form.
   const onCheckout = usePathname().startsWith("/checkout");
+  const orderingPaused = isOrderingPaused();
   const open = useUIStore((state) => state.cartOpen);
   const openCart = useUIStore((state) => state.openCart);
   const closeCart = useUIStore((state) => state.closeCart);
@@ -167,15 +169,19 @@ export default function CartDrawer() {
                   View cart · {visibleItems.length} item{visibleItems.length === 1 ? "" : "s"} · R
                   {(total / 100).toFixed(2)}
                 </span>
-                <span className="block text-xs text-white/65">Checkout or send via WhatsApp</span>
+                <span className="block text-xs text-white/65">
+                  {orderingPaused ? "Ordering opens soon" : "Checkout or send via WhatsApp"}
+                </span>
               </span>
             </button>
-            <Link
-              href="/checkout"
-              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-lethela-primary px-4 py-2 text-sm font-semibold text-white"
-            >
-              Checkout
-            </Link>
+            {orderingPaused ? null : (
+              <Link
+                href="/checkout"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-lethela-primary px-4 py-2 text-sm font-semibold text-white"
+              >
+                Checkout
+              </Link>
+            )}
           </div>
         </div>
       ) : null}
@@ -307,8 +313,13 @@ export default function CartDrawer() {
             </div>
           </div>
 
+          {orderingPaused ? (
+            <p className="mt-3 rounded-lg border border-amber-200/25 bg-amber-300/10 px-3 py-2 text-sm text-amber-50">
+              {ORDERING_PAUSED_MESSAGE}
+            </p>
+          ) : null}
           <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {hasItems ? (
+            {hasItems && !orderingPaused ? (
               <Button asChild className="min-h-11 bg-lethela-primary">
                 <Link href="/checkout" onClick={closeCart}>
                   Checkout
@@ -319,7 +330,7 @@ export default function CartDrawer() {
                 Checkout
               </Button>
             )}
-            {hasItems ? (
+            {hasItems && !orderingPaused ? (
               <Button asChild variant="outline" className="min-h-11 border-white/20 text-white">
                 <a
                   href={whatsappLink}

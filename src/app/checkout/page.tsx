@@ -1,6 +1,7 @@
 // /src/app/checkout/page.tsx
 "use client";
 
+import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
 import { useCart } from "@/store/cart";
 import { formatZAR } from "@/lib/format";
 import {
@@ -260,12 +261,17 @@ export default function CheckoutPage() {
     });
   }, [deliveryQuote.manualQuoteRequired, items, total]);
 
-  const canPlaceOrder = onlineCheckoutAvailable;
+  const orderingPaused = isOrderingPaused();
+  const canPlaceOrder = onlineCheckoutAvailable && !orderingPaused;
 
   async function placeOrder() {
     if (items.length === 0) return;
     if (!canPlaceOrder) {
-      setError("Online payment is not available right now. Please try again shortly.");
+      setError(
+        orderingPaused
+          ? ORDERING_PAUSED_MESSAGE
+          : "Online payment is not available right now. Please try again shortly.",
+      );
       return;
     }
     if (hasAlcohol && !ageConfirmed) {
@@ -646,9 +652,11 @@ export default function CheckoutPage() {
             </div>
 
             <p className="mt-4 rounded-lg border border-white/15 p-3 text-xs text-white/70">
-              {onlineCheckoutAvailable
-                ? "Pay securely online with Ozow instant EFT. All Lethela orders are paid online."
-                : "Online payment is being set up. Please check back shortly."}
+              {orderingPaused
+                ? ORDERING_PAUSED_MESSAGE
+                : onlineCheckoutAvailable
+                  ? "Pay securely online with Ozow instant EFT. All Lethela orders are paid online."
+                  : "Online payment is being set up. Please check back shortly."}
             </p>
 
             {hasAlcohol ? (
@@ -684,13 +692,15 @@ export default function CheckoutPage() {
               >
                 {loading
                   ? "Redirecting..."
-                  : deliveryQuote.manualQuoteRequired
-                    ? "Outside delivery area"
-                    : !onlineCheckoutAvailable
-                      ? "Online checkout unavailable"
-                      : isOzowSandbox
-                        ? "Pay with Ozow (sandbox)"
-                        : "Pay with Ozow"}
+                  : orderingPaused
+                    ? "Ordering opens soon"
+                    : deliveryQuote.manualQuoteRequired
+                      ? "Outside delivery area"
+                      : !onlineCheckoutAvailable
+                        ? "Online checkout unavailable"
+                        : isOzowSandbox
+                          ? "Pay with Ozow (sandbox)"
+                          : "Pay with Ozow"}
               </Button>
               <Button variant="outline" asChild>
                 <Link href="/">Continue shopping</Link>

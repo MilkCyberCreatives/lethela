@@ -22,7 +22,11 @@ import {
 } from "@/lib/categories";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/seo";
-import { isPublicCatalogProduct, isPublicMarketplaceVendor } from "@/lib/public-catalog";
+import {
+  isPublicCatalogProduct,
+  isPublicMarketplaceVendor,
+  photosFirst,
+} from "@/lib/public-catalog";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -180,7 +184,7 @@ export default async function CategoryPage({ params }: PageProps) {
           : shouldFallbackWhenCatalogEmpty()
             ? getFallbackCategoryProducts(resolvedCategory)
             : [];
-  const items = liveItems;
+  const items = photosFirst<(typeof liveItems)[number]>(liveItems);
   const content = CATEGORY_CONTENT[resolvedCategory];
 
   const categorySchema = {
