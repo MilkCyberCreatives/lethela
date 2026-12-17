@@ -1,3 +1,4 @@
+import { photoToSave } from "@/server/photo-library-import";
 import { NextResponse } from "next/server";
 import { ProductImageSchema } from "@/lib/product-images";
 import { z } from "zod";
@@ -119,6 +120,10 @@ export async function PATCH(req: Request, { params }: Params) {
         );
       }
     }
+
+    const photo = await photoToSave(data.image);
+    if (photo.response) return photo.response;
+    data.image = photo.image;
 
     // Saving the built-in spelling fix of the saved name (a typo or capitals only) is not a new
     // product, so an approved product stays on sale.

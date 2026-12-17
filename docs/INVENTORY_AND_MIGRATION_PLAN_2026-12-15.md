@@ -283,3 +283,9 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   code. Production now always uses the database and ignores `UPLOAD_STORAGE=supabase` (and `local`
   on Vercel); Supabase is used only outside production when named. The env check scripts no longer
   require Supabase keys. Files stored earlier on Supabase stay unreachable (they already were).
+- Open Food Facts photo links did not load in the owner's browser. Owner decision: copy pasted
+  links automatically. A pasted Open Food Facts link is now copied into Lethela's storage when a
+  product or menu item is saved (stored once per link under `library-photos/`). If the library's
+  image server refuses, the original photo is taken from its public file store and the library's
+  rotation and crop are applied. If neither works, the save is refused with "Please upload the
+  photo instead". The 13 Klipfontein photos were re-uploaded as Lethela's own copies.

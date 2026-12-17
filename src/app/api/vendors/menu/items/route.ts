@@ -1,3 +1,4 @@
+import { photoToSave } from "@/server/photo-library-import";
 import { NextResponse } from "next/server";
 import { ProductImageSchema } from "@/lib/product-images";
 import { z } from "zod";
@@ -77,6 +78,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: LIQUOR_LICENCE_REQUIRED }, { status: 403 });
     }
 
+    const photo = await photoToSave(parsed.data.image);
+    if (photo.response) return photo.response;
+
     const item = await prisma.item.create({
       data: {
         vendorId,
@@ -85,7 +89,7 @@ export async function POST(req: Request) {
         description: parsed.data.description || null,
         priceCents: parsed.data.priceCents,
         tags: JSON.stringify(parsed.data.tags),
-        image: parsed.data.image || null,
+        image: photo.image || null,
         isAlcohol: parsed.data.isAlcohol,
         draft: parsed.data.draft ?? false,
       },
