@@ -239,3 +239,16 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   Twilio accepts them is not yet known; the first refusal will show in the live check. **Owner action:** set
   `ADMIN_NOTIFICATION_WHATSAPP_TO` (comma-separated admin WhatsApp numbers) in the Vercel production project.
   That project is under Milk Cyber Creatives, which the Lethela account cannot reach.
+
+### 17 Dec 2026: built-in spelling fix for product names
+
+- New products, bulk-imported products and new menu items get their name spelling fixed on save,
+  by a built-in word list (`src/lib/product-name-spelling.ts`, `src/lib/product-words.ts`). No
+  outside service and no cost, per the owner's instruction that everything be built in.
+- Names typed in capitals are put in normal case; till short forms (SWT, NAT, FLAV, SMTH) are
+  written out. Words it does not know are left as typed. Real words are never swapped for other
+  real words, and plurals are never changed.
+- Editing a name keeps exactly what the store types, so a wrong fix can be undone. Saving the
+  automatic fix of an approved product's name does not send it back for approval.
+- Klipfontein Tavern: account created 17 Dec on the owner's instruction, 56 non-alcohol products
+  imported, profile and hours saved, store auto-approved. Liquor waits for the licence.
