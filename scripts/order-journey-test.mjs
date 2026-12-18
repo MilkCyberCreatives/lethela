@@ -339,9 +339,13 @@ async function fillCheckoutContact(page, { name, phone, area }) {
 
 async function readCheckoutSummary(page) {
   const text = await bodyText(page);
-  const delivery = text.match(
-    /\nDelivery(?: \(([\d.]+) (?:road|estimated) km from store\))?\s*R\s?([\d.,]+)/,
-  );
+  // The cart drawer also has a "Delivery" line; prefer checkout's line, which names the distance.
+  const deliveryLines = [
+    ...text.matchAll(
+      /\nDelivery(?: \(([\d.]+) (?:road|estimated) km from store\))?\s*R\s?([\d.,]+)/g,
+    ),
+  ];
+  const delivery = deliveryLines.find((line) => line[1]) ?? deliveryLines.at(-1);
   const total = [...text.matchAll(/\nTotal\s*R\s?([\d.,]+)/g)].at(-1);
   return {
     km: delivery?.[1] ? Number(delivery[1]) : null,
