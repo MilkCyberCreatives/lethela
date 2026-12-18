@@ -9,6 +9,13 @@ import { useEffect, useRef, useState } from "react";
 import campaignHeroImage from "../../public/ads/lethela-house-campaign.webp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  OUTSIDE_AREA_MESSAGE,
+  accuracyNote,
+  describeDeviceLocation,
+  deviceLocationMessage,
+  locateDevice,
+} from "@/lib/device-location";
 import { formatZAR } from "@/lib/format";
 import type { MarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { persistPreferredLocation, readPreferredLocation } from "@/lib/location-preference";
@@ -259,66 +266,45 @@ export default function Hero({
   };
 
   async function handleUseCurrentLocation() {
-    if (!("geolocation" in navigator)) {
-      setLocationNotice(
-        "Location services are not available on this device. Enter your area instead.",
-      );
-      return;
-    }
-
     setLocationLoading(true);
     setLocationNotice(null);
-
     try {
-      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 300000,
-        });
-      });
-
-      const response = await fetch(
-        `/api/maps/reverse-geocode?lat=${position.coords.latitude}&lng=${position.coords.longitude}`,
-        { cache: "no-store" },
-      );
-      const json = await response.json().catch(() => ({}));
-      if (!response.ok || !json?.ok || !json?.suburb) {
-        setLocationNotice("We could not detect your area. Enter your suburb manually instead.");
+      const located = await locateDevice();
+      if (!located.ok) {
+        setLocationNotice(deviceLocationMessage(located.reason));
+        if (located.reason !== "timeout") setShowLocationPicker(true);
         return;
       }
 
+      const area = await describeDeviceLocation(located.point);
       const savedLocation = persistPreferredLocation({
-        label: [json.suburb, json.city].filter(Boolean).join(", "),
-        suburb: String(json.suburb || ""),
-        city: String(json.city || ""),
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
+        label: area.label,
+        suburb: area.suburb || area.label,
+        city: area.city,
+        lat: located.point.lat,
+        lng: located.point.lng,
         source: "device",
-        accuracyMeters: position.coords.accuracy,
+        accuracyMeters: located.accuracyMeters ?? undefined,
       });
       if (!savedLocation) {
-        setLocationNotice(
-          "We found your position but could not save it. Enter your suburb manually instead.",
-        );
+        setLocationNotice("We found you but could not save your location. Type your area instead.");
+        setShowLocationPicker(true);
         return;
       }
 
+      setActiveArea(savedLocation.label);
       setLocationNotice(
-        position.coords.accuracy && Number.isFinite(position.coords.accuracy)
-          ? `Showing options for ${savedLocation.label}. Accuracy about ${Math.round(position.coords.accuracy)} m.`
-          : `Showing options for ${savedLocation.label}.`,
+        area.inServiceArea
+          ? `Showing stores near ${savedLocation.label}.${accuracyNote(located.accuracyMeters)}`
+          : OUTSIDE_AREA_MESSAGE,
       );
       pushDataLayerEvent("use_my_location", {
         preferred_area: savedLocation.label,
-        accuracy_meters: position.coords.accuracy,
+        accuracy_meters: located.accuracyMeters,
+        in_service_area: area.inServiceArea,
       });
       setShowLocationPicker(false);
       router.refresh();
-    } catch {
-      setLocationNotice(
-        "Location permission was denied or unavailable. Enter your suburb manually instead.",
-      );
     } finally {
       setLocationLoading(false);
     }
@@ -503,7 +489,7 @@ export default function Hero({
                 disabled={locationLoading}
               >
                 <Navigation className="mr-2 h-4 w-4" />
-                {locationLoading ? "Locating..." : "Use my location"}
+                {locationLoading ? "Finding you…" : "Use my location"}
               </Button>
             </div>
             {showLocationPicker ? (
@@ -514,7 +500,11 @@ export default function Hero({
                 }}
               />
             ) : null}
-            {locationNotice ? <p className="text-xs text-white/70">{locationNotice}</p> : null}
+            {locationNotice ? (
+              <p role="status" className="max-w-xl text-sm leading-6 text-white/75">
+                {locationNotice}
+              </p>
+            ) : null}
           </div>
 
           {searchNotice ? <p className="mt-4 text-sm text-white/70">{searchNotice}</p> : null}

@@ -1,6 +1,12 @@
 // /src/app/checkout/page.tsx
 "use client";
 
+import {
+  OUTSIDE_AREA_MESSAGE,
+  describeDeviceLocation,
+  deviceLocationMessage,
+  locateDevice,
+} from "@/lib/device-location";
 import { ORDERING_PAUSED_MESSAGE, isOrderingPausedFor } from "@/lib/ordering";
 import { useCart } from "@/store/cart";
 import { formatZAR } from "@/lib/format";
@@ -372,39 +378,29 @@ export default function CheckoutPage() {
   }
 
   async function handleUseCurrentLocation() {
-    if (!("geolocation" in navigator)) {
-      setError("Location is unavailable on this device. Enter your delivery area instead.");
-      return;
-    }
     setLocationLoading(true);
     setError(null);
     try {
-      const position = await new Promise<GeolocationPosition>((resolve, reject) =>
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 300000,
-        }),
-      );
-      const point = { lat: position.coords.latitude, lng: position.coords.longitude };
-      const response = await fetch(`/api/maps/reverse-geocode?lat=${point.lat}&lng=${point.lng}`, {
-        cache: "no-store",
-      });
-      const json = await response.json().catch(() => ({}));
-      if (!response.ok || !json?.suburb) throw new Error("Area not found");
-      const label = [json.suburb, json.city].filter(Boolean).join(", ");
-      setDestinationPoint(point);
-      setDestinationSuburb(label);
+      const located = await locateDevice();
+      if (!located.ok) {
+        setError(deviceLocationMessage(located.reason));
+        return;
+      }
+      const area = await describeDeviceLocation(located.point);
+      if (!area.inServiceArea) {
+        setError(OUTSIDE_AREA_MESSAGE);
+        return;
+      }
+      setDestinationPoint(located.point);
+      setDestinationSuburb(area.label);
       persistPreferredLocation({
-        label,
-        suburb: String(json.suburb),
-        city: String(json.city || ""),
-        ...point,
+        label: area.label,
+        suburb: area.suburb || area.label,
+        city: area.city,
+        ...located.point,
         source: "device",
-        accuracyMeters: position.coords.accuracy,
+        accuracyMeters: located.accuracyMeters ?? undefined,
       });
-    } catch {
-      setError("We could not use your current location. Allow location access or enter your area.");
     } finally {
       setLocationLoading(false);
     }

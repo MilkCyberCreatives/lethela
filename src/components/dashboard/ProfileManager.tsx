@@ -7,6 +7,7 @@ import FormField from "./FormField";
 import { NEW_VENDOR_PLACEHOLDER_NAME, STORE_TYPES } from "@/lib/vendor-readiness";
 import { DEFAULT_PROVINCE, SA_PROVINCES } from "@/lib/provinces";
 import { dashButton, dashField, Panel, StatusBadge } from "./kit/ui";
+import { deviceLocationMessage, locateDevice } from "@/lib/device-location";
 
 type VendorProfile = {
   id: string;
@@ -340,28 +341,26 @@ export default function ProfileManager() {
     }
   }
 
-  function fillCurrentLocation() {
-    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
-      setMessage({ tone: "error", text: "This device cannot share its location." });
-      return;
-    }
+  async function fillCurrentLocation() {
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        update("latitude", position.coords.latitude.toFixed(6));
-        update("longitude", position.coords.longitude.toFixed(6));
-        setLocating(false);
-        setMessage({ tone: "success", text: "Location added. Save your changes to keep it." });
-      },
-      () => {
-        setLocating(false);
-        setMessage({
-          tone: "error",
-          text: "We could not get your location. Allow location access and try again.",
-        });
-      },
-      { enableHighAccuracy: true, timeout: 15000 },
-    );
+    try {
+      const located = await locateDevice();
+      if (!located.ok) {
+        setMessage({ tone: "error", text: deviceLocationMessage(located.reason) });
+        return;
+      }
+      update("latitude", located.point.lat.toFixed(6));
+      update("longitude", located.point.lng.toFixed(6));
+      const rough = (located.accuracyMeters ?? 0) > 100;
+      setMessage({
+        tone: rough ? "error" : "success",
+        text: rough
+          ? `Location added, but it is only accurate to about ${located.accuracyMeters} m. Stand inside your store with GPS on and try again, then save.`
+          : `Location added${located.accuracyMeters ? `, accurate to about ${located.accuracyMeters} m` : ""}. Save your changes to keep it.`,
+      });
+    } finally {
+      setLocating(false);
+    }
   }
 
   async function save() {
