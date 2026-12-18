@@ -29,3 +29,10 @@ test("productBlurb handles empty input", () => {
   assert.equal(productBlurb(null, "X"), null);
   assert.equal(productBlurb("  ", "X"), null);
 });
+
+test("productBlurb also hides filler with a size range in brackets", () => {
+  assert.equal(
+    productBlurb("Cold drink from Klipfontein Tavern (400ml-440ml range).", "Klipfontein Tavern"),
+    null,
+  );
+});

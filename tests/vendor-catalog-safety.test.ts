@@ -156,5 +156,5 @@ test("homepage store cards say Closed outside trading hours", async () => {
   // The homepage is cached, so the card checks the hours again in the browser.
   assert.match(card, /useSyncExternalStore\(/);
   assert.match(card, /isStoreOpenNow\(v\.hours, \{ temporaryClosed: v\.temporaryClosed \}\)/);
-  assert.match(card, /\{isOpen \? "Open" : "Closed"\}/);
+  assert.match(card, /\{isOpen \? "Open now" : "Closed"\}/);
 });

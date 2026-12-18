@@ -16,6 +16,7 @@ export const STORE_TYPES = [
   "Grocery store",
   "Local food vendor",
   "Restaurant",
+  "Liquor store",
   "Franchise/established brand",
   "Other",
 ] as const;
