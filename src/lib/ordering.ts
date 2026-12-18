@@ -13,3 +13,19 @@ export function isOrderingPaused() {
   if (setting === "true") return true;
   return ORDERING_PAUSED_BY_OWNER;
 }
+
+/**
+ * While ordering is paused, only the platform owner may still pay, so they can make a real
+ * test payment. Everyone else, vendors and admins included, stays blocked.
+ */
+export function canBypassOrderingPause(role: unknown) {
+  return (
+    String(role || "")
+      .trim()
+      .toUpperCase() === "OWNER"
+  );
+}
+
+export function isOrderingPausedFor(role: unknown) {
+  return isOrderingPaused() && !canBypassOrderingPause(role);
+}

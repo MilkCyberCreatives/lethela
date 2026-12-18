@@ -1,7 +1,7 @@
 // /src/app/checkout/page.tsx
 "use client";
 
-import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
+import { ORDERING_PAUSED_MESSAGE, isOrderingPausedFor } from "@/lib/ordering";
 import { useCart } from "@/store/cart";
 import { formatZAR } from "@/lib/format";
 import {
@@ -54,7 +54,9 @@ export default function CheckoutPage() {
   const [riderTipCents, setRiderTipCents] = useState(0);
   const [rememberDetails, setRememberDetails] = useState(true);
   const [usingSavedDetails, setUsingSavedDetails] = useState(false);
-  const sessionStatus = useSession()?.status ?? "unauthenticated";
+  const sessionState = useSession();
+  const sessionStatus = sessionState?.status ?? "unauthenticated";
+  const sessionRole = (sessionState?.data?.user as { role?: string } | undefined)?.role;
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [destinationPoint, setDestinationPoint] = useState<{ lat: number; lng: number } | null>(
     () => {
@@ -272,7 +274,7 @@ export default function CheckoutPage() {
     });
   }, [deliveryQuote.manualQuoteRequired, items, total]);
 
-  const orderingPaused = isOrderingPaused();
+  const orderingPaused = isOrderingPausedFor(sessionRole);
   const canPlaceOrder = onlineCheckoutAvailable && !orderingPaused;
 
   async function placeOrder() {

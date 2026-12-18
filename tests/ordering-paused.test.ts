@@ -25,7 +25,7 @@ test("the order route, checkout and cart all respect the pause", async () => {
   const route = await readFile("src/app/api/payments/ozow/create/route.ts", "utf8");
   assert.match(
     route,
-    /if \(isOrderingPaused\(\)\) \{\s*return NextResponse\.json\(\{ ok: false, error: ORDERING_PAUSED_MESSAGE \}, \{ status: 503 \}\)/,
+    /if \(isOrderingPaused\(\)\) \{\s*const pauseSession = await auth\(\);\s*if \(isOrderingPausedFor\(pauseSession\?\.user\?\.role\)\) \{\s*return NextResponse\.json\(\{ ok: false, error: ORDERING_PAUSED_MESSAGE \}, \{ status: 503 \}\)/,
   );
   const checkout = await readFile("src/app/checkout/page.tsx", "utf8");
   assert.match(checkout, /const canPlaceOrder = onlineCheckoutAvailable && !orderingPaused;/);
