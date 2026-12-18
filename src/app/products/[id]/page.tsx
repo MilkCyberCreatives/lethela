@@ -12,12 +12,14 @@ import { productBlurb } from "@/lib/product-text";
 import StructuredData from "@/components/StructuredData";
 import { getFallbackProducts } from "@/lib/catalog-fallback";
 import { shouldUseCatalogFallbackBeforeQuery } from "@/lib/catalog-runtime";
-import { formatZAR } from "@/lib/format";
 import { isPublicMarketplaceProduct } from "@/lib/public-catalog";
 import { runBoundedDbQuery } from "@/lib/query-timeout";
 import { buildPageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
-import { withCustomerPrice } from "@/lib/pricing";
+import { pickSuggestions } from "@/lib/cart-suggestions";
+import { bestSpecialFor, priceWithSpecial } from "@/lib/special-pricing";
+import { getActiveSpecials } from "@/lib/specials";
+import PriceTag from "@/components/PriceTag";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -111,11 +113,73 @@ const getStoreProduct = async (id: string) => {
   return shouldUseCatalogFallbackBeforeQuery() ? fallback : null;
 };
 
-// Customers see Lethela's price: the store's price plus the markup.
+// Customers see Lethela's price: the store's price, less any running special, plus the markup.
 const getProduct = cache(async (id: string) => {
   const product = await getStoreProduct(id);
-  return product ? withCustomerPrice(product) : product;
+  if (!product) return product;
+  const vendorId = product.vendor?.id ?? null;
+  const specials = vendorId ? await getActiveSpecials([vendorId]) : [];
+  const price = priceWithSpecial(
+    product.priceCents,
+    vendorId ? bestSpecialFor(specials, vendorId, product.id) : null,
+  );
+  return {
+    ...product,
+    priceCents: price.priceCents,
+    wasPriceCents: price.wasPriceCents,
+    discountPct: price.discountPct,
+  };
 });
+
+// "More from this store": other items from the same store, with photos first. Next to liquor,
+// mixers, ice and snacks lead, so customers remember them.
+async function getMoreFromStore(vendorId: string, productId: string, isAlcohol: boolean) {
+  const [rows, specials] = await Promise.all([
+    runBoundedDbQuery((db) =>
+      db.product.findMany({
+        where: {
+          vendorId,
+          id: { not: productId },
+          inStock: true,
+          status: "APPROVED",
+          ...(isAlcohol ? {} : { isAlcohol: false }),
+        },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          priceCents: true,
+          image: true,
+          isAlcohol: true,
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 60,
+      }),
+    ).catch(() => []),
+    getActiveSpecials([vendorId]),
+  ]);
+  const addOns = new Set(
+    pickSuggestions(rows, { exclude: new Set(), cartHasAlcohol: isAlcohol, limit: 4 }).map(
+      (row) => row.id,
+    ),
+  );
+  return [...rows]
+    .sort(
+      (a, b) =>
+        Number(addOns.has(b.id)) - Number(addOns.has(a.id)) ||
+        Number(Boolean(b.image)) - Number(Boolean(a.image)),
+    )
+    .slice(0, 8)
+    .map((row) => {
+      const price = priceWithSpecial(row.priceCents, bestSpecialFor(specials, vendorId, row.id));
+      return {
+        ...row,
+        priceCents: price.priceCents,
+        wasPriceCents: price.wasPriceCents,
+        discountPct: price.discountPct,
+      };
+    });
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
@@ -134,6 +198,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) notFound();
+  const moreFromStore = product.vendor?.id
+    ? await getMoreFromStore(product.vendor.id, product.id, Boolean(product.isAlcohol))
+    : [];
 
   const productUrl = absoluteUrl(`/products/${encodeURIComponent(product.id)}`);
   const schema = {
@@ -197,7 +264,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
             {product.isAlcohol ? "Liquor · 18+" : "Local marketplace"}
           </p>
           <h1 className="mt-2 text-3xl font-bold md:text-4xl">{product.name}</h1>
-          <p className="mt-3 text-2xl font-semibold">{formatZAR(product.priceCents)}</p>
+          <p className="mt-3 text-2xl font-semibold">
+            <PriceTag priceCents={product.priceCents} wasPriceCents={product.wasPriceCents} />
+          </p>
           <p className="mt-4 leading-7 text-white/70">
             {productBlurb(product.description, product.vendor.name) ||
               "Available now for delivery in your area."}
@@ -219,6 +288,39 @@ export default async function ProductDetailPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+      {moreFromStore.length > 0 ? (
+        <section className="container pb-12" aria-labelledby="more-from-store">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <h2 id="more-from-store" className="text-xl font-bold tracking-tight md:text-2xl">
+              More from {product.vendor.name}
+            </h2>
+            <Link
+              href={`/vendors/${product.vendor.slug}`}
+              className="text-sm font-semibold text-lethela-primary-bright hover:underline"
+            >
+              View store
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+            {moreFromStore.map((item) => (
+              <ProductCard
+                key={item.id}
+                variant="store"
+                p={{
+                  ...item,
+                  vendor: {
+                    id: product.vendor.id,
+                    name: product.vendor.name,
+                    slug: product.vendor.slug,
+                    deliveryFee:
+                      "deliveryFee" in product.vendor ? product.vendor.deliveryFee : null,
+                  },
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
       <Footer />
     </main>
   );

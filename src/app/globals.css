@@ -467,3 +467,19 @@ button:disabled,
     transform: translateY(12px);
   }
 }
+
+/* Home: the hero and Featured categories together fill the first screen, so the categories are
+   always in view on arrival. Subtract the sticky header and, on phones, the bottom menu. */
+.home-first-screen {
+  min-height: calc(100svh - 4rem - 3.5rem - env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .home-first-screen {
+    min-height: calc(100svh - 5rem - 3.5rem - env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 768px) {
+  .home-first-screen {
+    min-height: calc(100svh - 5rem);
+  }
+}

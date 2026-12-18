@@ -334,7 +334,7 @@ export default function Hero({
     // No `overflow-hidden` here: the image and gradient are
     // bounded to the section box, and clipping the section would cut off the
     // search autocomplete where it floats past the hero edge.
-    <section className="hero-shell relative flex min-h-[560px] items-center md:min-h-[700px]">
+    <section className="hero-shell relative flex flex-1 items-center">
       <Image
         src={campaignHeroImage}
         alt="A Lethela rider presenting a branded delivery box filled with local favourites"
@@ -353,7 +353,7 @@ export default function Hero({
         className="absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-[#080B27] to-transparent"
       />
 
-      <div className="relative z-10 container w-full py-16 md:py-24">
+      <div className="relative z-10 container w-full py-8 md:py-12">
         <div className="flex max-w-[46rem] flex-col items-start text-left">
           <p className="flex items-center gap-2.5 text-sm font-medium text-white/85">
             <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
@@ -362,7 +362,7 @@ export default function Hero({
             </span>
             {launchStatus.eyebrow}
           </p>
-          <h1 className="mt-5 text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-[4.25rem]">
+          <h1 className="mt-4 text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-[4.25rem]">
             {headlineLead}
             {headlineAccent ? (
               <>
@@ -387,12 +387,12 @@ export default function Hero({
               </>
             ) : null}
           </h1>
-          <p className="mt-7 max-w-md text-base leading-7 text-white/75 md:text-lg md:leading-8">
+          <p className="mt-5 max-w-md text-[15px] leading-6 text-white/75 md:mt-7 md:text-lg md:leading-8">
             {launchStatus.description}
           </p>
 
           <div
-            className="relative z-40 mt-9 w-full max-w-xl rounded-2xl bg-white text-slate-900 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] ring-1 ring-black/5"
+            className="relative z-40 mt-6 w-full max-w-xl md:mt-9 rounded-2xl bg-white text-slate-900 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] ring-1 ring-black/5"
             ref={acRef}
           >
             <form

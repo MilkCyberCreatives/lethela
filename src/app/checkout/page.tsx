@@ -33,6 +33,8 @@ import {
   readCheckoutDetails,
   saveCheckoutDetails,
 } from "@/lib/checkout-details";
+import CartSuggestions from "@/components/cart/CartSuggestions";
+import { useCartPriceSync } from "@/components/cart/useCartPriceSync";
 
 const isOzowSandbox = process.env.NEXT_PUBLIC_OZOW_IS_TEST === "true";
 
@@ -244,6 +246,7 @@ export default function CheckoutPage() {
   const deliveryFee = hasItems ? deliveryQuote.deliveryCents : 0;
   const tipCents = hasItems ? Math.max(0, Math.round(riderTipCents)) : 0;
   const shortfall = minimumOrderShortfallCents(hasItems ? subtotal : 0);
+  useCartPriceSync(hasItems);
   const total = subtotal + deliveryFee + tipCents;
   const contactDetailsComplete =
     customerName.trim().length >= 2 && customerPhone.trim().length >= 8;
@@ -662,6 +665,7 @@ export default function CheckoutPage() {
                       Add {formatZAR(shortfall)} more to reach the minimum order.
                     </p>
                   ) : null}
+                  <CartSuggestions shortfallCents={shortfall} />
                 </div>
               ) : null}
               <div className="flex justify-between text-base font-semibold">

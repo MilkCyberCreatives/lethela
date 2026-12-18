@@ -85,6 +85,7 @@ export default async function HomePage() {
   const featuredProductIds = new Set(
     [...kotaProducts, ...chickenProducts, ...groceryProducts].map((product) => product.id),
   );
+  const specialProducts = products.filter((product) => product.wasPriceCents).slice(0, 8);
   const recentProducts = products
     .filter((product) => !featuredProductIds.has(product.id))
     .slice(0, 8);
@@ -101,18 +102,32 @@ export default async function HomePage() {
       <StructuredData data={homeWebPageSchema} />
       <MainHeader />
 
-      <Hero
-        initialArea={address}
-        launchStatus={launchStatus}
-        spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
-      />
+      <div className="home-first-screen flex flex-col">
+        <div className="flex flex-1 flex-col">
+          <Hero
+            initialArea={address}
+            launchStatus={launchStatus}
+            spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
+          />
 
-      <section className="container py-10">
-        <CategoryCarousel />
-      </section>
+          {/* Owner, 18 Dec 2026: Featured categories must be in view the moment the page opens, so
+          the hero fills the first screen and the categories sit at its base. */}
+        </div>
+        <section className="container pb-6 pt-6 md:pt-8">
+          <CategoryCarousel />
+        </section>
+      </div>
 
       {hasMarketplaceItems ? (
         <>
+          {specialProducts.length > 0 ? (
+            <ProductRail
+              eyebrow="Specials"
+              title="On special now"
+              subtitle="Limited-time prices from local stores."
+              products={specialProducts}
+            />
+          ) : null}
           <ProductRail
             eyebrow="KoTa"
             title="KoTa favourites"

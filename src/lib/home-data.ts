@@ -24,7 +24,8 @@ import {
 import type { StoreHour } from "@/lib/store-availability";
 import { hasRealStoreName, isTestStoreName } from "@/lib/vendor-readiness";
 import type { Vendor } from "@/types";
-import { customerPriceCents } from "@/lib/pricing";
+import { bestSpecialFor, priceWithSpecial } from "@/lib/special-pricing";
+import { getActiveSpecials } from "@/lib/specials";
 
 type VendorWithAlcohol = {
   id: string;
@@ -195,6 +196,8 @@ export async function getHomeProducts(suburb: string | null, take = 24): Promise
       .slice(0, Math.min(60, Math.max(6, take)));
   }
 
+  // Running specials lower the price; the usual price is kept to show crossed out.
+  const specials = await getActiveSpecials(null);
   return photosFirst(
     rows.filter(
       (item) =>
@@ -207,7 +210,17 @@ export async function getHomeProducts(suburb: string | null, take = 24): Promise
       id: item.id,
       name: item.name,
       description: item.description,
-      priceCents: customerPriceCents(item.priceCents),
+      ...(() => {
+        const price = priceWithSpecial(
+          item.priceCents,
+          bestSpecialFor(specials, item.vendor.id, item.id),
+        );
+        return {
+          priceCents: price.priceCents,
+          wasPriceCents: price.wasPriceCents,
+          discountPct: price.discountPct,
+        };
+      })(),
       image: item.image,
       isAlcohol: item.isAlcohol,
       vendor: item.vendor,

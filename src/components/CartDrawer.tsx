@@ -20,6 +20,8 @@ import { useUIStore } from "@/store/ui";
 import { trackWhatsAppClick } from "@/lib/visitor";
 import { buildWhatsAppOrderLink } from "@/lib/whatsapp-order";
 import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
+import CartSuggestions from "@/components/cart/CartSuggestions";
+import { useCartPriceSync } from "@/components/cart/useCartPriceSync";
 
 export default function CartDrawer() {
   // Checkout already shows the order, so the floating cart bar would only cover the form.
@@ -137,6 +139,7 @@ export default function CartDrawer() {
   const hasItems = visibleItems.length > 0;
   const delivery = hasItems ? deliveryQuote.deliveryCents : 0;
   const shortfall = minimumOrderShortfallCents(hasItems ? subtotal : 0);
+  useCartPriceSync(mounted);
   const total = subtotal + delivery;
   const whatsappLink = hasItems
     ? buildWhatsAppOrderLink({
@@ -318,6 +321,7 @@ export default function CartDrawer() {
                     Add R {(shortfall / 100).toFixed(2)} more to reach the minimum order.
                   </p>
                 ) : null}
+                <CartSuggestions shortfallCents={shortfall} />
               </>
             ) : null}
             <div className="flex items-center justify-between font-semibold">

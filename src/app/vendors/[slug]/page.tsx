@@ -11,7 +11,9 @@ import ProductCard from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/seo";
-import { PUBLIC_DELIVERY_WORDING, PUBLIC_PRICE_WORDING, withCustomerPrice } from "@/lib/pricing";
+import { PUBLIC_DELIVERY_WORDING, PUBLIC_PRICE_WORDING } from "@/lib/pricing";
+import { bestSpecialFor, priceWithSpecial } from "@/lib/special-pricing";
+import { getActiveSpecials } from "@/lib/specials";
 import { getVendorTrustSnapshot } from "@/lib/customer-experience";
 import { getVendorBySlug as getVendorProfile } from "@/server/queries";
 import { isStoreOpenNow, johannesburgClock } from "@/lib/store-availability";
@@ -25,16 +27,28 @@ type PageProps = {
 // up to two minutes, which is imperceptible for buyers and far faster to serve.
 export const revalidate = 120;
 
-// Customers see Lethela's prices (the store's price plus the markup) everywhere on this page.
+// Customers see Lethela's prices everywhere on this page: the store's price, less any running
+// special, plus the markup. Payment charges exactly the same.
 const getVendorBySlug = cache(async (slug: string) => {
   const vendor = await getVendorProfile(slug);
   if (!vendor) return vendor;
+  const specials = await getActiveSpecials([vendor.id]);
+  const priced = <T extends { priceCents: number }>(item: T, productId: string | null) => {
+    const price = priceWithSpecial(item.priceCents, bestSpecialFor(specials, vendor.id, productId));
+    return {
+      ...item,
+      priceCents: price.priceCents,
+      wasPriceCents: price.wasPriceCents,
+      discountPct: price.discountPct,
+    };
+  };
   return {
     ...vendor,
-    products: vendor.products.map((product) => withCustomerPrice(product)),
+    storeWideSpecial: specials.find((special) => !special.productId) ?? null,
+    products: vendor.products.map((product) => priced(product, product.id)),
     sections: vendor.sections.map((section) => ({
       ...section,
-      items: section.items.map((item) => withCustomerPrice(item)),
+      items: section.items.map((item) => priced(item, null)),
     })),
   };
 });
@@ -158,6 +172,10 @@ export default async function VendorProfilePage({ params }: PageProps) {
   const menuItemCount = vendor.sections.reduce((sum, section) => sum + section.items.length, 0);
   // Approved shop products show under the menu, so a store can sell both.
   const visibleMenuCount = menuItemCount + vendor.products.length;
+  // Products on their own special lead the page (a store-wide special is shown as a banner).
+  const specialProducts = vendor.storeWideSpecial
+    ? []
+    : vendor.products.filter((product) => product.wasPriceCents).slice(0, 8);
   const vendorHours: OperatingHourView[] =
     "hours" in vendor && Array.isArray(vendor.hours) ? (vendor.hours as OperatingHourView[]) : [];
   const hoursState = getVendorHoursState(
@@ -376,6 +394,53 @@ export default async function VendorProfilePage({ params }: PageProps) {
         </div>
       </section>
 
+      {vendor.storeWideSpecial || specialProducts.length > 0 ? (
+        <section className="container pt-8 md:pt-10" aria-labelledby="store-specials">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <h2 id="store-specials" className="text-2xl font-bold tracking-tight">
+              Specials
+            </h2>
+            {vendor.storeWideSpecial ? (
+              <p className="rounded-full bg-lethela-primary px-3 py-1 text-sm font-semibold">
+                {vendor.storeWideSpecial.title}: {vendor.storeWideSpecial.discountPct}% off
+                everything until{" "}
+                {new Date(vendor.storeWideSpecial.endsAt).toLocaleDateString("en-ZA", {
+                  day: "numeric",
+                  month: "short",
+                  timeZone: "Africa/Johannesburg",
+                })}
+              </p>
+            ) : null}
+          </div>
+          {specialProducts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+              {specialProducts.map((product) => (
+                <ProductCard
+                  key={`special-${product.id}`}
+                  variant="store"
+                  p={{
+                    id: product.id,
+                    name: product.name,
+                    description: product.description,
+                    image: product.image,
+                    isAlcohol: product.isAlcohol,
+                    priceCents: product.priceCents,
+                    wasPriceCents: product.wasPriceCents,
+                    discountPct: product.discountPct,
+                    vendor: {
+                      id: vendor.id,
+                      name: vendor.name,
+                      slug: vendor.slug,
+                      deliveryFee: vendor.deliveryFee,
+                    },
+                  }}
+                />
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
       <section className="container py-8 md:py-10">
         <div className="mb-5 flex items-end justify-between gap-4">
           <h2 className="text-2xl font-bold tracking-tight">Menu</h2>
@@ -424,6 +489,8 @@ export default async function VendorProfilePage({ params }: PageProps) {
                   image: product.image,
                   isAlcohol: product.isAlcohol,
                   priceCents: product.priceCents,
+                  wasPriceCents: product.wasPriceCents,
+                  discountPct: product.discountPct,
                   vendor: {
                     id: vendor.id,
                     name: vendor.name,

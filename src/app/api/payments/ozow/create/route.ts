@@ -6,12 +6,9 @@ import { auth } from "@/auth";
 import { buildOzowRedirectUrl, createOrderReference } from "@/lib/ozow";
 import { geocodeSuburb } from "@/lib/geo";
 import { createOrderTrackingToken } from "@/lib/order-tracking-access";
-import {
-  customerPriceCents,
-  minimumOrderShortfallCents,
-  MIN_ORDER_CENTS,
-  quoteDelivery,
-} from "@/lib/pricing";
+import { bestSpecialFor, priceWithSpecial } from "@/lib/special-pricing";
+import { getActiveSpecials } from "@/lib/specials";
+import { minimumOrderShortfallCents, MIN_ORDER_CENTS, quoteDelivery } from "@/lib/pricing";
 import { z } from "zod";
 import { withSentryRoute } from "@/server/withSentryRoute";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -250,17 +247,23 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
     );
   }
 
+  const specials = await getActiveSpecials([vendorId]);
   const normalizedItems = items.map((item) => {
     const product = productById.get(item.itemId);
     const menuItem = menuItemById.get(item.itemId);
     const resolved = product || menuItem;
+    // Customers pay Lethela's price (the store's price, less any running special, plus the
+    // markup). The store receives its own price less its special.
+    const price = priceWithSpecial(
+      resolved!.priceCents,
+      bestSpecialFor(specials, vendorId, product?.id ?? null),
+    );
     return {
       ...item,
       productId: product?.id ?? null,
       name: resolved!.name,
-      // Customers pay Lethela's price; the store's own price is kept for its payout.
-      priceCents: customerPriceCents(resolved!.priceCents),
-      storePriceCents: resolved!.priceCents,
+      priceCents: price.priceCents,
+      storePriceCents: price.storePriceCents,
       isAlcohol: Boolean(product?.isAlcohol || menuItem?.isAlcohol),
     };
   });

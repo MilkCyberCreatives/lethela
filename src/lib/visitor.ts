@@ -44,6 +44,7 @@ type AnalyticsItem = {
   item_brand?: string;
   item_category?: string;
   item_variant?: string;
+  item_list_name?: string;
   price?: number;
   quantity?: number;
 };

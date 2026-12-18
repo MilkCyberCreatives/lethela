@@ -57,7 +57,7 @@ test("no page or checkout still charges a service fee or small-order fee", async
 
 test("payment charges customer prices worked out from the store's prices", async () => {
   const payment = await read("src/app/api/payments/ozow/create/route.ts");
-  assert.match(payment, /customerPriceCents\(resolved!\.priceCents\)/);
+  assert.match(payment, /priceWithSpecial\(\s*resolved!\.priceCents,/);
   assert.match(payment, /storeSubtotalCents/);
   assert.match(payment, /minimumOrderShortfallCents\(/);
 });
@@ -72,6 +72,10 @@ test("every page that shows a product price shows the customer price", async () 
     "src/app/categories/[category]/page.tsx",
     "src/app/feeds/google-merchant.xml/route.ts",
   ]) {
-    assert.match(await read(path), /customerPriceCents\(|withCustomerPrice\(/, path);
+    assert.match(
+      await read(path),
+      /customerPriceCents\(|withCustomerPrice\(|priceWithSpecial\(/,
+      path,
+    );
   }
 });
