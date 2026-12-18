@@ -5,6 +5,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { aiModerateProduct } from "@/lib/ai";
 import { tidyProductName } from "@/lib/product-name-spelling";
+import { hasDraftChanges, mergeDraft, withDraft } from "@/lib/product-draft";
+import { loadProductDraft, saveProductDraft } from "@/server/product-drafts";
 import { requireVendorAccount } from "@/lib/authz";
 import {
   LIQUOR_LICENCE_REQUIRED,
@@ -137,15 +139,30 @@ export async function PATCH(req: Request, { params }: Params) {
       changed("image", data.image) ||
       changed("isAlcohol", data.isAlcohol) ||
       changed("abv", data.abv);
-    const product = await prisma.product.update({
-      where: { id },
-      data: {
-        ...data,
-        ...(ownedProduct.status === "APPROVED" && approvalSensitiveChange
-          ? { status: "SUBMITTED", reviewReason: null }
-          : {}),
-      },
-    });
+    // An item already on sale stays on sale as it is: the change waits for review and replaces it
+    // once approved. Stock changes (and a spelling fix of the name) apply straight away.
+    if (ownedProduct.status === "APPROVED") {
+      const { inStock, ...reviewable } = data;
+      if (nameChangeIsSpellingFix) delete reviewable.name;
+      const waiting = await loadProductDraft(id);
+      const draft = mergeDraft(waiting, reviewable, ownedProduct);
+      if (approvalSensitiveChange || hasDraftChanges(waiting)) await saveProductDraft(id, draft);
+      const product = await prisma.product.update({
+        where: { id },
+        data: {
+          ...(inStock !== undefined ? { inStock } : {}),
+          ...(nameChangeIsSpellingFix ? { name: data.name } : {}),
+          ...(hasDraftChanges(draft) ? { reviewReason: null } : {}),
+        },
+      });
+      return NextResponse.json({
+        ok: true,
+        product: { ...withDraft(product, draft), pendingChanges: hasDraftChanges(draft) },
+        pendingReview: hasDraftChanges(draft),
+      });
+    }
+
+    const product = await prisma.product.update({ where: { id }, data });
     return NextResponse.json({ ok: true, product });
   } catch (error: any) {
     return NextResponse.json(

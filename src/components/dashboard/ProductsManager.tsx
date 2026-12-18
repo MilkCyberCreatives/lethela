@@ -38,6 +38,9 @@ type Product = {
   image?: string | null;
   status: string;
   reviewReason?: string | null;
+  // A change to an item already on sale, waiting for review. The old version stays on sale.
+  pendingChanges?: boolean;
+  pendingSummary?: string;
 };
 
 type ProductFormState = {
@@ -179,7 +182,9 @@ export default function ProductsManager() {
       resetForm();
       setStatus(
         editingId
-          ? `Updated "${json.product.name}".`
+          ? json.pendingReview
+            ? `Saved "${json.product.name}". Customers keep seeing the current version until Lethela approves your change.`
+            : `Updated "${json.product.name}".`
           : `Added "${json.product.name}".${json.spellingNote ? ` ${json.spellingNote}` : ""}`,
       );
       await load();
@@ -585,9 +590,16 @@ export default function ProductsManager() {
                         <StatusBadge tone={product.inStock ? "success" : "warning"}>
                           {product.inStock ? "In stock" : "Out of stock"}
                         </StatusBadge>
-                        <StatusBadge tone={toneForStatus(product.status)}>
-                          Review: {statusText(product.status).toLowerCase()}
-                        </StatusBadge>
+                        {product.pendingChanges ? (
+                          <StatusBadge tone="warning">
+                            On sale · {(product.pendingSummary || "your").toLowerCase()} change
+                            waiting for approval
+                          </StatusBadge>
+                        ) : (
+                          <StatusBadge tone={toneForStatus(product.status)}>
+                            Review: {statusText(product.status).toLowerCase()}
+                          </StatusBadge>
+                        )}
                         {product.isAlcohol ? (
                           <StatusBadge tone="neutral" dot={false}>
                             Liquor 18+

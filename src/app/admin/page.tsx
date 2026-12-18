@@ -114,6 +114,12 @@ type ProductReview = {
   reviewReason: string | null;
   updatedAt: string;
   vendor: { id: string; name: string; status: string; isActive: boolean };
+  // Set when this is a change to an item already on sale; the old version stays on sale until
+  // the change is approved.
+  liveChange?: {
+    summary: string;
+    live: { name?: string; priceCents?: number; image?: string | null };
+  };
 };
 
 type ProductCounts = {
@@ -2593,6 +2599,36 @@ export default function AdminPage() {
                                 : statusText(product.status)}
                             </StatusBadge>
                           </div>
+                          {product.liveChange ? (
+                            <div className="mt-2 rounded-lg bg-sky-50 px-3 py-2 text-sm text-sky-900">
+                              <p>
+                                <span className="font-semibold">Change to an item on sale:</span>{" "}
+                                {product.liveChange.summary}. Customers see the current version
+                                until you approve.
+                              </p>
+                              <div className="mt-1 flex items-center gap-2 text-sky-800">
+                                {"image" in product.liveChange.live ? (
+                                  product.liveChange.live.image ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={product.liveChange.live.image}
+                                      alt=""
+                                      className="h-8 w-8 rounded bg-white object-contain"
+                                      loading="lazy"
+                                    />
+                                  ) : (
+                                    <span>No photo now.</span>
+                                  )
+                                ) : null}
+                                {product.liveChange.live.name !== undefined ? (
+                                  <span>Now: {product.liveChange.live.name}</span>
+                                ) : null}
+                                {product.liveChange.live.priceCents !== undefined ? (
+                                  <span>Now: {money(product.liveChange.live.priceCents)}</span>
+                                ) : null}
+                              </div>
+                            </div>
+                          ) : null}
                           {product.description ? (
                             <p className="mt-1 line-clamp-2 text-sm text-slate-500">
                               {product.description}

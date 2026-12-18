@@ -1392,6 +1392,69 @@ await check("New rider is approved automatically (sweep)", async () => {
 });
 
 // ---------- every dashboard tab, collecting errors
+// ---------- an edit to an item on sale waits for review while the old version stays on sale
+await check(
+  "Store edits an item on sale: it stays on sale until admin approves the change",
+  async () => {
+    const item = await prisma.product.findFirst({
+      where: { name: "E2E Party Platter", status: "APPROVED" },
+    });
+    assert(item, "E2E Party Platter not approved");
+    const newPrice = item.priceCents + 1000;
+    const saved = await vendor.evaluate(
+      async ([id, priceCents]) => {
+        const r = await fetch(`/api/vendor/products/${id}`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ priceCents }),
+        });
+        return { status: r.status, json: await r.json() };
+      },
+      [item.id, newPrice],
+    );
+    assert(
+      saved.status === 200 && saved.json.pendingReview,
+      `save: ${JSON.stringify(saved).slice(0, 200)}`,
+    );
+    const during = await prisma.product.findUnique({ where: { id: item.id } });
+    assert(during.status === "APPROVED", `status became ${during.status}`);
+    assert(during.priceCents === item.priceCents, "live price changed before approval");
+    const listed = await vendor.evaluate(
+      async () => (await (await fetch("/api/vendor/products")).json()).items,
+    );
+    const mine = listed.find((p) => p.id === item.id);
+    assert(
+      mine?.pendingChanges && mine.priceCents === newPrice,
+      "store does not see its waiting change",
+    );
+    const queue = await admin.evaluate(
+      async () => (await (await fetch("/api/admin/products")).json()).products,
+    );
+    const waiting = queue.find((p) => p.id === item.id);
+    assert(
+      waiting?.liveChange?.summary === "Price",
+      `admin queue: ${JSON.stringify(waiting)?.slice(0, 200)}`,
+    );
+    const approved = await admin.evaluate(async (id) => {
+      const r = await fetch(`/api/admin/products/${id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ status: "APPROVED" }),
+      });
+      return r.status;
+    }, item.id);
+    assert(approved === 200, `approve returned ${approved}`);
+    const after = await prisma.product.findUnique({ where: { id: item.id } });
+    assert(after.priceCents === newPrice && after.status === "APPROVED", "change not applied");
+    const left = await prisma.$queryRawUnsafe(
+      `SELECT product_id FROM app_product_drafts WHERE product_id = '${item.id}'`,
+    );
+    assert(left.length === 0, "waiting change not cleared");
+    await prisma.product.update({ where: { id: item.id }, data: { priceCents: item.priceCents } });
+    return `stayed on sale at the old price, R${newPrice / 100} after approval`;
+  },
+);
+
 await check("Customer pages load without errors", async () => {
   const before = problems.length;
   const summary = await visitTabs(customer, "customer", [

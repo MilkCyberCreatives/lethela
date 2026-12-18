@@ -4,6 +4,7 @@ import { optionalReason } from "@/lib/review-reason";
 import { prisma } from "@/lib/db";
 import { requireAdminRequest } from "@/lib/admin-auth";
 import { logAdminAudit } from "@/lib/admin-audit";
+import { deleteProductDraft, loadProductDraft } from "@/server/product-drafts";
 
 const ReviewSchema = z
   .object({
@@ -42,6 +43,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       id: true,
       status: true,
       isAlcohol: true,
+      vendorId: true,
       vendor: {
         select: {
           status: true,
@@ -63,9 +65,12 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       { status: 409 },
     );
   }
+  // A change to an item already on sale: approving puts it on sale, anything else discards it and
+  // the approved version stays on sale, with the note telling the store why.
+  const draft = product.status === "APPROVED" ? await loadProductDraft(id) : null;
   if (
     parsed.data.status === "APPROVED" &&
-    product.isAlcohol &&
+    (draft?.isAlcohol ?? product.isAlcohol) &&
     (product.vendor.liquorVerificationStatus !== "APPROVED" ||
       !product.vendor.liquorLicenceExpiry ||
       product.vendor.liquorLicenceExpiry.getTime() <= Date.now())
@@ -75,6 +80,35 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       { status: 409 },
     );
   }
+  if (draft) {
+    if (parsed.data.status === "APPROVED" && draft.slug) {
+      const clash = await prisma.product.findFirst({
+        where: { vendorId: product.vendorId, slug: draft.slug, NOT: { id } },
+        select: { id: true },
+      });
+      if (clash) delete draft.slug;
+    }
+    const updated = await prisma.product.update({
+      where: { id },
+      data:
+        parsed.data.status === "APPROVED"
+          ? { ...draft, reviewReason: null }
+          : { reviewReason: `Your last change was not approved: ${parsed.data.reason}` },
+      select: { id: true, status: true, reviewReason: true },
+    });
+    await deleteProductDraft(id);
+    await logAdminAudit({
+      actor: guard.actor,
+      action:
+        parsed.data.status === "APPROVED" ? "product_change_approved" : "product_change_declined",
+      targetType: "product",
+      targetId: id,
+      before: { status: product.status },
+      after: { changes: draft, reason: updated.reviewReason },
+    });
+    return NextResponse.json({ ok: true, product: updated });
+  }
+
   const updated = await prisma.product.update({
     where: { id },
     data: {
