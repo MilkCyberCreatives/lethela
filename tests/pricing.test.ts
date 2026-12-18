@@ -61,6 +61,8 @@ test("pages anyone can open do not show Lethela fee figures", async () => {
     "src/app/areas/klipfontein-view/page.tsx",
     "src/app/how-it-works/page.tsx",
     "src/app/vendors/[slug]/page.tsx",
+    "src/app/vendors/guide/page.tsx",
+    "src/lib/vendor-guide.ts",
     "src/app/checkout/page.tsx",
     "src/components/CartDrawer.tsx",
     "src/components/VendorCard.tsx",
