@@ -50,3 +50,31 @@ test("geocodeSuburb falls back to the free OpenStreetMap geocoder when no Google
     globalThis.fetch = realFetch;
   }
 });
+
+// 18 Dec 2026: "Ebony Park" resolved to Cape Town and priced a 1 290 km delivery.
+test("the free geocoder only searches the delivery area and ignores places elsewhere", async () => {
+  delete process.env.GOOGLE_MAPS_API_KEY;
+  delete process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  delete process.env.NOMINATIM_DISABLED;
+
+  const realFetch = globalThis.fetch;
+  const calls: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    calls.push(String(input));
+    // A Cape Town answer, as the unbounded search gave.
+    return new Response(JSON.stringify([{ lat: "-34.0452", lon: "18.5093" }]), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  }) as typeof fetch;
+
+  try {
+    const point = await geocodeSuburb("Ebony Park");
+    assert.equal(point, null);
+    const search = new URL(calls.find((url) => url.includes("/search")) || "http://x");
+    assert.equal(search.searchParams.get("bounded"), "1");
+    assert.ok(search.searchParams.get("viewbox"));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

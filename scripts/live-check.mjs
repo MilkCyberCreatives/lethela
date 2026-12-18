@@ -11,7 +11,8 @@ const apex = "https://lethela.co.za";
 const waitForCommitMs = Number(process.env.LIVE_CHECK_WAIT_MS || 0);
 
 const pages = [
-  { path: "/", contains: ["Now open"] },
+  // While the owner has ordering paused the banner says "Ordering opens soon" instead.
+  { path: "/", contains: ["Now open|Ordering opens soon"] },
   { path: "/areas/klipfontein-view" },
   { path: "/how-it-works" },
   { path: "/faq" },
@@ -104,7 +105,10 @@ for (const page of pages) {
     log(false, `${page.path} -> ${error?.message}`);
     continue;
   }
-  const missing = (page.contains || []).filter((text) => !body.includes(text));
+  // "A|B" passes when the page contains either text.
+  const missing = (page.contains || []).filter(
+    (text) => !text.split("|").some((option) => body.includes(option)),
+  );
   const ok = (page.status ? response.status === page.status : response.ok) && missing.length === 0;
   // On a pull request the live site still runs the old code, so a check for behaviour the
   // pull request adds is only reported.
