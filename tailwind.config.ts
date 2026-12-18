@@ -7,6 +7,19 @@ const config: Config = {
   theme: {
     container: { center: true, padding: "1rem" },
     extend: {
+      fontFamily: {
+        sans: [
+          "var(--font-inter)",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "Roboto",
+          "Helvetica Neue",
+          "Arial",
+          "sans-serif",
+        ],
+      },
       colors: {
         // shadcn token mapping (reads from CSS variables you defined in globals.css)
         background: "hsl(var(--background))",
