@@ -11,6 +11,7 @@ import {
 import type { StoreHour } from "@/lib/store-availability";
 import type { ProductLite } from "@/components/ProductCard";
 import type { Vendor } from "@/types";
+import { customerPriceCents } from "@/lib/pricing";
 
 type SqliteStatement = {
   all: (...params: unknown[]) => unknown[];
@@ -147,7 +148,7 @@ export async function getSqliteCatalogProducts({
           id: row.id,
           name: row.name,
           description: row.description,
-          priceCents: row.priceCents,
+          priceCents: customerPriceCents(row.priceCents),
           image: row.image,
           isAlcohol,
           vendor: {

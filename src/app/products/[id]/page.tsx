@@ -17,13 +17,14 @@ import { isPublicMarketplaceProduct } from "@/lib/public-catalog";
 import { runBoundedDbQuery } from "@/lib/query-timeout";
 import { buildPageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/site";
+import { withCustomerPrice } from "@/lib/pricing";
 
 type PageProps = { params: Promise<{ id: string }> };
 
 // Serve product pages from the ISR cache and refresh them in the background.
 export const revalidate = 300;
 
-const getProduct = cache(async (id: string) => {
+const getStoreProduct = async (id: string) => {
   const fallback = getFallbackProducts().find((item) => item.id === id) ?? null;
   if (fallback && shouldUseCatalogFallbackBeforeQuery()) return fallback;
 
@@ -108,6 +109,12 @@ const getProduct = cache(async (id: string) => {
   };
   if (isPublicMarketplaceProduct(publicProduct)) return product;
   return shouldUseCatalogFallbackBeforeQuery() ? fallback : null;
+};
+
+// Customers see Lethela's price: the store's price plus the markup.
+const getProduct = cache(async (id: string) => {
+  const product = await getStoreProduct(id);
+  return product ? withCustomerPrice(product) : product;
 });
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -168,8 +175,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
               className="object-contain p-6"
             />
           ) : (
-            <div className="grid h-full min-h-72 place-items-center text-sm text-white/45">
-              Product image coming soon
+            <div aria-hidden="true" className="grid h-full min-h-72 place-items-center">
+              <span className="grid h-24 w-24 place-items-center rounded-full bg-white/10 text-4xl font-bold text-white/50">
+                {product.name.trim().charAt(0).toUpperCase()}
+              </span>
             </div>
           )}
           {isPhotoLibraryImage(product.image) ? (

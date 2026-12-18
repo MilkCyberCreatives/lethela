@@ -440,3 +440,30 @@ button:disabled,
     100% 100%;
   border-bottom: 3px solid #b5001b;
 }
+
+/* Home hero: the red underline draws itself once under the accent words. */
+.hero-underline {
+  color: #ff4d5e;
+  opacity: 0.9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-underline path {
+    stroke-dasharray: 320;
+    stroke-dashoffset: 320;
+    animation: hero-underline-draw 0.9s 0.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  .hero-spotlight {
+    animation: hero-spotlight-in 0.6s 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+@keyframes hero-underline-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hero-spotlight-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

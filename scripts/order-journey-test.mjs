@@ -487,8 +487,8 @@ await check("Homepage lists the store and says Lethela is open", async () => {
     await publicPage.waitForTimeout(3000);
   }
   assert(text.includes(E2E_STORE.name), "store not on homepage");
-  const open = text.match(/(pilot )?now (open|delivering)[^\n.]*/i);
-  assert(open, "no 'now open' wording");
+  const open = text.match(/(pilot )?now (open|delivering)[^\n.]*|delivering in [^\n.]*/i);
+  assert(open, "no open-for-delivery wording");
   return `hero: "${open[0]}"`;
 });
 
@@ -1033,11 +1033,11 @@ await check("Checkout offers online payment only; the server refuses cash", () =
             checkoutKey: crypto.randomUUID(),
             destinationSuburb: "Klipfontein View",
             items: [
-              { itemId: "product-e2e-kota", name: "E2E Loaded Kota", priceCents: 4500, qty: 1 },
+              { itemId: "product-e2e-kota", name: "E2E Loaded Kota", priceCents: 4900, qty: 1 },
             ],
             customerName: "Guest Buyer",
             customerPhone: "0735556666",
-            subtotalCents: 4500,
+            subtotalCents: 4900,
             deliveryCents: fee,
             riderTipCents: 0,
             totalCents: total,

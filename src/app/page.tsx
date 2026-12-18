@@ -11,12 +11,7 @@ import MainHeader from "@/components/MainHeader";
 import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import VendorCard from "@/components/VendorCard";
-import {
-  getHomeProducts,
-  getHomeVendors,
-  getJoiningStores,
-  type JoiningStore,
-} from "@/lib/home-data";
+import { getHomeProducts, getHomeVendors } from "@/lib/home-data";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
@@ -79,7 +74,6 @@ export default async function HomePage() {
   // still list everything. With too few photos yet, keep every product rather than empty rails.
   const withPhotos = homeProducts.filter((product) => product.image);
   const products = distinctPhotos(withPhotos.length >= 4 ? withPhotos : homeProducts);
-  const joiningStores = await getJoiningStores(vendors.map((vendor) => vendor.id));
 
   const groceryProducts = products
     .filter((product) => groceryCategories.has(String(product.category)))
@@ -107,7 +101,11 @@ export default async function HomePage() {
       <StructuredData data={homeWebPageSchema} />
       <MainHeader />
 
-      <Hero initialArea={address} launchStatus={launchStatus} />
+      <Hero
+        initialArea={address}
+        launchStatus={launchStatus}
+        spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
+      />
 
       <section className="container py-10">
         <CategoryCarousel />
@@ -141,8 +139,6 @@ export default async function HomePage() {
       ) : (
         <MarketplaceEmptyState area="Klipfontein View" />
       )}
-
-      <JoiningStoresRail stores={joiningStores} />
 
       <HowItWorksStrip />
       <BringLethelaForm />
@@ -254,44 +250,6 @@ function MarketplaceEmptyState({ area }: { area: string }) {
             Join as a rider
           </Link>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function JoiningStoresRail({ stores }: { stores: JoiningStore[] }) {
-  if (stores.length === 0) return null;
-
-  return (
-    <section id="stores-on-lethela" className="container py-8">
-      <SectionEyebrow>Joining now</SectionEyebrow>
-      <h2 className="text-xl font-semibold leading-tight sm:text-2xl">Stores on Lethela</h2>
-      <p className="mb-5 mt-2 text-sm text-white/62">
-        These stores are putting their menus online. You can order and pay online as soon as their
-        menu is up.
-      </p>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {stores.map((store) => (
-          <div
-            key={store.id}
-            className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.035] p-4"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-lethela-primary/12 text-lethela-primary">
-                <Store className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <h3 className="truncate text-base font-semibold">{store.name}</h3>
-                <p className="truncate text-sm text-white/62">
-                  {[store.storeType || "Local store", store.area].filter(Boolean).join(" · ")}
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 rounded-md border border-white/10 px-3 py-2 text-xs font-semibold text-white/60">
-              Menu coming soon
-            </span>
-          </div>
-        ))}
       </div>
     </section>
   );

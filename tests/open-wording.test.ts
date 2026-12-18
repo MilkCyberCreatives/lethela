@@ -22,7 +22,7 @@ test("fixed public wording says Lethela is open in Klipfontein View", async () =
   assert.doesNotMatch(faq, /pre-launch/);
 });
 
-test("the homepage never says launching and lists registered stores, with online ordering only", async () => {
+test("the homepage never says launching or coming soon, with online ordering only", async () => {
   const [home, hero, readiness] = await Promise.all([
     source("src/app/page.tsx"),
     source("src/components/Hero.tsx"),
@@ -31,8 +31,10 @@ test("the homepage never says launching and lists registered stores, with online
   for (const text of [home, hero, readiness]) {
     assert.doesNotMatch(text, /launching shortly|notify me when ordering/i);
   }
-  assert.match(home, /getJoiningStores/);
-  assert.match(home, /Stores on Lethela/);
+  // Owner, 18 Dec 2026: the site must look open and working, so no "coming soon" anywhere.
+  for (const text of [home, hero, readiness]) {
+    assert.doesNotMatch(text, /"[^"\n]*coming soon[^"\n]*"|>[^<\n]*coming soon/i);
+  }
   assert.doesNotMatch(home, /Order on WhatsApp|buildStoreOrderWhatsAppLink|cash on delivery/i);
 });
 

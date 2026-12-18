@@ -3,6 +3,7 @@ import { shouldUseCatalogFallbackBeforeQuery } from "@/lib/catalog-runtime";
 import { withQueryTimeout } from "@/lib/query-timeout";
 import { CONFIRMED_PAYMENT_STATUSES, isConfirmedPayment } from "@/lib/payment-status";
 import { combineAverages, listStoreFeedback, summarizeRatings } from "@/lib/order-feedback";
+import { customerPriceCents } from "@/lib/pricing";
 
 export type ProductFeedbackMap = {
   favorites: string[];
@@ -206,7 +207,7 @@ export async function getUserExperienceSnapshot(
       productImage: item.product.image || null,
       vendorName: item.product.vendor.name,
       vendorSlug: item.product.vendor.slug,
-      priceCents: item.product.priceCents,
+      priceCents: customerPriceCents(item.product.priceCents),
       savedAt: item.createdAt.toISOString(),
     })),
     recentOrders: orders.map((order) => {

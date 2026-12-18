@@ -142,7 +142,7 @@ function subscribeToClock(onChange: () => void) {
 
 // The homepage is cached for a few minutes, so the browser checks the trading hours again
 // (in South African time) and keeps checking each minute. The first paint uses the server's answer.
-function useOpenNow(v: Vendor) {
+export function useOpenNow(v: Pick<Vendor, "hours" | "isOpen" | "temporaryClosed">) {
   const serverValue = v.isOpen !== false;
   return useSyncExternalStore(
     subscribeToClock,
