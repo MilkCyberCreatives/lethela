@@ -34,3 +34,15 @@ export function SpecialBadge({ discountPct }: { discountPct?: number | null }) {
     </span>
   );
 }
+
+/** "12 ×" on a pack's photo, which shows one item, so the photo never reads as a single bottle. */
+export function PackBadge({ count, large = false }: { count?: number | null; large?: boolean }) {
+  if (!count) return null;
+  return (
+    <span
+      className={`absolute bottom-2 left-2 rounded-lg bg-[#0b1033] font-black text-white shadow-lg ${large ? "px-3 py-1.5 text-lg" : "px-2 py-1 text-xs"}`}
+    >
+      {count} ×<span className="sr-only"> items in this pack</span>
+    </span>
+  );
+}

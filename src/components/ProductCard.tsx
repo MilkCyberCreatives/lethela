@@ -8,7 +8,7 @@ import { pushEcommerceEvent, trackVisitorEvent } from "@/lib/visitor";
 import { productBlurb } from "@/lib/product-text";
 import { productFacts } from "@/lib/product-facts";
 import { useCart } from "@/store/cart";
-import PriceTag, { SpecialBadge } from "@/components/PriceTag";
+import PriceTag, { PackBadge, SpecialBadge } from "@/components/PriceTag";
 
 export type ProductLite = {
   id: string;
@@ -134,6 +134,7 @@ export default function ProductCard({
             </span>
           ) : null}
           {p.wasPriceCents ? <SpecialBadge discountPct={p.discountPct} /> : null}
+          {p.image ? <PackBadge count={facts.packCount} /> : null}
         </Link>
         <div className="flex flex-1 flex-col p-3 sm:p-4">
           <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 sm:text-[15px]">
@@ -178,6 +179,7 @@ export default function ProductCard({
             sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"
             className="card-photo object-contain p-2"
           />
+          <PackBadge count={facts.packCount} />
         </Link>
       ) : (
         <div className="h-40 w-full bg-white/10" />
