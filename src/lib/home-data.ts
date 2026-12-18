@@ -326,6 +326,10 @@ export async function getHomeVendors(suburb: string | null, take = 18): Promise<
         baseEtaMin: vendor.etaMins ?? 15,
         hours: vendor.hours,
         temporaryClosed: vendor.temporaryClosed,
+        township: vendor.township,
+        suburb: vendor.suburb,
+        city: vendor.city,
+        storeType: vendor.storeType,
       }),
     );
 

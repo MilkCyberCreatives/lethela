@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, Bike, Clock } from "lucide-react";
 import type { Vendor } from "@/types";
 import { isStoreOpenNow } from "@/lib/store-availability";
 import { recordVendorClick } from "@/lib/tracking";
@@ -10,6 +11,8 @@ import { recordVendorClick } from "@/lib/tracking";
 export default function VendorCard({ v }: { v: Vendor }) {
   const hasRating = v.rating != null && (v.reviewCount ?? 0) > 0;
   const isOpen = useOpenNow(v);
+  const storeType = v.storeType && v.storeType !== "Other" ? v.storeType : null;
+  const subtitle = [storeType || v.cuisines[0] || null, v.area].filter(Boolean).join(" · ");
 
   return (
     <Link
@@ -21,73 +24,75 @@ export default function VendorCard({ v }: { v: Vendor }) {
           cuisines: v.cuisines,
         })
       }
-      className="lift-card group snap-start overflow-hidden rounded-2xl border border-white/10 bg-lethela-secondary"
+      className="lift-card group flex snap-start flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1035]"
     >
-      <div className="relative aspect-[16/10] overflow-hidden">
-        {v.hasCover === false ? (
-          // No cover photo: a branded panel with the store's logo, never a stock photo of
-          // food the store may not sell.
-          <div className="absolute inset-0 flex items-center justify-center store-panel">
-            <StoreLogo v={v} size="lg" />
-          </div>
-        ) : (
-          <>
+      <div className="relative">
+        <div className="relative aspect-[16/7] overflow-hidden">
+          {v.hasCover === false ? (
+            // No cover photo: a quiet branded panel, never a stock photo of food the store
+            // may not sell.
+            <div aria-hidden className="store-panel absolute inset-0" />
+          ) : (
             <Image
               src={v.cover}
-              alt={v.name}
+              alt=""
               fill
               sizes="(min-width:1024px) 33vw, 50vw"
               className="card-photo object-cover"
               priority={false}
             />
-            <div className="absolute bottom-3 left-3">
-              <StoreLogo v={v} size="sm" />
-            </div>
-          </>
-        )}
-        {v.badge ? (
-          <div className="absolute right-3 top-3 rounded-full bg-lethela-primary px-3 py-1 text-xs font-semibold">
-            {v.badge}
-          </div>
-        ) : null}
-      </div>
-
-      <div className="p-4">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="truncate text-lg font-semibold">{v.name}</h3>
-          {hasRating ? (
-            <div className="flex shrink-0 items-center gap-1 text-sm">
-              <Star className="h-4 w-4" />
-              <span>{v.rating!.toFixed(1)}</span>
-            </div>
-          ) : (
-            <span className="shrink-0 rounded-full border border-white/15 px-2 py-1 text-xs text-white/75">
-              New vendor
-            </span>
           )}
-        </div>
-
-        <p className="mt-1 truncate text-sm text-white/70">
-          {[v.storeType || v.cuisines[0] || "Local vendor", v.area].filter(Boolean).join(" · ")}
-        </p>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-white/80">
-          <span
-            className={
-              isOpen
-                ? "rounded-md bg-emerald-400/15 px-2 py-1 text-emerald-100"
-                : "rounded-md bg-white/10 px-2 py-1 text-white/70"
-            }
-          >
-            {isOpen ? "Open" : "Closed"}
-          </span>
-          <span className="rounded-md bg-white/10 px-2 py-1">{v.eta}</span>
-          <span className="rounded-md bg-white/10 px-2 py-1">Delivery by Lethela</span>
-          {!hasRating ? (
-            <span className="rounded-md bg-white/10 px-2 py-1">No ratings yet</span>
+          {v.badge ? (
+            <div className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-lethela-secondary">
+              {v.badge}
+            </div>
           ) : null}
         </div>
-        <div className="mt-3 text-sm text-white/80">View menu {"->"}</div>
+        <div className="absolute -bottom-8 left-5">
+          <StoreLogo v={v} />
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-11">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-lg font-semibold leading-tight">{v.name}</h3>
+            {subtitle ? <p className="mt-1 truncate text-sm text-white/60">{subtitle}</p> : null}
+          </div>
+          {hasRating ? (
+            <div className="flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-sm font-semibold">
+              <Star className="h-3.5 w-3.5 text-amber-300" />
+              <span>{v.rating!.toFixed(1)}</span>
+            </div>
+          ) : null}
+        </div>
+
+        <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-white/75">
+          <li className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className={`h-2 w-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-white/35"}`}
+            />
+            <span className={isOpen ? "font-medium text-emerald-200" : "text-white/60"}>
+              {isOpen ? "Open now" : "Closed"}
+            </span>
+          </li>
+          {v.eta ? (
+            <li className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-white/45" />
+              {v.eta}
+            </li>
+          ) : null}
+          <li className="flex items-center gap-1.5">
+            <Bike className="h-3.5 w-3.5 text-white/45" />
+            Lethela delivery
+          </li>
+        </ul>
+
+        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-sm font-semibold">
+          <span>View store</span>
+          <ArrowRight className="h-4 w-4 text-lethela-primary-bright transition-transform duration-200 group-hover:translate-x-1" />
+        </div>
       </div>
     </Link>
   );
@@ -104,19 +109,17 @@ function initials(name: string) {
 }
 
 // The store's logo on a white tile, or its initials when it has not uploaded one.
-function StoreLogo({ v, size }: { v: Vendor; size: "sm" | "lg" }) {
+function StoreLogo({ v }: { v: Vendor }) {
   const box =
-    size === "lg"
-      ? "h-24 w-24 rounded-2xl text-3xl"
-      : "h-14 w-14 rounded-xl text-lg ring-2 ring-lethela-secondary";
+    "h-16 w-16 rounded-2xl ring-4 ring-[#0c1035] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.6)]";
   if (v.logo) {
     return (
-      <div className={`relative overflow-hidden bg-white shadow-lg ${box}`}>
+      <div className={`relative overflow-hidden bg-white ${box}`}>
         <Image
           src={v.logo}
           alt={`${v.name} logo`}
           fill
-          sizes={size === "lg" ? "96px" : "56px"}
+          sizes="64px"
           className="object-contain p-1.5"
         />
       </div>
@@ -125,7 +128,7 @@ function StoreLogo({ v, size }: { v: Vendor; size: "sm" | "lg" }) {
   return (
     <div
       aria-hidden="true"
-      className={`flex items-center justify-center bg-lethela-primary font-bold tracking-wide text-white shadow-lg ${box}`}
+      className={`flex items-center justify-center bg-lethela-primary text-xl font-bold tracking-wide text-white ${box}`}
     >
       {initials(v.name)}
     </div>

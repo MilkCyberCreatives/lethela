@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import { Suspense } from "react";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import CookieConsentBanner from "@/components/CookieConsentBanner";
@@ -14,6 +15,8 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 import { TOWNSHIP_CATEGORIES } from "@/lib/categories";
 import "./globals.css";
 import "./dashboard.css";
+
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
@@ -191,7 +194,12 @@ const globalSchema = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-ZA" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang="en-ZA"
+      data-scroll-behavior="smooth"
+      className={inter.variable}
+      suppressHydrationWarning
+    >
       <head>
         <link
           rel="search"

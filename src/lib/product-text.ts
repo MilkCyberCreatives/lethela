@@ -15,7 +15,8 @@ export function productBlurb(description?: string | null, vendorName?: string | 
   if (!text) return null;
   const store = vendorName ? normalise(vendorName) : "";
   if (store) {
-    const plain = normalise(text);
+    // Size ranges in brackets, as in "Cold drink from <store> (400ml-440ml range).", are filler too.
+    const plain = normalise(text.replace(/\([^)]*\)/g, " "));
     if (plain === store) return null;
     // A short sentence that only says what kind of item it is and who sells it.
     if (plain.endsWith(`from ${store}`) && plain.split(" ").length <= store.split(" ").length + 6) {

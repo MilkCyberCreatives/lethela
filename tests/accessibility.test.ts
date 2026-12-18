@@ -19,5 +19,5 @@ test("root layout provides a keyboard skip link to the main content", () => {
 
 test("document language is declared for assistive tech", () => {
   const layout = source("src/app/layout.tsx");
-  assert.match(layout, /<html lang="en-ZA"/);
+  assert.match(layout, /<html\s+lang="en-ZA"/);
 });

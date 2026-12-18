@@ -28,11 +28,14 @@ export default function ProductCard({
   p,
   showMealPreference = true,
   actionOnly = false,
+  variant = "default",
 }: {
   p: ProductLite;
   showMealPreference?: boolean;
   /** Only the add-to-cart button, for pages that already show the product. */
   actionOnly?: boolean;
+  /** "store": on a store's own page, so no store name, ratings or meal controls. */
+  variant?: "default" | "store";
 }) {
   const add = useCart((state) => state.add);
 
@@ -90,6 +93,59 @@ export default function ProductCard({
       >
         Add to cart
       </Button>
+    );
+  }
+
+  if (variant === "store") {
+    return (
+      <div className="lift-card group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1035]">
+        <Link
+          href={`/products/${encodeURIComponent(p.id)}`}
+          className="photo-link relative block aspect-square w-full overflow-hidden bg-white"
+        >
+          {p.image ? (
+            <Image
+              src={p.image}
+              alt={p.name}
+              fill
+              sizes="(min-width:1280px) 22vw, (min-width:768px) 30vw, 48vw"
+              className="card-photo object-contain p-4"
+            />
+          ) : (
+            <span className="grid h-full place-items-center text-xs text-slate-400">
+              Photo coming soon
+            </span>
+          )}
+          {p.isAlcohol ? (
+            <span className="absolute left-2 top-2 rounded-full bg-lethela-secondary/85 px-2 py-0.5 text-[10px] font-semibold text-white">
+              18+
+            </span>
+          ) : null}
+        </Link>
+        <div className="flex flex-1 flex-col p-3 sm:p-4">
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 sm:text-[15px]">
+            <Link
+              href={`/products/${encodeURIComponent(p.id)}`}
+              className="hover:text-lethela-primary-bright"
+            >
+              {p.name}
+            </Link>
+          </h3>
+          {blurb ? <p className="mt-1 line-clamp-1 text-xs text-white/55">{blurb}</p> : null}
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+            <span className="text-base font-bold tabular-nums">
+              R {(p.priceCents / 100).toFixed(2)}
+            </span>
+            <Button
+              className="press h-9 rounded-full bg-lethela-primary px-4 text-sm hover:opacity-95"
+              onClick={addToCart}
+              aria-label={`Add to cart: ${p.name}`}
+            >
+              Add
+            </Button>
+          </div>
+        </div>
+      </div>
     );
   }
 

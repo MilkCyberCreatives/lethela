@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronDown, Clock, PackageSearch, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -153,6 +154,15 @@ export default async function VendorProfilePage({ params }: PageProps) {
     "temporaryClosed" in vendor && Boolean(vendor.temporaryClosed),
   );
   const hasReviews = trust.reviewCount > 0 && trust.averageRating != null;
+  const coverImage =
+    "coverImage" in vendor && typeof vendor.coverImage === "string" && vendor.coverImage.trim()
+      ? vendor.coverImage
+      : null;
+  const savedType =
+    "storeType" in vendor && typeof vendor.storeType === "string" ? vendor.storeType : null;
+  const storeType =
+    savedType && savedType !== "Other" ? savedType : isAlcoholVendor ? "Liquor store" : null;
+  const storeSubtitle = [storeType, location].filter(Boolean).join(" · ");
 
   const vendorSchema = {
     "@context": "https://schema.org",
@@ -209,146 +219,153 @@ export default async function VendorProfilePage({ params }: PageProps) {
       <StructuredData data={menuSchema} />
       <MainHeader />
 
-      <section className="border-b border-white/10 bg-black/25">
-        <div className="container grid gap-6 py-8 md:grid-cols-[1fr,320px] md:py-10">
-          <div className="space-y-4">
-            <div>
-              <p className="text-xs uppercase tracking-[0.16em] text-white/65">Vendor profile</p>
-              <h1 className="mt-1 text-3xl font-semibold leading-tight md:text-4xl">
-                {vendor.name}
-              </h1>
-              <p className="mt-3 max-w-2xl text-sm text-white/78">
-                Fast local delivery with AI-assisted ordering and live availability updates.
-              </p>
+      <section className="border-b border-white/10">
+        <div className="store-panel relative h-32 md:h-44">
+          {coverImage ? (
+            <Image src={coverImage} alt="" fill sizes="100vw" className="object-cover" priority />
+          ) : null}
+        </div>
+        <div className="container pb-8">
+          <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+            <div className="flex items-start gap-4 md:gap-5">
+              <div className="relative -mt-12 h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-white shadow-xl ring-4 ring-lethela-secondary md:-mt-14 md:h-28 md:w-28">
+                {vendor.image ? (
+                  <Image
+                    src={vendor.image}
+                    alt={`${vendor.name} logo`}
+                    fill
+                    sizes="112px"
+                    className="object-contain p-2"
+                    priority
+                  />
+                ) : (
+                  <span className="grid h-full w-full place-items-center bg-lethela-primary text-3xl font-bold">
+                    {vendor.name.slice(0, 2).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0 pt-4">
+                <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl">
+                  {vendor.name}
+                </h1>
+                {storeSubtitle ? (
+                  <p className="mt-1 text-sm text-white/65 md:text-base">{storeSubtitle}</p>
+                ) : null}
+              </div>
             </div>
-
-            <div className="flex flex-wrap gap-2 text-xs">
-              {location ? (
-                <span className="rounded-full border border-white/20 px-3 py-1">{location}</span>
-              ) : null}
-              <span className="rounded-full border border-white/20 px-3 py-1">
-                {hoursState.isOpenNow ? "Open now" : "Currently closed"}
-              </span>
-              <span className="rounded-full border border-white/20 px-3 py-1">
-                Today: {hoursState.todayLabel}
-              </span>
-              <span className="rounded-full border border-white/20 px-3 py-1">
-                Delivery by Lethela
-              </span>
-              <span className="rounded-full border border-white/20 px-3 py-1">
-                ETA {vendor.etaMins}-{vendor.etaMins + 10} min
-              </span>
-              <span className="rounded-full border border-white/20 px-3 py-1">
-                {hasReviews ? `${trust.averageRating!.toFixed(1)} rating` : "New vendor"}
-              </span>
-              {hasReviews ? (
-                <span className="rounded-full border border-white/20 px-3 py-1">
-                  {trust.reviewCount} reviews
-                </span>
-              ) : (
-                <span className="rounded-full border border-white/20 px-3 py-1">
-                  No ratings yet
-                </span>
-              )}
-              {trust.orderCount > 0 ? (
-                <span className="rounded-full border border-white/20 px-3 py-1">
-                  {trust.orderCount} delivered orders
-                </span>
-              ) : null}
-              {vendor.halaal ? (
-                <span className="rounded-full border border-white/20 px-3 py-1">Halaal</span>
-              ) : null}
-              {vendor.phone ? (
-                <span className="rounded-full border border-white/20 px-3 py-1">
-                  {vendor.phone}
-                </span>
-              ) : null}
-            </div>
-            <p className="text-xs text-white/60">{PUBLIC_DELIVERY_WORDING}</p>
-
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2 md:pt-5">
               {vendor.phone ? (
                 <a
                   href={`tel:${vendor.phone.replace(/\s+/g, "")}`}
-                  className="inline-flex items-center rounded-full border border-white/30 px-4 py-2 text-xs font-medium transition-colors hover:border-lethela-primary hover:text-lethela-primary"
+                  className="press inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium transition-colors hover:bg-white/10"
                 >
-                  Call vendor
+                  <Phone aria-hidden className="h-4 w-4" />
+                  Call store
                 </a>
               ) : null}
               <Link
                 href="/track"
-                className="inline-flex items-center rounded-full border border-white/30 px-4 py-2 text-xs font-medium transition-colors hover:border-lethela-primary hover:text-lethela-primary"
+                className="press inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium transition-colors hover:bg-white/10"
               >
+                <PackageSearch aria-hidden className="h-4 w-4" />
                 Track order
               </Link>
             </div>
+          </div>
 
-            {vendor.specials.length > 0 ? (
-              <div className="rounded-2xl border border-lethela-primary/40 bg-lethela-primary/10 p-4">
-                <div className="text-xs uppercase tracking-[0.14em] text-white/70">
-                  Live specials
-                </div>
-                <ul className="mt-2 space-y-1 text-sm text-white">
-                  {vendor.specials.map((special) => (
-                    <li key={special.id}>
-                      {special.title} ({special.discountPct}% off)
+          <dl className="mt-7 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3">
+            <div className="bg-lethela-secondary p-4">
+              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-white/50">
+                Today
+              </dt>
+              <dd className="mt-1.5 flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden
+                  className={`h-2 w-2 rounded-full ${hoursState.isOpenNow ? "bg-emerald-400" : "bg-white/35"}`}
+                />
+                <span className="font-semibold">
+                  {hoursState.isOpenNow ? "Open now" : "Closed"}
+                </span>
+                <span className="text-white/60">· {hoursState.todayLabel}</span>
+              </dd>
+            </div>
+            <div className="bg-lethela-secondary p-4">
+              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-white/50">
+                Delivery
+              </dt>
+              <dd className="mt-1.5 text-sm">
+                <span className="font-semibold">Lethela riders</span>
+                <span className="text-white/60">
+                  {" "}
+                  · {vendor.etaMins}–{vendor.etaMins + 10} min
+                </span>
+              </dd>
+            </div>
+            <div className="bg-lethela-secondary p-4">
+              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-white/50">
+                Rating
+              </dt>
+              <dd className="mt-1.5 text-sm">
+                {hasReviews ? (
+                  <>
+                    <span className="font-semibold">{trust.averageRating!.toFixed(1)} / 5</span>
+                    <span className="text-white/60"> · {trust.reviewCount} reviews</span>
+                  </>
+                ) : (
+                  <span className="font-semibold">New on Lethela</span>
+                )}
+                {vendor.halaal ? <span className="text-white/60"> · Halaal</span> : null}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-4 flex flex-col gap-3 text-xs text-white/55 md:flex-row md:items-start md:justify-between">
+            <p className="max-w-2xl leading-5">{PUBLIC_DELIVERY_WORDING}</p>
+            {vendorHours.length > 0 ? (
+              <details className="group shrink-0 md:min-w-72">
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white [&::-webkit-details-marker]:hidden">
+                  <Clock aria-hidden className="h-4 w-4" />
+                  Opening hours
+                  <ChevronDown
+                    aria-hidden
+                    className="h-4 w-4 transition-transform group-open:rotate-180"
+                  />
+                </summary>
+                <ul className="mt-3 grid gap-1.5 rounded-xl border border-white/10 bg-white/5 p-3 text-sm">
+                  {vendorHours.map((entry) => (
+                    <li key={entry.day} className="flex items-center justify-between gap-6">
+                      <span className="text-white/70">{DAY_LABELS[entry.day]}</span>
+                      <span className="tabular-nums text-white/90">
+                        {entry.closed
+                          ? "Closed"
+                          : `${formatMinutes(entry.openMin)} – ${formatMinutes(entry.closeMin)}`}
+                      </span>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </details>
             ) : null}
+          </div>
 
-            {vendorHours.length > 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                <div className="text-xs uppercase tracking-[0.14em] text-white/65">
-                  Opening hours
-                </div>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {vendorHours.map((entry) => (
-                    <div
-                      key={entry.day}
-                      className="flex items-center justify-between rounded-lg border border-white/10 px-3 py-2 text-sm"
-                    >
-                      <span className="text-white/80">{DAY_LABELS[entry.day]}</span>
-                      <span className="text-white/70">
-                        {entry.closed
-                          ? "Closed"
-                          : `${formatMinutes(entry.openMin)} - ${formatMinutes(entry.closeMin)}`}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            <div>
-              <Link
-                href="/"
-                className="inline-flex items-center rounded-full border border-white/30 px-4 py-2 text-xs font-medium transition-colors hover:border-lethela-primary hover:text-lethela-primary"
-              >
-                Back to home
-              </Link>
+          {vendor.specials.length > 0 ? (
+            <div className="mt-5 rounded-2xl border border-lethela-primary/40 bg-lethela-primary/10 p-4">
+              <div className="text-xs uppercase tracking-[0.14em] text-white/70">Live specials</div>
+              <ul className="mt-2 space-y-1 text-sm text-white">
+                {vendor.specials.map((special) => (
+                  <li key={special.id}>
+                    {special.title} ({special.discountPct}% off)
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          <div className="relative min-h-64 overflow-hidden rounded-2xl border border-white/10 bg-white/5 md:min-h-0">
-            <Image
-              src={imageUrl}
-              alt={`${vendor.name} cover`}
-              fill
-              sizes="(max-width: 768px) 100vw, 320px"
-              className="object-cover"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-          </div>
+          ) : null}
         </div>
       </section>
 
       <section className="container py-8 md:py-10">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-2xl font-semibold">Menu</h2>
-          <span className="text-xs text-white/65">{visibleMenuCount} items</span>
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <h2 className="text-2xl font-bold tracking-tight">Menu</h2>
+          <span className="text-sm text-white/55">{visibleMenuCount} items</span>
         </div>
 
         {vendor.sections.length > 0 ? (
@@ -381,10 +398,11 @@ export default async function VendorProfilePage({ params }: PageProps) {
           <h3 className="mb-3 mt-8 text-lg font-semibold">More from this store</h3>
         ) : null}
         {vendor.products.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
             {vendor.products.map((product) => (
               <ProductCard
                 key={product.id}
+                variant="store"
                 p={{
                   id: product.id,
                   name: product.name,

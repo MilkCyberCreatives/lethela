@@ -4,11 +4,18 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { MapPin, Mic, Navigation, Search } from "lucide-react";
+import { Bike, MapPin, Mic, Navigation, Search, ShieldCheck, Store } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import campaignHeroImage from "../../public/ads/lethela-house-campaign.webp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  OUTSIDE_AREA_MESSAGE,
+  accuracyNote,
+  describeDeviceLocation,
+  deviceLocationMessage,
+  locateDevice,
+} from "@/lib/device-location";
 import { formatZAR } from "@/lib/format";
 import type { MarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { persistPreferredLocation, readPreferredLocation } from "@/lib/location-preference";
@@ -259,66 +266,45 @@ export default function Hero({
   };
 
   async function handleUseCurrentLocation() {
-    if (!("geolocation" in navigator)) {
-      setLocationNotice(
-        "Location services are not available on this device. Enter your area instead.",
-      );
-      return;
-    }
-
     setLocationLoading(true);
     setLocationNotice(null);
-
     try {
-      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 300000,
-        });
-      });
-
-      const response = await fetch(
-        `/api/maps/reverse-geocode?lat=${position.coords.latitude}&lng=${position.coords.longitude}`,
-        { cache: "no-store" },
-      );
-      const json = await response.json().catch(() => ({}));
-      if (!response.ok || !json?.ok || !json?.suburb) {
-        setLocationNotice("We could not detect your area. Enter your suburb manually instead.");
+      const located = await locateDevice();
+      if (!located.ok) {
+        setLocationNotice(deviceLocationMessage(located.reason));
+        if (located.reason !== "timeout") setShowLocationPicker(true);
         return;
       }
 
+      const area = await describeDeviceLocation(located.point);
       const savedLocation = persistPreferredLocation({
-        label: [json.suburb, json.city].filter(Boolean).join(", "),
-        suburb: String(json.suburb || ""),
-        city: String(json.city || ""),
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
+        label: area.label,
+        suburb: area.suburb || area.label,
+        city: area.city,
+        lat: located.point.lat,
+        lng: located.point.lng,
         source: "device",
-        accuracyMeters: position.coords.accuracy,
+        accuracyMeters: located.accuracyMeters ?? undefined,
       });
       if (!savedLocation) {
-        setLocationNotice(
-          "We found your position but could not save it. Enter your suburb manually instead.",
-        );
+        setLocationNotice("We found you but could not save your location. Type your area instead.");
+        setShowLocationPicker(true);
         return;
       }
 
+      setActiveArea(savedLocation.label);
       setLocationNotice(
-        position.coords.accuracy && Number.isFinite(position.coords.accuracy)
-          ? `Showing options for ${savedLocation.label}. Accuracy about ${Math.round(position.coords.accuracy)} m.`
-          : `Showing options for ${savedLocation.label}.`,
+        area.inServiceArea
+          ? `Showing stores near ${savedLocation.label}.${accuracyNote(located.accuracyMeters)}`
+          : OUTSIDE_AREA_MESSAGE,
       );
       pushDataLayerEvent("use_my_location", {
         preferred_area: savedLocation.label,
-        accuracy_meters: position.coords.accuracy,
+        accuracy_meters: located.accuracyMeters,
+        in_service_area: area.inServiceArea,
       });
       setShowLocationPicker(false);
       router.refresh();
-    } catch {
-      setLocationNotice(
-        "Location permission was denied or unavailable. Enter your suburb manually instead.",
-      );
     } finally {
       setLocationLoading(false);
     }
@@ -328,7 +314,7 @@ export default function Hero({
     // No `overflow-hidden` here: the image and gradient are
     // bounded to the section box, and clipping the section would cut off the
     // search autocomplete where it floats past the hero edge.
-    <section className="hero-shell relative">
+    <section className="hero-shell relative flex min-h-[600px] items-center md:min-h-[680px]">
       <Image
         src={campaignHeroImage}
         alt="A Lethela rider presenting a branded delivery box filled with local favourites"
@@ -336,32 +322,36 @@ export default function Hero({
         preload
         sizes="100vw"
         quality={72}
-        className="pointer-events-none z-0 object-cover object-[67%_center] opacity-95 md:object-center"
+        className="pointer-events-none z-0 object-cover object-[70%_center] md:object-[center_35%]"
       />
       <div
         aria-hidden
-        className="absolute inset-0 z-[1] bg-gradient-to-r from-[#080B27]/95 via-[#080B27]/70 to-black/25"
+        className="absolute inset-0 z-[1] bg-gradient-to-r from-[#080B27] via-[#080B27]/80 to-[#080B27]/0 md:via-[#080B27]/60 md:to-transparent"
+      />
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 z-[1] h-32 bg-gradient-to-t from-[#080B27] to-transparent"
       />
 
-      <div className="relative z-10 container py-12 md:py-20">
-        <div className="flex max-w-3xl flex-col items-start text-left">
-          <p className="flex items-start gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-lethela-primary-bright">
-            <span aria-hidden="true" className="relative mt-1 flex h-2 w-2 shrink-0">
+      <div className="relative z-10 container w-full py-16 md:py-24">
+        <div className="flex max-w-2xl flex-col items-start text-left">
+          <p className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-white backdrop-blur">
+            <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
               <span className="absolute inline-flex h-full w-full rounded-full bg-lethela-primary-bright opacity-60 motion-safe:animate-ping" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-lethela-primary-bright" />
             </span>
             <span>{launchStatus.eyebrow}</span>
           </p>
-          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">
+          <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-balance sm:text-5xl md:text-[4.25rem]">
             {launchStatus.headline}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/78 md:text-lg">
+          <p className="mt-5 max-w-xl text-base leading-7 text-white/80 md:text-lg md:leading-8">
             {launchStatus.description}
           </p>
 
-          <div className="relative z-40 mt-8 flex w-full max-w-2xl flex-col gap-3" ref={acRef}>
+          <div className="relative z-40 mt-9 flex w-full flex-col gap-4" ref={acRef}>
             <form
-              className="relative flex w-full items-center gap-2"
+              className="relative flex h-14 w-full items-center gap-1 rounded-2xl bg-white p-1.5 pl-4 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.55)] ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-lethela-primary-bright/70"
               onSubmit={(event) => {
                 event.preventDefault();
                 setOpen(false);
@@ -369,7 +359,8 @@ export default function Hero({
               }}
               aria-label="AI search with autocomplete"
             >
-              <div className="relative flex-1">
+              <Search aria-hidden className="pointer-events-none h-5 w-5 shrink-0 text-slate-400" />
+              <div className="relative h-full flex-1">
                 <Input
                   placeholder="Search kota, groceries, chicken, spaza shops..."
                   value={q}
@@ -381,14 +372,13 @@ export default function Hero({
                   onKeyDown={(event) => {
                     if (event.key === "Escape") setOpen(false);
                   }}
-                  className="bg-white text-black pr-10"
+                  className="h-full border-0 bg-transparent px-2 text-base text-slate-900 shadow-none placeholder:text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
                   aria-label="AI search query"
                 />
-                <Search className="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-black/60" />
                 {open && suggests.length > 0 ? (
                   <div
                     role="listbox"
-                    className="absolute z-40 mt-1 w-full rounded-lg border border-white/10 bg-lethela-secondary shadow-2xl"
+                    className="absolute -left-10 right-0 top-full z-40 mt-3 overflow-hidden rounded-xl border border-white/10 bg-lethela-secondary shadow-2xl sm:-right-40"
                     onMouseDown={(event) => event.preventDefault()}
                   >
                     {suggests.map((suggestion) => {
@@ -455,7 +445,8 @@ export default function Hero({
                 type="button"
                 onClick={startListening}
                 disabled={!voiceSupported}
-                className={`border border-white/20 bg-lethela-secondary text-white hover:bg-lethela-secondary ${listening ? "opacity-80" : ""}`}
+                variant="ghost"
+                className={`h-11 w-11 shrink-0 rounded-xl p-0 text-slate-500 hover:bg-slate-100 hover:text-slate-900 ${listening ? "bg-slate-100 text-lethela-primary" : ""}`}
                 aria-label="Voice search"
                 title="Voice search"
               >
@@ -464,35 +455,41 @@ export default function Hero({
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-lethela-primary disabled:opacity-60"
+                className="press h-11 shrink-0 rounded-xl bg-lethela-primary px-5 font-semibold text-white hover:bg-lethela-primary/90 disabled:opacity-60 md:px-7"
                 aria-label="Search"
               >
                 {loading ? "Searching..." : "Search"}
               </Button>
             </form>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-white/70">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-white/70">
+              {activeArea ? (
+                <span className="mr-1 inline-flex items-center gap-1.5 text-white/80">
+                  <MapPin aria-hidden className="h-4 w-4 text-lethela-primary-bright" />
+                  Delivering to <strong className="font-semibold text-white">{activeArea}</strong>
+                </span>
+              ) : null}
               <Button
                 variant="outline"
-                className="h-8 border-white/30 px-3 text-white hover:bg-white/10"
+                className="h-10 rounded-full border-white/25 bg-white/5 px-4 text-white backdrop-blur hover:bg-white/15"
                 type="button"
                 onClick={() => {
                   setLocationNotice(null);
                   setShowLocationPicker((value) => !value);
                 }}
               >
-                <MapPin className="mr-2 h-3.5 w-3.5" />
-                Enter address
+                <MapPin className="mr-2 h-4 w-4" />
+                {activeArea ? "Change address" : "Enter address"}
               </Button>
               <Button
                 variant="outline"
-                className="h-8 border-white/30 px-3 text-white hover:bg-white/10"
+                className="h-10 rounded-full border-white/25 bg-white/5 px-4 text-white backdrop-blur hover:bg-white/15"
                 type="button"
                 onClick={() => void handleUseCurrentLocation()}
                 disabled={locationLoading}
               >
-                <Navigation className="mr-2 h-3.5 w-3.5" />
-                {locationLoading ? "Locating..." : "Use my location"}
+                <Navigation className="mr-2 h-4 w-4" />
+                {locationLoading ? "Finding you…" : "Use my location"}
               </Button>
             </div>
             {showLocationPicker ? (
@@ -503,7 +500,11 @@ export default function Hero({
                 }}
               />
             ) : null}
-            {locationNotice ? <p className="text-xs text-white/70">{locationNotice}</p> : null}
+            {locationNotice ? (
+              <p role="status" className="max-w-xl text-sm leading-6 text-white/75">
+                {locationNotice}
+              </p>
+            ) : null}
           </div>
 
           {searchNotice ? <p className="mt-4 text-sm text-white/70">{searchNotice}</p> : null}
@@ -551,6 +552,21 @@ export default function Hero({
               ) : null}
             </div>
           ) : null}
+
+          <ul className="mt-10 grid w-full gap-4 border-t border-white/15 pt-6 text-sm text-white/80 sm:grid-cols-3">
+            {[
+              { icon: Store, text: "Local stores you know" },
+              { icon: ShieldCheck, text: "Secure online payment" },
+              { icon: Bike, text: "Riders from your area" },
+            ].map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10">
+                  <Icon aria-hidden className="h-4 w-4 text-lethela-primary-bright" />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
