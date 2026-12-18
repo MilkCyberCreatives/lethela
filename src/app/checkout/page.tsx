@@ -9,6 +9,8 @@ import {
   EXTRA_DELIVERY_FEE_PER_KM_CENTS,
   INCLUDED_DELIVERY_RADIUS_KM,
   PUBLIC_DELIVERY_WORDING,
+  customerFees,
+  PUBLIC_SERVICE_FEE_WORDING,
 } from "@/lib/pricing";
 import { buildWhatsAppSupportLink } from "@/lib/support";
 import Link from "next/link";
@@ -225,7 +227,8 @@ export default function CheckoutPage() {
   const onlineCheckoutAvailable = paymentOptions ? paymentOptions.online : true;
   const deliveryFee = hasItems ? deliveryQuote.deliveryCents : 0;
   const tipCents = hasItems ? Math.max(0, Math.round(riderTipCents)) : 0;
-  const total = subtotal + deliveryFee + tipCents;
+  const fees = customerFees(hasItems ? subtotal : 0);
+  const total = subtotal + deliveryFee + tipCents + fees.totalFeeCents;
   const contactDetailsComplete =
     customerName.trim().length >= 2 && customerPhone.trim().length >= 8;
   const supportLink = useMemo(
@@ -645,6 +648,21 @@ export default function CheckoutPage() {
                       ? "Lethela does not deliver to this address yet."
                       : PUBLIC_DELIVERY_WORDING}
               </p>
+              {hasItems ? (
+                <div className="space-y-1">
+                  <div className="flex justify-between">
+                    <span>Service fee</span>
+                    <span>{formatZAR(fees.serviceFeeCents)}</span>
+                  </div>
+                  {fees.smallOrderFeeCents > 0 ? (
+                    <div className="flex justify-between">
+                      <span>Small order fee</span>
+                      <span>{formatZAR(fees.smallOrderFeeCents)}</span>
+                    </div>
+                  ) : null}
+                  <p className="text-xs text-white/60">{PUBLIC_SERVICE_FEE_WORDING}</p>
+                </div>
+              ) : null}
               <div className="flex justify-between text-base font-semibold">
                 <span>Total</span>
                 <span>{formatZAR(total)}</span>

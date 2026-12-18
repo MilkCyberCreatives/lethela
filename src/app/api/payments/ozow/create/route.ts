@@ -6,7 +6,7 @@ import { auth } from "@/auth";
 import { buildOzowRedirectUrl, createOrderReference } from "@/lib/ozow";
 import { geocodeSuburb } from "@/lib/geo";
 import { createOrderTrackingToken } from "@/lib/order-tracking-access";
-import { quoteDelivery } from "@/lib/pricing";
+import { customerFees, quoteDelivery } from "@/lib/pricing";
 import { z } from "zod";
 import { withSentryRoute } from "@/server/withSentryRoute";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -287,17 +287,22 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
   });
   const resolvedDeliveryCents = deliveryQuote.deliveryCents;
   const commissionBps = Number(process.env.PLATFORM_COMMISSION_BPS || 0);
+  const fees = customerFees(calcSubtotal);
   const financials = calculateOrderFinancials({
     subtotalCents: calcSubtotal,
     deliveryFeeCents: resolvedDeliveryCents,
     riderTipCents,
     platformCommissionBps: commissionBps,
+    serviceFeeCents: fees.serviceFeeCents,
+    smallOrderFeeCents: fees.smallOrderFeeCents,
   });
   const {
     riderTipCents: resolvedRiderTipCents,
     riderPayoutCents,
     vendorPayoutCents,
     platformFeeCents,
+    serviceFeeCents,
+    smallOrderFeeCents,
     totalCents,
   } = financials;
 
@@ -317,6 +322,8 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
     riderPayoutCents,
     vendorPayoutCents,
     platformFeeCents,
+    serviceFeeCents,
+    smallOrderFeeCents,
     payoutNote: "Lethela delivery fee and customer tip go fully to the assigned rider.",
   };
 
@@ -361,6 +368,8 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
         subtotalCents: calcSubtotal,
         deliveryCents: resolvedDeliveryCents,
         riderTipCents: resolvedRiderTipCents,
+        serviceFeeCents,
+        smallOrderFeeCents,
         totalCents,
       },
       { status: 409 },
