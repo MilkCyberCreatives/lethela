@@ -361,7 +361,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
             </h2>
             <p className="mt-4 max-w-lg text-sm leading-7 text-white/75 md:text-base">
               Beer, cider, wine and spirits from licensed stores in your area, with ice and mixers
-              in the same order. {shownCount} drinks to choose from.
+              in the same order. {shownCount} {itemCount === 1 ? "drink" : "drinks"} to choose from.
             </p>
             <ul className="mt-5 grid gap-2 text-sm text-white/80 sm:grid-cols-2">
               <li className="flex items-center gap-2">
@@ -385,7 +385,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
               <Link
                 key={label}
                 href={`/search?q=${encodeURIComponent(query)}`}
-                className="group flex flex-col items-start gap-6 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-amber-300/50 hover:bg-white/[0.1]"
+                className="group flex flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-amber-300/50 hover:bg-white/[0.1]"
               >
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-300/15 text-amber-200 transition group-hover:bg-amber-300 group-hover:text-[#1a1203]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
