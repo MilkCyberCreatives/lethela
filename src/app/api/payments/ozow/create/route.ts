@@ -1,4 +1,4 @@
-import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
+import { ORDERING_PAUSED_MESSAGE, isOrderingPaused, isOrderingPausedFor } from "@/lib/ordering";
 // /src/app/api/payments/ozow/create/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/server/db";
@@ -101,7 +101,10 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
   }
 
   if (isOrderingPaused()) {
-    return NextResponse.json({ ok: false, error: ORDERING_PAUSED_MESSAGE }, { status: 503 });
+    const pauseSession = await auth();
+    if (isOrderingPausedFor(pauseSession?.user?.role)) {
+      return NextResponse.json({ ok: false, error: ORDERING_PAUSED_MESSAGE }, { status: 503 });
+    }
   }
 
   const requestOrigin = req.nextUrl.origin;
