@@ -301,8 +301,8 @@ export default function CartDrawer() {
                 <div className="flex items-center justify-between text-white/80">
                   <span>
                     Delivery
-                    {deliveryQuote.distanceKm != null
-                      ? ` (${deliveryQuote.distanceKm.toFixed(2)} km)`
+                    {deliveryQuote.distanceKm != null && deliveryQuote.distanceKm >= 0.1
+                      ? ` (${deliveryQuote.distanceKm.toFixed(1)} km)`
                       : ""}
                   </span>
                   <span>R {(delivery / 100).toFixed(2)}</span>

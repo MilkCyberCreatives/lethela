@@ -14,7 +14,11 @@ export async function GET() {
 
   // Every open dashboard checks the bell each minute, which keeps the order sweep running.
   scheduleOrderSweep();
-  const { items, unreadCount } = await listNotifications(session.user.id);
+  // The bell must never break a dashboard: on a database error it shows nothing new.
+  const { items, unreadCount } = await listNotifications(session.user.id).catch((error) => {
+    console.error("[notifications] list failed", error);
+    return { items: [], unreadCount: 0 };
+  });
   return NextResponse.json(
     { ok: true, notifications: items, unreadCount },
     { headers: { "cache-control": "private, no-store" } },
