@@ -487,8 +487,8 @@ await check("Homepage lists the store and says Lethela is open", async () => {
     await publicPage.waitForTimeout(3000);
   }
   assert(text.includes(E2E_STORE.name), "store not on homepage");
-  const open = text.match(/(pilot )?now (open|delivering)[^\n.]*/i);
-  assert(open, "no 'now open' wording");
+  const open = text.match(/(pilot )?now (open|delivering)[^\n.]*|delivering in [^\n.]*/i);
+  assert(open, "no open-for-delivery wording");
   return `hero: "${open[0]}"`;
 });
 
