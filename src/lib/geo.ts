@@ -82,6 +82,20 @@ function nominatimDisabled() {
   return process.env.NOMINATIM_DISABLED?.trim() === "true";
 }
 
+// Lethela delivers around Midrand, Tembisa and Ivory Park. Without a box, the free geocoder
+// answered common township names with places elsewhere (Ebony Park in Cape Town, Mayibuye in
+// East London, Phomolong in Kroonstad), which priced deliveries hundreds of kilometres long.
+const SERVICE_AREA_BOX = { west: 27.9, north: -25.75, east: 28.45, south: -26.25 };
+
+export function insideServiceArea(point: LatLng) {
+  return (
+    point.lat <= SERVICE_AREA_BOX.north &&
+    point.lat >= SERVICE_AREA_BOX.south &&
+    point.lng >= SERVICE_AREA_BOX.west &&
+    point.lng <= SERVICE_AREA_BOX.east
+  );
+}
+
 async function geocodeViaNominatim(query: string): Promise<LatLng | null> {
   if (nominatimDisabled()) return null;
   try {
@@ -90,6 +104,9 @@ async function geocodeViaNominatim(query: string): Promise<LatLng | null> {
     url.searchParams.set("format", "jsonv2");
     url.searchParams.set("countrycodes", "za");
     url.searchParams.set("limit", "1");
+    const box = SERVICE_AREA_BOX;
+    url.searchParams.set("viewbox", `${box.west},${box.north},${box.east},${box.south}`);
+    url.searchParams.set("bounded", "1");
 
     const response = await fetch(url.toString(), {
       cache: "no-store",
@@ -102,7 +119,8 @@ async function geocodeViaNominatim(query: string): Promise<LatLng | null> {
     const hit = Array.isArray(json) ? json[0] : null;
     const lat = Number(hit?.lat);
     const lng = Number(hit?.lon);
-    return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return insideServiceArea({ lat, lng }) ? { lat, lng } : null;
   } catch {
     return null;
   }
