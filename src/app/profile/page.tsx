@@ -64,7 +64,7 @@ export default async function ProfilePage({
         <section className="overflow-hidden rounded-2xl bg-lethela-secondary text-white shadow-[0_24px_70px_rgba(8,11,39,0.16)] sm:rounded-[2rem]">
           <div className="grid gap-4 p-5 sm:gap-7 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:p-10">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-white/70">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white/70">
                 <ShieldCheck className="h-4 w-4 text-lethela-primary" />
                 Private account area
               </div>
@@ -96,9 +96,7 @@ export default async function ProfilePage({
 
         <div className="mt-6 grid min-w-0 items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <aside className="account-dashboard-nav rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:sticky lg:top-28">
-            <p className="px-3 pb-2 pt-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-              Account menu
-            </p>
+            <p className="px-3 pb-2 pt-2 text-xs font-semibold text-slate-500">Account menu</p>
             <nav aria-label="Account sections" className="account-dashboard-nav-links grid gap-1">
               {accountLinks.map((item) => {
                 const Icon = item.icon;

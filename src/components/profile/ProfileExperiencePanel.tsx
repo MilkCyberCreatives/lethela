@@ -244,9 +244,7 @@ export default function ProfileExperiencePanel() {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-200 p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lethela-primary">
-          Saved activity
-        </p>
+        <p className="text-xs font-semibold text-lethela-primary">Saved activity</p>
         <h2 className="mt-1 text-xl font-semibold text-slate-950">
           Meals, reorders and notifications
         </h2>

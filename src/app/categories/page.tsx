@@ -18,9 +18,7 @@ export default function CategoriesPage() {
     <main className="min-h-screen bg-lethela-secondary text-white">
       <MainHeader />
       <section className="container py-10 md:py-16">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-lethela-primary-bright">
-          Everything local
-        </p>
+        <p className="text-xs font-semibold text-lethela-primary-bright">Everything local</p>
         <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">
           Food first. Everything else close behind.
         </h1>
@@ -42,7 +40,7 @@ export default function CategoriesPage() {
               <Link
                 key={category}
                 href={`/categories/${categoryToSlug(category)}`}
-                className={`group flex min-h-32 items-start gap-4 rounded-2xl border p-5 transition hover:-translate-y-0.5 hover:border-lethela-primary ${
+                className={`group flex min-h-32 items-start gap-4 rounded-2xl border p-5 transition hover:border-lethela-primary ${
                   category === "Kota" || category === "Chicken"
                     ? "border-lethela-primary/40 bg-lethela-primary/10"
                     : "border-white/10 bg-white/[0.04]"

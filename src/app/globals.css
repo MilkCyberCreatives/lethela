@@ -386,36 +386,8 @@
 
   @media (hover: hover) and (pointer: fine) {
     .lift-card:hover {
-      transform: translateY(-4px);
-      box-shadow:
-        0 16px 32px -14px rgba(0, 0, 0, 0.6),
-        0 0 0 1px rgba(181, 0, 27, 0.35);
+      border-color: rgba(255, 255, 255, 0.28);
     }
-
-    .lift-card:hover .card-photo {
-      transform: scale(1.04);
-    }
-  }
-
-  /* Sections ease in as they scroll into view, in browsers that support scroll-driven
-     animation. Others simply show the section, so nothing is ever hidden. */
-  @supports (animation-timeline: view()) {
-    .reveal-on-scroll {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
-  }
-}
-
-@keyframes reveal-up {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -431,13 +403,7 @@ button:disabled,
 /* Store card panel shown when a store has no cover photo yet. */
 .store-panel {
   background-color: #12174a;
-  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
-    linear-gradient(225deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
-    linear-gradient(160deg, #161c55 0%, #0e1238 100%);
-  background-size:
-    28px 28px,
-    28px 28px,
-    100% 100%;
+
   border-bottom: 3px solid #b5001b;
 }
 

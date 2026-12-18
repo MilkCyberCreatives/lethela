@@ -50,9 +50,7 @@ export default function VendorSignInForm() {
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <section className="container grid min-h-screen max-w-5xl items-center gap-8 py-10 md:grid-cols-[0.9fr,1.1fr]">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lethela-primary">
-            Vendor access
-          </p>
+          <p className="text-xs font-semibold text-lethela-primary">Vendor access</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">
             Manage your township store online.
           </h1>
@@ -73,9 +71,7 @@ export default function VendorSignInForm() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lethela-primary">
-            Store dashboard
-          </p>
+          <p className="text-xs font-semibold text-lethela-primary">Store dashboard</p>
           <h2 className="mt-2 text-2xl font-semibold">Vendor sign in</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             Use the same details you created on vendor registration.

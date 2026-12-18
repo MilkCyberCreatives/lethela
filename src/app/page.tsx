@@ -6,7 +6,6 @@ import {
   CupSoda,
   IdCard,
   Martini,
-  Megaphone,
   MapPin,
   ShieldCheck,
   ShoppingBag,
@@ -139,34 +138,30 @@ export default async function HomePage() {
         <>
           {specialProducts.length > 0 ? (
             <ProductRail
-              eyebrow="Specials"
               title="On special now"
               subtitle="Limited-time prices from local stores."
               products={specialProducts}
             />
           ) : null}
           <ProductRail
-            eyebrow="KoTa"
             title="KoTa favourites"
             subtitle="Loaded, local and made the way the kasi loves it."
             products={kotaProducts}
             href="/categories/kota"
           />
           <ProductRail
-            eyebrow="Chicken"
             title="Chicken that brings everyone together"
             subtitle="Grilled, crispy, saucy and ready for sharing."
             products={chickenProducts}
             href="/categories/chicken"
           />
           <ProductRail
-            eyebrow="Groceries"
             title="Groceries near you"
             subtitle="Bread, milk, eggs, snacks and daily basics."
             products={groceryProducts}
           />
           <VendorRail title="Vendors near you" vendors={vendors} />
-          <ProductRail eyebrow="More" title="More local favourites" products={recentProducts} />
+          <ProductRail title="More local favourites" products={recentProducts} />
         </>
       ) : (
         <MarketplaceEmptyState area="Klipfontein View" />
@@ -182,13 +177,11 @@ export default async function HomePage() {
 }
 
 function ProductRail({
-  eyebrow,
   title,
   subtitle,
   products,
   href = "/search",
 }: {
-  eyebrow?: string;
   title: string;
   subtitle?: string;
   products: ProductLite[];
@@ -197,8 +190,8 @@ function ProductRail({
   if (products.length === 0) return null;
 
   return (
-    <section className="reveal-on-scroll container py-8">
-      <SectionHeader eyebrow={eyebrow} title={title} href={href} />
+    <section className="container py-8">
+      <SectionHeader title={title} href={href} />
       {subtitle ? <p className="-mt-3 mb-5 text-sm text-white/62">{subtitle}</p> : null}
       <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[82%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
         {products.map((product) => (
@@ -213,8 +206,8 @@ function VendorRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
   if (vendors.length === 0) return null;
 
   return (
-    <section id="vendors-near-you" className="reveal-on-scroll container py-8">
-      <SectionHeader eyebrow="Order now" title={title} href="/search" />
+    <section id="vendors-near-you" className="container py-8">
+      <SectionHeader title={title} href="/search" />
       <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[88%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mx-0 md:scroll-px-0 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
         {vendors.map((vendor) => (
           <VendorCard key={vendor.id} v={vendor} />
@@ -224,27 +217,10 @@ function VendorRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
   );
 }
 
-function SectionEyebrow({ children }: { children: string }) {
-  return (
-    <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-lethela-primary-bright">
-      {children}
-    </p>
-  );
-}
-
-function SectionHeader({
-  eyebrow,
-  title,
-  href,
-}: {
-  eyebrow?: string;
-  title: string;
-  href: string;
-}) {
+function SectionHeader({ title, href }: { title: string; href: string }) {
   return (
     <div className="mb-5 flex items-start justify-between gap-3 sm:items-end sm:gap-4">
       <div className="min-w-0">
-        {eyebrow ? <SectionEyebrow>{eyebrow}</SectionEyebrow> : null}
         <h2 className="text-xl font-semibold leading-tight sm:text-2xl">{title}</h2>
       </div>
       <Link
@@ -300,7 +276,6 @@ function HowItWorksStrip() {
     <section className="container pb-12 pt-8">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <SectionEyebrow>Find it. Order it. Track it.</SectionEyebrow>
           <h2 className="text-2xl font-semibold">How Lethela works</h2>
         </div>
         <Link href="/how-it-works" className="text-sm font-semibold text-white/70 hover:text-white">
@@ -345,16 +320,14 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
   const shownCount = itemCount >= 100 ? `${Math.floor(itemCount / 50) * 50}+` : String(itemCount);
 
   return (
-    <section className="reveal-on-scroll container pb-12" aria-labelledby="liquor-heading">
-      <div className="liquor-panel relative overflow-hidden rounded-3xl border border-lethela-primary/45 p-6 sm:p-9 md:p-12">
+    <section className="container pb-12" aria-labelledby="liquor-heading">
+      <div className="liquor-panel relative overflow-hidden rounded-xl border border-lethela-primary/45 p-6 sm:p-9 md:p-12">
         <div className="relative z-10 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
-              Liquor · 18+
-            </span>
+            <p className="text-sm font-semibold text-white/70">Liquor · 18+</p>
             <h2
               id="liquor-heading"
-              className="mt-4 max-w-xl text-3xl font-bold leading-tight md:text-4xl"
+              className="mt-3 max-w-xl text-3xl font-bold leading-tight md:text-4xl"
             >
               Cold drinks for the weekend,{" "}
               <span className="text-lethela-primary-bright">from a licensed store.</span>
@@ -381,7 +354,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
             </ul>
             <Link
               href="/categories/liquor"
-              className="press mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white shadow-lg shadow-lethela-primary/25 hover:bg-[#9a0017]"
+              className="press mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white hover:bg-[#9a0017]"
             >
               Shop liquor <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -391,7 +364,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
               <Link
                 key={label}
                 href={`/search?q=${encodeURIComponent(query)}`}
-                className="group flex flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-lethela-primary/60 hover:bg-white/[0.1]"
+                className="group flex flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:border-lethela-primary/60 hover:bg-white/[0.1]"
               >
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-lethela-primary/15 text-lethela-primary-bright transition group-hover:bg-lethela-primary group-hover:text-white">
                   <Icon className="h-5 w-5" aria-hidden="true" />
@@ -418,7 +391,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
 function PromoteYourBusiness() {
   return (
     <section className="container pb-14">
-      <div className="relative min-h-[390px] overflow-hidden rounded-3xl border border-lethela-primary/45 bg-slate-950 shadow-2xl shadow-black/25 md:min-h-[430px]">
+      <div className="relative min-h-[390px] overflow-hidden rounded-xl border border-lethela-primary/45 bg-slate-950 md:min-h-[430px]">
         <Image
           src="/ads/lethela-house-campaign.webp"
           alt="A Lethela rider delivering a KoTa and chicken order in the community"
@@ -426,12 +399,10 @@ function PromoteYourBusiness() {
           sizes="(max-width: 768px) 100vw, 1200px"
           className="object-cover object-[68%_center] md:object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#050a18] via-[#050a18]/90 to-[#050a18]/10" />
+        <div className="absolute inset-0 bg-[#050a18]/75" />
         <div className="relative z-10 flex min-h-[390px] max-w-2xl flex-col justify-center p-6 sm:p-9 md:min-h-[430px] md:p-12">
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/80 backdrop-blur-sm">
-            <Megaphone className="h-3.5 w-3.5" /> Lethela spotlight
-          </span>
-          <h2 className="mt-4 max-w-xl text-3xl font-black leading-tight md:text-5xl">
+          <p className="text-sm font-semibold text-white/70">Lethela spotlight</p>
+          <h2 className="mt-3 max-w-xl text-3xl font-bold leading-tight md:text-4xl">
             The kasi is cooking. We bring it to you.
           </h2>
           <p className="mt-4 max-w-lg text-sm leading-7 text-white/75 md:text-base">
@@ -441,13 +412,13 @@ function PromoteYourBusiness() {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/categories/kota"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white shadow-lg shadow-lethela-primary/25"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white"
             >
               Find a KoTa near you
             </Link>
             <Link
               href="/contact?subject=promote"
-              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-black/15 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm"
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-white/30 bg-black/15 px-5 py-3 text-sm font-semibold text-white"
             >
               Advertise here
             </Link>

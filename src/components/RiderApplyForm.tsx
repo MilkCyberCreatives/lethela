@@ -108,9 +108,7 @@ export default function RiderApplyForm() {
     <div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 shadow-sm md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lethela-primary">
-            Rider onboarding
-          </p>
+          <p className="text-xs font-semibold text-lethela-primary">Rider onboarding</p>
           <h2 className="mt-2 text-2xl font-semibold">Apply to deliver with Lethela</h2>
           <p className="mt-2 text-sm leading-6 text-slate-600">
             Complete your details once. Operations reviews your application and contacts you by
@@ -137,9 +135,7 @@ export default function RiderApplyForm() {
 
       <form className="mt-5 space-y-6" onSubmit={handleSubmit}>
         <section className="rounded-xl border border-slate-200 p-4">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">
-            Identity
-          </h3>
+          <h3 className="text-sm font-semibold text-slate-500">Identity</h3>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             <input
               className="rounded border border-slate-300 bg-white px-3 py-2 text-black"
@@ -190,9 +186,7 @@ export default function RiderApplyForm() {
         </section>
 
         <section className="rounded-xl border border-slate-200 p-4">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">
-            Delivery Details
-          </h3>
+          <h3 className="text-sm font-semibold text-slate-500">Delivery Details</h3>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             <input
               className="rounded border border-slate-300 bg-white px-3 py-2 text-black"
@@ -250,9 +244,7 @@ export default function RiderApplyForm() {
         </section>
 
         <section className="rounded-xl border border-slate-200 p-4">
-          <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">
-            Safety And Contact
-          </h3>
+          <h3 className="text-sm font-semibold text-slate-500">Safety And Contact</h3>
           <div className="mt-3 grid gap-3 md:grid-cols-2">
             <input
               className="rounded border border-slate-300 bg-white px-3 py-2 text-black"

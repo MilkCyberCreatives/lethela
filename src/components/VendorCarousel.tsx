@@ -88,7 +88,7 @@ export default function VendorCarousel() {
           <Link
             key={vendor.slug}
             href={`/vendors/${vendor.slug}`}
-            className="w-[320px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#0E1236] text-white transition-transform duration-200 hover:-translate-y-1 hover:border-lethela-primary/60 md:w-[360px]"
+            className="w-[320px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#0E1236] text-white transition-transform duration-200 hover:border-lethela-primary/60 md:w-[360px]"
           >
             <div className="relative h-[160px] w-full overflow-hidden bg-black/30">
               <Image

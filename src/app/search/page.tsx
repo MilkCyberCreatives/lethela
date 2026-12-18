@@ -99,9 +99,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         {itemListSchema ? <StructuredData data={itemListSchema} /> : null}
 
         <div className="max-w-3xl">
-          <p className="text-sm font-medium uppercase tracking-[0.18em] text-lethela-primary-bright">
-            Fast local discovery
-          </p>
+          <p className="text-sm font-medium text-lethela-primary-bright">Fast local discovery</p>
           <h1 className="mt-2 text-3xl font-bold md:text-5xl">Find food and groceries nearby</h1>
           <p className="mt-3 text-sm leading-6 text-white/75 md:text-base">
             Search approved Lethela vendors, menu items, specials and township favourites ready for
@@ -112,7 +110,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <form
           action="/search"
           method="get"
-          className="mt-6 grid max-w-3xl gap-3 rounded-lg border border-white/15 bg-white/8 p-3 shadow-2xl shadow-black/20 sm:grid-cols-[1fr_auto_auto]"
+          className="mt-6 grid max-w-3xl gap-3 rounded-lg border border-white/15 bg-white/8 p-3 sm:grid-cols-[1fr_auto_auto]"
         >
           <input
             type="search"
@@ -195,7 +193,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   </div>
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-lethela-primary-bright">
+                      <span className="text-xs font-semibold text-lethela-primary-bright">
                         {item.kind}
                       </span>
                       {item.priceCents != null ? (

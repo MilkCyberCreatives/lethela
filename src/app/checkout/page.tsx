@@ -476,7 +476,7 @@ export default function CheckoutPage() {
                 <div>
                   <label
                     htmlFor="checkout-customer-name"
-                    className="mb-1 block text-xs uppercase tracking-[0.1em] text-white/70"
+                    className="mb-1 block text-xs text-white/70"
                   >
                     Customer name
                   </label>
@@ -491,10 +491,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="checkout-phone"
-                    className="mb-1 block text-xs uppercase tracking-[0.1em] text-white/70"
-                  >
+                  <label htmlFor="checkout-phone" className="mb-1 block text-xs text-white/70">
                     Phone number
                   </label>
                   <input
@@ -510,10 +507,7 @@ export default function CheckoutPage() {
               </div>
 
               <div className="rounded-lg border border-white/15 p-3">
-                <label
-                  htmlFor="checkout-area"
-                  className="mb-1 block text-xs uppercase tracking-[0.1em] text-white/70"
-                >
+                <label htmlFor="checkout-area" className="mb-1 block text-xs text-white/70">
                   Delivery suburb / area
                 </label>
                 <div className="grid gap-2 sm:grid-cols-[1fr_auto]">

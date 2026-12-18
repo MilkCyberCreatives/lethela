@@ -65,7 +65,7 @@ export default function MainHeader() {
 
   if (portal) {
     return (
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#05071D]/95 text-white backdrop-blur">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#05071D]/95 text-white">
         <div className="container flex min-h-16 flex-wrap items-center justify-between gap-2 py-2 sm:h-16 sm:flex-nowrap sm:gap-4 sm:py-0">
           <Link
             href={pathname.startsWith("/vendors") ? "/vendors/dashboard" : "/rider/dashboard"}

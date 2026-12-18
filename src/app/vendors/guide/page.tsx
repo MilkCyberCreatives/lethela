@@ -37,9 +37,7 @@ export default function VendorGuidePage() {
 
       <section className="border-b border-white/10">
         <div className="container py-10 md:py-16">
-          <p className="text-xs uppercase tracking-[0.16em] text-lethela-primary-bright">
-            Vendor onboarding guide
-          </p>
+          <p className="text-xs text-lethela-primary-bright">Vendor onboarding guide</p>
           <h1 className="mt-3 max-w-3xl text-3xl font-bold md:text-5xl">
             Welcome to Lethela. Let&apos;s get your store online.
           </h1>
@@ -139,7 +137,7 @@ export default function VendorGuidePage() {
         <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {vendorGuide.orderFlow.map((step, index) => (
             <li key={step.title} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-              <p className="text-xs font-bold tracking-[0.14em] text-lethela-primary-bright">
+              <p className="text-xs font-bold text-lethela-primary-bright">
                 {String(index + 1).padStart(2, "0")}
               </p>
               <h3 className="mt-1 font-semibold">{step.title}</h3>
