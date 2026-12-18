@@ -70,8 +70,7 @@ export default function KlipfonteinViewAreaPage() {
 
       <section className="border-b border-white/10 bg-black/20">
         <div className="container py-10 sm:py-12 md:py-16">
-          <p className="text-xs font-semibold text-lethela-primary-bright">Now open in Midrand</p>
-          <h1 className="mt-3 max-w-4xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
+          <h1 className="max-w-4xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
             Local delivery for Klipfontein View
           </h1>
           <p className="mt-4 max-w-3xl text-sm leading-7 text-white/75 sm:text-base">

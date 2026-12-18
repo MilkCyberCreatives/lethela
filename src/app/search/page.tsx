@@ -99,8 +99,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         {itemListSchema ? <StructuredData data={itemListSchema} /> : null}
 
         <div className="max-w-3xl">
-          <p className="text-sm font-medium text-lethela-primary-bright">Fast local discovery</p>
-          <h1 className="mt-2 text-3xl font-bold md:text-5xl">Find food and groceries nearby</h1>
+          <h1 className="text-3xl font-bold md:text-5xl">Find food and groceries nearby</h1>
           <p className="mt-3 text-sm leading-6 text-white/75 md:text-base">
             Search approved Lethela vendors, menu items, specials and township favourites ready for
             delivery.

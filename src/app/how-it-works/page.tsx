@@ -59,8 +59,7 @@ export default function HowItWorksPage() {
       <MainHeader />
       <section className="container py-10 md:py-16">
         <div className="max-w-3xl">
-          <p className="text-xs font-semibold text-lethela-primary-bright">Simple by design</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight md:text-6xl">
+          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">
             From local shop to your door.
           </h1>
           <p className="mt-5 text-base leading-7 text-white/70 md:text-lg">

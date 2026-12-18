@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Drumstick, ShoppingBasket, Sparkles, Store } from "lucide-react";
+import { ArrowRight, Drumstick, ShoppingBasket, Store } from "lucide-react";
 import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import { CATEGORY_CONTENT, TOWNSHIP_CATEGORIES, categoryToSlug } from "@/lib/categories";
@@ -18,8 +18,7 @@ export default function CategoriesPage() {
     <main className="min-h-screen bg-lethela-secondary text-white">
       <MainHeader />
       <section className="container py-10 md:py-16">
-        <p className="text-xs font-semibold text-lethela-primary-bright">Everything local</p>
-        <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">
+        <h1 className="max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">
           Food first. Everything else close behind.
         </h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-white/70 md:text-base">
@@ -35,7 +34,7 @@ export default function CategoriesPage() {
                   ? Drumstick
                   : index < 13
                     ? ShoppingBasket
-                    : Sparkles;
+                    : Store;
             return (
               <Link
                 key={category}

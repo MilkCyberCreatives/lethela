@@ -37,8 +37,7 @@ export default function VendorGuidePage() {
 
       <section className="border-b border-white/10">
         <div className="container py-10 md:py-16">
-          <p className="text-xs text-lethela-primary-bright">Vendor onboarding guide</p>
-          <h1 className="mt-3 max-w-3xl text-3xl font-bold md:text-5xl">
+          <h1 className="max-w-3xl text-3xl font-bold md:text-5xl">
             Welcome to Lethela. Let&apos;s get your store online.
           </h1>
           <p className="mt-4 max-w-2xl leading-7 text-white/70">{vendorGuide.intro}</p>
