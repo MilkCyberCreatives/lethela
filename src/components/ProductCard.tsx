@@ -112,8 +112,10 @@ export default function ProductCard({
               className="card-photo object-contain p-4"
             />
           ) : (
-            <span className="grid h-full place-items-center text-xs text-slate-400">
-              Photo coming soon
+            <span aria-hidden="true" className="grid h-full place-items-center">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-slate-100 text-xl font-bold text-slate-400">
+                {p.name.trim().charAt(0).toUpperCase()}
+              </span>
             </span>
           )}
           {p.isAlcohol ? (

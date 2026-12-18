@@ -11,8 +11,8 @@ const apex = "https://lethela.co.za";
 const waitForCommitMs = Number(process.env.LIVE_CHECK_WAIT_MS || 0);
 
 const pages = [
-  // While the owner has ordering paused the banner says "Ordering opens soon" instead.
-  { path: "/", contains: ["Now open|Ordering opens soon"] },
+  // While the owner has ordering paused the banner says "Delivering in Klipfontein View".
+  { path: "/", contains: ["Now open|Delivering in Klipfontein View"] },
   { path: "/areas/klipfontein-view" },
   { path: "/how-it-works" },
   { path: "/faq" },

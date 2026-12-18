@@ -175,8 +175,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
               className="object-contain p-6"
             />
           ) : (
-            <div className="grid h-full min-h-72 place-items-center text-sm text-white/45">
-              Product image coming soon
+            <div aria-hidden="true" className="grid h-full min-h-72 place-items-center">
+              <span className="grid h-24 w-24 place-items-center rounded-full bg-white/10 text-4xl font-bold text-white/50">
+                {product.name.trim().charAt(0).toUpperCase()}
+              </span>
             </div>
           )}
           {isPhotoLibraryImage(product.image) ? (

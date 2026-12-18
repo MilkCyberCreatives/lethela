@@ -173,7 +173,7 @@ export default function CartDrawer() {
                   {(total / 100).toFixed(2)}
                 </span>
                 <span className="block text-xs text-white/65">
-                  {orderingPaused ? "Ordering opens soon" : "Checkout or send via WhatsApp"}
+                  {orderingPaused ? "Review your items" : "Checkout or send via WhatsApp"}
                 </span>
               </span>
             </button>

@@ -53,11 +53,13 @@ test("public label requires explicit mode and minimum catalogue", () => {
   assert.match(status.eyebrow, /Now delivering/i);
 });
 
-// Owner, 17 Dec 2026: ordering is paused, so the banner must not say delivery is open.
-test("paused ordering says ordering opens soon instead of open now", () => {
+// Owner, 18 Dec 2026: the site must look open and working, never "coming soon", even while
+// ordering is paused. Only the payment step says checkout is unavailable.
+test("paused ordering never says coming soon on the banner", () => {
   process.env.NEXT_PUBLIC_ORDERING_PAUSED = "true";
   const status = getMarketplaceLaunchStatus({ approvedVendorCount: 1, publicProductCount: 50 });
-  assert.match(status.eyebrow, /Ordering opens soon/i);
-  assert.doesNotMatch(status.eyebrow, /now open|now delivering|launching/i);
-  assert.match(status.description, /Checkout opens soon/i);
+  assert.match(status.eyebrow, /Delivering in Klipfontein View/i);
+  for (const text of [status.eyebrow, status.description]) {
+    assert.doesNotMatch(text, /soon|launching|pilot/i);
+  }
 });

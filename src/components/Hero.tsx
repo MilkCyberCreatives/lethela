@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bike, MapPin, Mic, Navigation, Search, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, MapPin, Mic, Navigation, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import campaignHeroImage from "../../public/ads/lethela-house-campaign.webp";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ import { formatZAR } from "@/lib/format";
 import type { MarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { persistPreferredLocation, readPreferredLocation } from "@/lib/location-preference";
 import { pushDataLayerEvent, trackVisitorEvent } from "@/lib/visitor";
+import { useOpenNow } from "@/components/VendorCard";
+import type { Vendor } from "@/types";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
   ssr: false,
@@ -82,9 +84,24 @@ declare global {
   }
 }
 
+export type HeroSpotlight = Pick<
+  Vendor,
+  | "id"
+  | "slug"
+  | "name"
+  | "logo"
+  | "storeType"
+  | "area"
+  | "eta"
+  | "hours"
+  | "isOpen"
+  | "temporaryClosed"
+>;
+
 type HeroProps = {
   initialArea?: string | null;
   launchStatus?: MarketplaceLaunchStatus;
+  spotlight?: HeroSpotlight | null;
 };
 
 const fallbackLaunchStatus: MarketplaceLaunchStatus = {
@@ -98,6 +115,7 @@ const fallbackLaunchStatus: MarketplaceLaunchStatus = {
 export default function Hero({
   initialArea = null,
   launchStatus = fallbackLaunchStatus,
+  spotlight = null,
 }: HeroProps) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -310,11 +328,13 @@ export default function Hero({
     }
   }
 
+  const [headlineLead, headlineAccent] = splitHeadline(launchStatus.headline);
+
   return (
     // No `overflow-hidden` here: the image and gradient are
     // bounded to the section box, and clipping the section would cut off the
     // search autocomplete where it floats past the hero edge.
-    <section className="hero-shell relative flex min-h-[600px] items-center md:min-h-[680px]">
+    <section className="hero-shell relative flex min-h-[620px] items-center md:min-h-[700px]">
       <Image
         src={campaignHeroImage}
         alt="A Lethela rider presenting a branded delivery box filled with local favourites"
@@ -326,32 +346,57 @@ export default function Hero({
       />
       <div
         aria-hidden
-        className="absolute inset-0 z-[1] bg-gradient-to-r from-[#080B27] via-[#080B27]/80 to-[#080B27]/0 md:via-[#080B27]/60 md:to-transparent"
+        className="absolute inset-0 z-[1] bg-gradient-to-r from-[#080B27] via-[#080B27]/85 to-[#080B27]/10 md:via-[#080B27]/55 md:to-transparent"
       />
       <div
         aria-hidden
-        className="absolute inset-x-0 bottom-0 z-[1] h-32 bg-gradient-to-t from-[#080B27] to-transparent"
+        className="absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-[#080B27] to-transparent"
       />
 
       <div className="relative z-10 container w-full py-16 md:py-24">
-        <div className="flex max-w-2xl flex-col items-start text-left">
-          <p className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-white backdrop-blur">
+        <div className="flex max-w-xl flex-col items-start text-left">
+          <p className="flex items-center gap-2.5 text-sm font-medium text-white/85">
             <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-lethela-primary-bright opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-lethela-primary-bright" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-            <span>{launchStatus.eyebrow}</span>
+            {launchStatus.eyebrow}
           </p>
-          <h1 className="mt-6 text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-balance sm:text-5xl md:text-[4.25rem]">
-            {launchStatus.headline}
+          <h1 className="mt-5 text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-balance sm:text-6xl md:text-[4.5rem]">
+            {headlineLead}
+            {headlineAccent ? (
+              <>
+                <br />
+                <span className="relative inline-block text-lethela-primary-bright">
+                  {headlineAccent}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 300 14"
+                    preserveAspectRatio="none"
+                    className="hero-underline absolute -bottom-2 left-0 h-3 w-full md:-bottom-3 md:h-4"
+                  >
+                    <path
+                      d="M3 10 C 70 3, 170 1, 297 7"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </>
+            ) : null}
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-white/80 md:text-lg md:leading-8">
+          <p className="mt-7 max-w-md text-base leading-7 text-white/75 md:text-lg md:leading-8">
             {launchStatus.description}
           </p>
 
-          <div className="relative z-40 mt-9 flex w-full flex-col gap-4" ref={acRef}>
+          <div
+            className="relative z-40 mt-9 w-full rounded-2xl bg-white text-slate-900 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] ring-1 ring-black/5"
+            ref={acRef}
+          >
             <form
-              className="relative flex h-14 w-full items-center gap-1 rounded-2xl bg-white p-1.5 pl-4 shadow-[0_18px_50px_-12px_rgba(0,0,0,0.55)] ring-1 ring-black/5 focus-within:ring-2 focus-within:ring-lethela-primary-bright/70"
+              className="relative flex h-16 w-full items-center gap-1 rounded-t-2xl p-2 pl-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-lethela-primary-bright/60"
               onSubmit={(event) => {
                 event.preventDefault();
                 setOpen(false);
@@ -462,50 +507,54 @@ export default function Hero({
               </Button>
             </form>
 
-            <div className="flex flex-wrap items-center gap-2 text-sm text-white/70">
-              {activeArea ? (
-                <span className="mr-1 inline-flex items-center gap-1.5 text-white/80">
-                  <MapPin aria-hidden className="h-4 w-4 text-lethela-primary-bright" />
-                  Delivering to <strong className="font-semibold text-white">{activeArea}</strong>
-                </span>
-              ) : null}
-              <Button
-                variant="outline"
-                className="h-10 rounded-full border-white/25 bg-white/5 px-4 text-white backdrop-blur hover:bg-white/15"
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 px-4 py-3 text-sm">
+              <MapPin aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
+              <span className="min-w-0 flex-1 truncate text-slate-600">
+                {activeArea ? (
+                  <>
+                    Delivering to{" "}
+                    <strong className="font-semibold text-slate-900">{activeArea}</strong>
+                  </>
+                ) : (
+                  "Add your address to see stores near you"
+                )}
+              </span>
+              <button
                 type="button"
+                className="font-semibold text-lethela-primary hover:underline"
                 onClick={() => {
                   setLocationNotice(null);
                   setShowLocationPicker((value) => !value);
                 }}
               >
-                <MapPin className="mr-2 h-4 w-4" />
                 {activeArea ? "Change address" : "Enter address"}
-              </Button>
-              <Button
-                variant="outline"
-                className="h-10 rounded-full border-white/25 bg-white/5 px-4 text-white backdrop-blur hover:bg-white/15"
+              </button>
+              <button
                 type="button"
+                className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-60"
                 onClick={() => void handleUseCurrentLocation()}
                 disabled={locationLoading}
               >
-                <Navigation className="mr-2 h-4 w-4" />
+                <Navigation aria-hidden className="h-3.5 w-3.5" />
                 {locationLoading ? "Finding you…" : "Use my location"}
-              </Button>
+              </button>
             </div>
-            {showLocationPicker ? (
+          </div>
+          {showLocationPicker ? (
+            <div className="mt-3 w-full">
               <LocationPicker
                 onSaved={(savedSuburb) => {
                   setLocationNotice(`Showing options for ${savedSuburb}.`);
                   setShowLocationPicker(false);
                 }}
               />
-            ) : null}
-            {locationNotice ? (
-              <p role="status" className="max-w-xl text-sm leading-6 text-white/75">
-                {locationNotice}
-              </p>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
+          {locationNotice ? (
+            <p role="status" className="mt-3 max-w-xl text-sm leading-6 text-white/75">
+              {locationNotice}
+            </p>
+          ) : null}
 
           {searchNotice ? <p className="mt-4 text-sm text-white/70">{searchNotice}</p> : null}
           {resp ? (
@@ -552,23 +601,54 @@ export default function Hero({
               ) : null}
             </div>
           ) : null}
-
-          <ul className="mt-10 grid w-full gap-4 border-t border-white/15 pt-6 text-sm text-white/80 sm:grid-cols-3">
-            {[
-              { icon: Store, text: "Local stores you know" },
-              { icon: ShieldCheck, text: "Secure online payment" },
-              { icon: Bike, text: "Riders from your area" },
-            ].map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10">
-                  <Icon aria-hidden className="h-4 w-4 text-lethela-primary-bright" />
-                </span>
-                {text}
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
+      {spotlight ? <SpotlightCard vendor={spotlight} /> : null}
     </section>
+  );
+}
+
+// "Township favourites, delivered fast." -> the part after the comma gets the red accent.
+function splitHeadline(headline: string): [string, string | null] {
+  const index = headline.indexOf(",");
+  if (index < 0) return [headline, null];
+  return [headline.slice(0, index + 1), headline.slice(index + 1).trim()];
+}
+
+// A real store that customers can open right now, floating over the photo on large screens.
+function SpotlightCard({ vendor }: { vendor: HeroSpotlight }) {
+  const isOpen = useOpenNow(vendor);
+  const storeType = vendor.storeType && vendor.storeType !== "Other" ? vendor.storeType : null;
+  const subtitle = [storeType, vendor.area].filter(Boolean).join(" · ");
+  return (
+    <Link
+      href={`/vendors/${vendor.slug}`}
+      className="hero-spotlight group absolute bottom-12 right-8 z-20 hidden w-80 items-center gap-4 rounded-2xl border border-white/15 bg-[#080B27]/70 p-4 text-white shadow-2xl backdrop-blur-md transition-colors hover:bg-[#080B27]/85 lg:flex xl:right-[max(2rem,calc((100vw-80rem)/2))]"
+    >
+      <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white text-lg font-bold text-lethela-primary">
+        {vendor.logo ? (
+          <Image src={vendor.logo} alt="" fill sizes="56px" className="object-contain p-1.5" />
+        ) : (
+          vendor.name.trim().charAt(0).toUpperCase()
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
+          Featured store
+        </span>
+        <span className="mt-0.5 block truncate text-base font-semibold">{vendor.name}</span>
+        <span className="mt-1 flex items-center gap-2 text-xs text-white/70">
+          <span
+            aria-hidden
+            className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-emerald-400" : "bg-white/40"}`}
+          />
+          {[isOpen ? "Open now" : "Closed", vendor.eta || subtitle].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+      <ArrowRight
+        aria-hidden
+        className="h-4 w-4 shrink-0 text-lethela-primary-bright transition-transform group-hover:translate-x-1"
+      />
+    </Link>
   );
 }

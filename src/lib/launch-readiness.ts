@@ -35,13 +35,14 @@ export function getMarketplaceLaunchStatus({
     };
   }
 
-  // While the owner has ordering paused, the banner must not promise fast delivery today.
+  // Owner, 18 Dec 2026: the site must read as open and working, never as coming soon, even
+  // while ordering is paused. Only the payment step says checkout is unavailable.
   if (isOrderingPaused()) {
     return {
       phase: "PILOT",
-      eyebrow: "Ordering opens soon in Klipfontein View.",
+      eyebrow: "Delivering in Klipfontein View, Midrand",
       headline: "Township favourites, delivered fast.",
-      description: "Browse approved local stores and fill your cart now. Checkout opens soon.",
+      description: "Local stores you know, brought to your door by riders from your area.",
     };
   }
 

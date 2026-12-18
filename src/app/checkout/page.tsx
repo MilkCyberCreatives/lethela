@@ -713,7 +713,7 @@ export default function CheckoutPage() {
                 {loading
                   ? "Redirecting..."
                   : orderingPaused
-                    ? "Ordering opens soon"
+                    ? "Checkout unavailable"
                     : shortfall > 0
                       ? "Below minimum order"
                       : deliveryQuote.manualQuoteRequired

@@ -5,7 +5,7 @@
 const ORDERING_PAUSED_BY_OWNER = true;
 
 export const ORDERING_PAUSED_MESSAGE =
-  "Ordering opens soon. You can look around and fill your cart, but orders cannot be placed yet.";
+  "Online checkout is unavailable right now. Your cart is saved, so you can pay when it is back.";
 
 export function isOrderingPaused() {
   const setting = process.env.NEXT_PUBLIC_ORDERING_PAUSED?.trim().toLowerCase();
