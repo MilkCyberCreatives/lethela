@@ -334,7 +334,7 @@ export default function Hero({
     // No `overflow-hidden` here: the image and gradient are
     // bounded to the section box, and clipping the section would cut off the
     // search autocomplete where it floats past the hero edge.
-    <section className="hero-shell relative flex min-h-[620px] items-center md:min-h-[700px]">
+    <section className="hero-shell relative flex min-h-[560px] items-center md:min-h-[700px]">
       <Image
         src={campaignHeroImage}
         alt="A Lethela rider presenting a branded delivery box filled with local favourites"
@@ -354,7 +354,7 @@ export default function Hero({
       />
 
       <div className="relative z-10 container w-full py-16 md:py-24">
-        <div className="flex max-w-xl flex-col items-start text-left">
+        <div className="flex max-w-[46rem] flex-col items-start text-left">
           <p className="flex items-center gap-2.5 text-sm font-medium text-white/85">
             <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
@@ -362,7 +362,7 @@ export default function Hero({
             </span>
             {launchStatus.eyebrow}
           </p>
-          <h1 className="mt-5 text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-balance sm:text-6xl md:text-[4.5rem]">
+          <h1 className="mt-5 text-[2.75rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-[4.25rem]">
             {headlineLead}
             {headlineAccent ? (
               <>
@@ -392,7 +392,7 @@ export default function Hero({
           </p>
 
           <div
-            className="relative z-40 mt-9 w-full rounded-2xl bg-white text-slate-900 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] ring-1 ring-black/5"
+            className="relative z-40 mt-9 w-full max-w-xl rounded-2xl bg-white text-slate-900 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] ring-1 ring-black/5"
             ref={acRef}
           >
             <form
@@ -509,7 +509,7 @@ export default function Hero({
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 px-4 py-3 text-sm">
               <MapPin aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
-              <span className="min-w-0 flex-1 truncate text-slate-600">
+              <span className="min-w-0 flex-1 basis-[calc(100%-1.75rem)] truncate text-slate-600 sm:basis-0">
                 {activeArea ? (
                   <>
                     Delivering to{" "}
@@ -519,25 +519,27 @@ export default function Hero({
                   "Add your address to see stores near you"
                 )}
               </span>
-              <button
-                type="button"
-                className="font-semibold text-lethela-primary hover:underline"
-                onClick={() => {
-                  setLocationNotice(null);
-                  setShowLocationPicker((value) => !value);
-                }}
-              >
-                {activeArea ? "Change address" : "Enter address"}
-              </button>
-              <button
-                type="button"
-                className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-60"
-                onClick={() => void handleUseCurrentLocation()}
-                disabled={locationLoading}
-              >
-                <Navigation aria-hidden className="h-3.5 w-3.5" />
-                {locationLoading ? "Finding you…" : "Use my location"}
-              </button>
+              <span className="ml-7 flex items-center gap-4 sm:ml-0">
+                <button
+                  type="button"
+                  className="font-semibold text-lethela-primary hover:underline"
+                  onClick={() => {
+                    setLocationNotice(null);
+                    setShowLocationPicker((value) => !value);
+                  }}
+                >
+                  {activeArea ? "Change address" : "Enter address"}
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-60"
+                  onClick={() => void handleUseCurrentLocation()}
+                  disabled={locationLoading}
+                >
+                  <Navigation aria-hidden className="h-3.5 w-3.5" />
+                  {locationLoading ? "Finding you…" : "Use my location"}
+                </button>
+              </span>
             </div>
           </div>
           {showLocationPicker ? (

@@ -35,7 +35,7 @@ test("small live catalogue is labelled as pilot", () => {
   process.env.NEXT_PUBLIC_MARKETPLACE_LAUNCH_MODE = "pilot";
   const status = getMarketplaceLaunchStatus({ approvedVendorCount: 1, publicProductCount: 5 });
   assert.equal(status.phase, "PILOT");
-  assert.match(status.eyebrow, /Pilot now open/i);
+  assert.match(status.eyebrow, /Delivering in Klipfontein View/i);
 });
 
 test("a first store whose items are all on its menu opens the pilot", () => {
@@ -43,7 +43,7 @@ test("a first store whose items are all on its menu opens the pilot", () => {
   // Menu items are not products, but a listed store always has something to order.
   const status = getMarketplaceLaunchStatus({ approvedVendorCount: 1, publicProductCount: 0 });
   assert.equal(status.phase, "PILOT");
-  assert.match(status.eyebrow, /Pilot now open/i);
+  assert.match(status.eyebrow, /Delivering in Klipfontein View/i);
 });
 
 test("public label requires explicit mode and minimum catalogue", () => {
