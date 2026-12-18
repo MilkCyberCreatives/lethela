@@ -33,7 +33,7 @@ test("geocodeSuburb falls back to the free OpenStreetMap geocoder when no Google
   globalThis.fetch = (async (input: RequestInfo | URL) => {
     const url = String(input);
     calls.push(url);
-    return new Response(JSON.stringify([{ lat: "-26.2041", lon: "28.0473" }]), {
+    return new Response(JSON.stringify([{ lat: "-25.9875", lon: "28.2039" }]), {
       status: 200,
       headers: { "content-type": "application/json" },
     });
@@ -41,7 +41,7 @@ test("geocodeSuburb falls back to the free OpenStreetMap geocoder when no Google
 
   try {
     const point = await geocodeSuburb("17 Random Street, Some Unlisted Suburb");
-    assert.deepEqual(point, { lat: -26.2041, lng: 28.0473 });
+    assert.deepEqual(point, { lat: -25.9875, lng: 28.2039 });
     assert.ok(
       calls.some((url) => url.includes("nominatim") && url.includes("/search")),
       "expected a Nominatim search request",
@@ -74,6 +74,24 @@ test("the free geocoder only searches the delivery area and ignores places elsew
     const search = new URL(calls.find((url) => url.includes("/search")) || "http://x");
     assert.equal(search.searchParams.get("bounded"), "1");
     assert.ok(search.searchParams.get("viewbox"));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test("a same-name place inside Gauteng but outside the delivery zone is ignored", async () => {
+  delete process.env.GOOGLE_MAPS_API_KEY;
+  delete process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  delete process.env.NOMINATIM_DISABLED;
+  const realFetch = globalThis.fetch;
+  // Phomolong in Boksburg, which the first, wider box still accepted (47 km quote).
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify([{ lat: "-26.1761", lon: "28.2475" }]), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    })) as typeof fetch;
+  try {
+    assert.equal(await geocodeSuburb("Phomolong"), null);
   } finally {
     globalThis.fetch = realFetch;
   }
