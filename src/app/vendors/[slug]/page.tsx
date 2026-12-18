@@ -226,9 +226,9 @@ export default async function VendorProfilePage({ params }: PageProps) {
           ) : null}
         </div>
         <div className="container pb-8">
-          <div className="-mt-12 flex flex-col gap-5 md:-mt-14 md:flex-row md:items-end md:justify-between">
-            <div className="flex items-end gap-4 md:gap-5">
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-white shadow-xl ring-4 ring-lethela-secondary md:h-28 md:w-28">
+          <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+            <div className="flex items-start gap-4 md:gap-5">
+              <div className="relative -mt-12 h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-white shadow-xl ring-4 ring-lethela-secondary md:-mt-14 md:h-28 md:w-28">
                 {vendor.image ? (
                   <Image
                     src={vendor.image}
@@ -244,7 +244,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
                   </span>
                 )}
               </div>
-              <div className="min-w-0 pb-1">
+              <div className="min-w-0 pt-4">
                 <h1 className="text-3xl font-bold leading-tight tracking-tight md:text-4xl">
                   {vendor.name}
                 </h1>
@@ -253,7 +253,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
                 ) : null}
               </div>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 md:pt-5">
               {vendor.phone ? (
                 <a
                   href={`tel:${vendor.phone.replace(/\s+/g, "")}`}

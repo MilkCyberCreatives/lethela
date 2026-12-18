@@ -291,47 +291,6 @@
 }
 
 @media (max-width: 640px) {
-  section:has(form[aria-label="AI search with autocomplete"]) h1 {
-    font-size: 2.5rem;
-    line-height: 1.15;
-  }
-
-  section:has(form[aria-label="AI search with autocomplete"]) form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px;
-    align-items: center;
-  }
-
-  section:has(form[aria-label="AI search with autocomplete"]) form > div {
-    min-width: 0;
-  }
-
-  section:has(form[aria-label="AI search with autocomplete"]) form input,
-  section:has(form[aria-label="AI search with autocomplete"]) form > button {
-    min-height: 44px;
-  }
-
-  section:has(form[aria-label="AI search with autocomplete"]) form > button:nth-last-child(2) {
-    width: 44px;
-    padding-inline: 0;
-  }
-
-  section:has(form[aria-label="AI search with autocomplete"]) form > button:last-child {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  section:has(form[aria-label="AI search with autocomplete"]) form + div {
-    display: grid;
-    width: 100%;
-    grid-template-columns: 1fr;
-  }
-
-  section:has(form[aria-label="AI search with autocomplete"]) form + div button {
-    min-height: 44px;
-    width: 100%;
-  }
-
   footer li a {
     display: inline-flex;
     min-height: 44px;
