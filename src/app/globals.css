@@ -486,7 +486,5 @@ button:disabled,
 
 /* Home liquor section: warm amber glow on the brand navy. */
 .liquor-panel {
-  background: radial-gradient(55% 75% at 100% 0%, rgba(181, 0, 27, 0.28), transparent 62%),
-    radial-gradient(45% 65% at 0% 100%, rgba(181, 0, 27, 0.14), transparent 65%),
-    linear-gradient(135deg, #0b0f30 0%, #080b27 60%, #070a22 100%);
+  background-color: #0e1236;
 }
