@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma, prismaRuntimeInfo } from "@/lib/db";
 import { getFallbackSearchSources } from "@/lib/catalog-fallback";
 import {
@@ -14,6 +15,8 @@ import {
 import { runBoundedDbQuery, withQueryTimeout } from "@/lib/query-timeout";
 import { TOWNSHIP_CATEGORIES, categoryToSlug } from "@/lib/categories";
 import { customerPriceCents } from "@/lib/pricing";
+import { productFacts } from "@/lib/product-facts";
+import { expandToken, lexicalScore, tokenize } from "@/lib/search-match";
 
 export type SearchHit = {
   id: string;
@@ -35,90 +38,6 @@ type SearchOptions = {
 
 const CACHE_TTL_MS = 60_000;
 const searchCache = new Map<string, { ts: number; hits: SearchHit[] }>();
-const RESTRICTED_PUBLIC_SEARCH_TERMS = new Set([
-  "alcohol",
-  "liquor",
-  "beer",
-  "wine",
-  "cider",
-  "vodka",
-  "whisky",
-  "whiskey",
-  "gin",
-  "brandy",
-  "booze",
-  "spirits",
-]);
-
-const SEARCH_SYNONYMS: Record<string, string[]> = {
-  burger: ["burgers", "cheeseburger"],
-  burgers: ["burger", "cheeseburger"],
-  chips: ["fries", "slap", "masala"],
-  fries: ["chips"],
-  chicken: ["wings", "strips", "peri", "bucket"],
-  groceries: ["grocery", "bread", "milk", "eggs", "essentials", "spaza", "maize", "rice"],
-  grocery: ["groceries", "bread", "milk", "eggs", "essentials", "spaza", "maize", "rice"],
-  kota: ["sphatlo", "bunny", "quarter"],
-  sphatlo: ["kota", "bunny", "quarter"],
-  braai: ["chisa", "nyama", "wors", "boerewors"],
-  breakfast: ["vetkoek", "coffee", "egg"],
-  mogodu: ["tripe", "pap"],
-  spaza: ["groceries", "bread", "milk", "airtime", "toiletries", "essentials"],
-  supermarket: ["grocery", "groceries", "bread", "milk", "maize", "rice"],
-  township: ["kasi", "spaza", "kota", "local"],
-  kasi: ["township", "kota", "spaza", "local"],
-  restaurant: ["takeaway", "food", "franchise"],
-  franchise: ["restaurant", "takeaway", "brand"],
-  food: ["kota", "chicken", "burger", "braai", "mogodu", "takeaway"],
-  fastfood: ["kota", "chicken", "burger", "chips", "takeaway"],
-  braids: ["hair", "beauty", "wig"],
-  hair: ["beauty", "braids", "wig", "salon"],
-  cellphone: ["phone", "charger", "electronics", "accessories"],
-  phone: ["cellphone", "charger", "electronics", "accessories"],
-  building: ["hardware", "paint", "tools", "plumbing"],
-  stationery: ["school", "books", "pens", "printing"],
-  veggies: ["vegetables", "produce", "fruit"],
-  amagwinya: ["magwinya", "vetkoek", "bakery", "breakfast"],
-  sphatlho: ["kota", "sphatlo", "quarter"],
-};
-
-function tokenize(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 12);
-}
-
-function expandToken(token: string) {
-  const terms = new Set([token]);
-  for (const synonym of SEARCH_SYNONYMS[token] ?? []) terms.add(synonym);
-  if (token.endsWith("ies") && token.length > 4) terms.add(`${token.slice(0, -3)}y`);
-  if (token.endsWith("es") && token.length > 3) terms.add(token.slice(0, -2));
-  if (token.endsWith("s") && token.length > 3) terms.add(token.slice(0, -1));
-  if (token === "grocery") terms.add("groceries");
-  if (token === "groceries") terms.add("grocery");
-  return Array.from(terms);
-}
-
-function lexicalScore(tokens: string[], text: string) {
-  if (!tokens.length) return 0;
-  const lower = text.toLowerCase();
-  let score = 0;
-  for (const token of tokens) {
-    const tokenScore = expandToken(token).reduce((best, term) => {
-      if (lower === term) return Math.max(best, 1.2);
-      if (lower.startsWith(term)) return Math.max(best, 1);
-      if (lower.includes(` ${term}`)) return Math.max(best, 0.7);
-      if (lower.includes(term)) return Math.max(best, 0.5);
-      return best;
-    }, 0);
-    score += tokenScore;
-  }
-  return score / tokens.length;
-}
-
 function searchWhereClauses(query: string, tokens: string[]) {
   const terms = Array.from(
     new Set([query, ...tokens.flatMap(expandToken)].map((value) => value.trim()).filter(Boolean)),
@@ -153,7 +72,9 @@ function scoreAndLimitRows(
         isAlcohol: row.isAlcohol,
         score:
           (dbScore > 0 ? dbScore * 0.7 + lexical * 0.3 : lexical) +
-          (row.kind === "product" && lexical > 0 ? 0.05 : 0),
+          (row.kind === "product" && lexical > 0 ? 0.05 : 0) -
+          // On a tie, everyday items come before liquor ("cola" shows Coca-Cola first).
+          (row.isAlcohol ? 0.03 : 0),
       } satisfies SearchHit;
     })
     .sort((left, right) => right.score - left.score)
@@ -639,7 +560,6 @@ export async function searchCatalog(q: string, opts: SearchOptions = {}) {
 
   const limit = Math.min(24, Math.max(1, opts.limit ?? 12));
   const tokens = tokenize(query);
-  const isLiquorSearch = tokens.some((token) => RESTRICTED_PUBLIC_SEARCH_TERMS.has(token));
 
   const cacheKey = `${query.toLowerCase()}::${limit}`;
   const cached = searchCache.get(cacheKey);
@@ -647,13 +567,21 @@ export async function searchCatalog(q: string, opts: SearchOptions = {}) {
     return cached.hits;
   }
 
-  const catalogHits = isLiquorSearch
-    ? await searchLiquorCatalog(tokens, limit)
-    : shouldPreferCatalogFallback()
-      ? await searchFallback(query, tokens, limit)
+  const [storeHits, productHits] = await Promise.all([
+    shouldPreferCatalogFallback()
+      ? searchFallback(query, tokens, limit)
       : prismaRuntimeInfo.provider === "postgresql"
-        ? await searchPostgres(query, tokens, limit)
-        : await searchFallback(query, tokens, limit);
+        ? searchPostgres(query, tokens, limit)
+        : searchFallback(query, tokens, limit),
+    shouldPreferCatalogFallback() ? Promise.resolve([]) : searchProductSnapshot(tokens, limit),
+  ]);
+  const seen = new Set<string>();
+  const catalogHits = [...productHits, ...storeHits].filter((hit) => {
+    const key = `${hit.kind}:${hit.id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   const categoryNames = Array.from(
     new Set([...TOWNSHIP_CATEGORIES, "Groceries", "Liquor", "Restaurants"]),
   );
@@ -685,48 +613,89 @@ export async function searchCatalog(q: string, opts: SearchOptions = {}) {
   return hits;
 }
 
-async function searchLiquorCatalog(tokens: string[], limit: number): Promise<SearchHit[]> {
+type SnapshotRow = Omit<SearchHit, "score"> & { searchText: string };
+let productSnapshot: { ts: number; rows: SnapshotRow[] } | null = null;
+
+// Every product a customer can buy right now, read once a minute. Small catalogues make this
+// cheap, and matching in code allows typo tolerance and the drink words shoppers use. Liquor
+// only comes from stores with a verified, unexpired licence.
+async function loadProductSnapshot(): Promise<SnapshotRow[]> {
+  if (productSnapshot && Date.now() - productSnapshot.ts < CACHE_TTL_MS)
+    return productSnapshot.rows;
+  const openVendor: Prisma.VendorWhereInput = {
+    isActive: true,
+    status: { in: ["ACTIVE", "APPROVED"] },
+    temporaryClosed: false,
+    phone: { not: null },
+    address: { not: null },
+    city: { not: null },
+    province: { not: null },
+    hours: { some: { closed: false } },
+  };
   const products = await withQueryTimeout(
     prisma.product.findMany({
       where: {
-        isAlcohol: true,
         inStock: true,
         status: "APPROVED",
-        vendor: {
-          isActive: true,
-          status: { in: ["ACTIVE", "APPROVED"] },
-          temporaryClosed: false,
-          liquorVerificationStatus: "APPROVED",
-          liquorLicenceUrl: { not: null },
-          liquorLicenceExpiry: { gt: new Date() },
-          hours: { some: { closed: false } },
-        },
+        OR: [
+          { isAlcohol: false, vendor: openVendor },
+          {
+            isAlcohol: true,
+            vendor: {
+              ...openVendor,
+              liquorVerificationStatus: "APPROVED",
+              liquorLicenceUrl: { not: null },
+              liquorLicenceExpiry: { gt: new Date() },
+            },
+          },
+        ],
       },
-      take: Math.max(30, limit * 8),
+      take: 3000,
       orderBy: { updatedAt: "desc" },
-      include: { vendor: { select: { name: true, slug: true } } },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        image: true,
+        priceCents: true,
+        isAlcohol: true,
+        status: true,
+        vendor: { select: { name: true, slug: true } },
+      },
     }),
     [],
   );
-  return scoreAndLimitRows(
-    products.map((product) => ({
-      id: product.id,
-      kind: "product" as const,
-      title: product.name,
-      searchText: [
-        product.name,
-        product.description || "",
-        product.vendor.name,
-        "liquor alcohol",
-      ].join(" "),
-      image: product.image,
-      slug: product.vendor.slug,
-      vendorName: product.vendor.name,
-      subtitle: `${product.vendor.name} · Liquor 18+`,
-      priceCents: product.priceCents,
-      isAlcohol: true,
-    })),
-    tokens,
-    limit,
-  );
+  const rows = products
+    .filter((product) => isPublicCatalogProduct(product))
+    .map((product) => {
+      const kind = productFacts(product).kind;
+      return {
+        id: product.id,
+        kind: "product" as const,
+        title: product.name,
+        // The type ("Beer", "Whisky", "Energy drink") lets "beer" find Castle Lite.
+        searchText: [
+          product.name,
+          kind ?? "",
+          product.isAlcohol ? "liquor alcohol" : "",
+          product.vendor.name,
+        ].join(" "),
+        image: product.image,
+        slug: product.vendor.slug,
+        vendorName: product.vendor.name,
+        subtitle: product.isAlcohol ? `${product.vendor.name} · Liquor 18+` : product.vendor.name,
+        priceCents: product.priceCents,
+        isAlcohol: Boolean(product.isAlcohol),
+      };
+    });
+  if (rows.length > 0) productSnapshot = { ts: Date.now(), rows };
+  return rows;
+}
+
+async function searchProductSnapshot(tokens: string[], limit: number): Promise<SearchHit[]> {
+  if (!tokens.length) return [];
+  const rows = await loadProductSnapshot();
+  return scoreAndLimitRows(rows, tokens, rows.length)
+    .filter((hit) => hit.score >= 0.15)
+    .slice(0, limit);
 }

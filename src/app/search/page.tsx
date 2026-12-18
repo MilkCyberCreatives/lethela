@@ -6,6 +6,8 @@ import StructuredData from "@/components/StructuredData";
 import VoiceSearchButton from "@/components/VoiceSearchButton";
 import { formatZAR } from "@/lib/format";
 import { searchCatalog } from "@/lib/search";
+import { loadSearchProducts } from "@/lib/search-products";
+import ProductCard from "@/components/ProductCard";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 type SearchParamValue = string | string[] | undefined;
@@ -54,7 +56,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const params = await Promise.resolve(searchParams);
   const query = parseQuery(params.q).slice(0, 180);
   const liveResults = query.length >= 2 ? await searchCatalog(query, { limit: 30 }) : [];
-  const results = liveResults;
+  // Products show as full cards (photo, price, add to cart); stores and categories as links.
+  const products = await loadSearchProducts(
+    liveResults.filter((item) => item.kind === "product").map((item) => item.id),
+  );
+  const results = liveResults.filter((item) => item.kind !== "product");
   const suggestions = ["kota", "chips", "chicken", "groceries", "braai", "breakfast", "mogodu"];
   const categoryChips = [{ label: "Liquor 18+", href: "/categories/liquor" }];
   const discoverySuggestions = [
@@ -72,7 +78,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           "@context": "https://schema.org",
           "@type": "ItemList",
           name: `Search results for ${query}`,
-          itemListElement: results.slice(0, 10).map((item, index) => ({
+          itemListElement: liveResults.slice(0, 10).map((item, index) => ({
             "@type": "ListItem",
             position: index + 1,
             url: absoluteUrl(item.href || (item.slug ? `/vendors/${item.slug}` : "/")),
@@ -149,12 +155,19 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           </div>
         ) : (
           <>
-            {results.length === 0 ? (
+            {results.length === 0 && products.length === 0 ? (
               <div className="mt-8 rounded-lg border border-white/15 bg-white/5 p-5 text-sm leading-6 text-white/75">
                 <p className="font-semibold text-white">No results found.</p>
                 <p className="mt-1">
                   Try searching for groceries, kota, chicken, bread, drinks or vendors near you.
                 </p>
+              </div>
+            ) : null}
+            {products.length > 0 ? (
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+                {products.map((product) => (
+                  <ProductCard key={product.id} p={product} showMealPreference={false} />
+                ))}
               </div>
             ) : null}
             <div className="mt-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
