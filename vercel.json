@@ -8,11 +8,11 @@
   "build": {
     "env": {
       "NEXT_PUBLIC_MARKETPLACE_LAUNCH_MODE": "public",
-      "PLATFORM_COMMISSION_BPS": "200"
+      "PLATFORM_COMMISSION_BPS": "0"
     }
   },
   "env": {
     "NEXT_PUBLIC_MARKETPLACE_LAUNCH_MODE": "public",
-    "PLATFORM_COMMISSION_BPS": "200"
+    "PLATFORM_COMMISSION_BPS": "0"
   }
 }
