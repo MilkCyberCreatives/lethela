@@ -49,8 +49,10 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
           <p className="mt-1 text-sm font-semibold text-white">
             R {(product.priceCents / 100).toFixed(2)}
           </p>
-          <p className="mt-2 truncate text-xs text-white/65">{vendor?.name || "Lethela vendor"}</p>
-          <p className="mt-1 truncate text-xs text-white/50">{area}</p>
+          <p className="mt-2 truncate text-xs text-white/65">
+            {vendor?.name || "Lethela vendor"}
+            <span className="text-white/45"> · {area}</span>
+          </p>
         </div>
 
         <Button

@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { productBlurb } from "../src/lib/product-text";
+
+test("productBlurb hides filler that only repeats the store name", () => {
+  assert.equal(
+    productBlurb("Snacks and extras from Klipfontein Tavern.", "Klipfontein Tavern"),
+    null,
+  );
+  assert.equal(productBlurb("Cold beer from Klipfontein Tavern", "Klipfontein Tavern"), null);
+  assert.equal(productBlurb("Klipfontein Tavern", "Klipfontein Tavern"), null);
+});
+
+test("productBlurb keeps real descriptions", () => {
+  assert.equal(
+    productBlurb("Crunchy cheese tortilla chips, 145g bag.", "Klipfontein Tavern"),
+    "Crunchy cheese tortilla chips, 145g bag.",
+  );
+  assert.match(
+    productBlurb(
+      "Slow-cooked beef with pap and chakalaka, a weekend favourite from Mama's Kitchen.",
+      "Mama's Kitchen",
+    ) || "",
+    /pap/,
+  );
+});
+
+test("productBlurb handles empty input", () => {
+  assert.equal(productBlurb(null, "X"), null);
+  assert.equal(productBlurb("  ", "X"), null);
+});

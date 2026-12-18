@@ -8,6 +8,7 @@ import AgeGate from "@/components/AgeGate";
 import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import ProductCard from "@/components/ProductCard";
+import { productBlurb } from "@/lib/product-text";
 import StructuredData from "@/components/StructuredData";
 import { getFallbackProducts } from "@/lib/catalog-fallback";
 import { shouldUseCatalogFallbackBeforeQuery } from "@/lib/catalog-runtime";
@@ -189,7 +190,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
           <h1 className="mt-2 text-3xl font-bold md:text-4xl">{product.name}</h1>
           <p className="mt-3 text-2xl font-semibold">{formatZAR(product.priceCents)}</p>
           <p className="mt-4 leading-7 text-white/70">
-            {product.description || "Available now from this approved local vendor."}
+            {productBlurb(product.description, product.vendor.name) ||
+              "Available now for delivery in your area."}
           </p>
           <Link
             href={`/vendors/${product.vendor.slug}`}
@@ -204,7 +206,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           ) : null}
           <div className="mt-6 max-w-md">
             <h2 className="sr-only">Order {product.name}</h2>
-            <ProductCard p={product} showMealPreference={false} />
+            <ProductCard p={product} showMealPreference={false} actionOnly />
           </div>
         </div>
       </section>
