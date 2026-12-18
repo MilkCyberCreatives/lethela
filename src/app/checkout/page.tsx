@@ -195,6 +195,14 @@ export default function CheckoutPage() {
           );
           return;
         }
+        // The server could not place this area (an unknown or misspelt suburb). Say so now,
+        // rather than showing the minimum fee and refusing at Pay.
+        if (json.destinationResolved === false) {
+          setQuoteError(
+            "We could not find that area. Tap Use my location, or type a nearby suburb or landmark.",
+          );
+          return;
+        }
         setDeliveryQuote({
           baseFeeCents: Number(json.baseFeeCents ?? DEFAULT_DELIVERY_FEE_CENTS),
           deliveryCents: Number(json.deliveryCents ?? DEFAULT_DELIVERY_FEE_CENTS),

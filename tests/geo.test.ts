@@ -96,3 +96,10 @@ test("a same-name place inside Gauteng but outside the delivery zone is ignored"
     globalThis.fetch = realFetch;
   }
 });
+
+test("checkout tells the customer at once when their area cannot be found", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const checkout = await readFile(new URL("../src/app/checkout/page.tsx", import.meta.url), "utf8");
+  assert.match(checkout, /json\.destinationResolved === false/);
+  assert.match(checkout, /We could not find that area/);
+});
