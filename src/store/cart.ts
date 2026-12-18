@@ -12,6 +12,8 @@ export type CartItem = {
   qty: number;
   image?: string | null;
   isAlcohol?: boolean;
+  /** The usual price when a special is running, shown crossed out. */
+  wasPriceCents?: number | null;
 };
 
 type CartState = {
@@ -22,6 +24,10 @@ type CartState = {
   dec: (itemId: string) => void;
   remove: (itemId: string) => void;
   clear: () => void;
+  /** Applies today's prices from the server (markup and specials) to items in the cart. */
+  setPrices: (
+    prices: Array<{ itemId: string; priceCents: number; wasPriceCents?: number | null }>,
+  ) => void;
   subtotal: () => number;
   count: () => number;
   deliveryTotal: () => number;
@@ -122,6 +128,23 @@ export const useCart = create<CartState>()(
         if (next.length === 0) set({ vendorLockedTo: null });
       },
       clear: () => set({ items: [], vendorLockedTo: null }),
+      setPrices: (prices) => {
+        const byId = new Map(prices.map((price) => [price.itemId, price]));
+        let changed = false;
+        const next = get().items.map((item) => {
+          const price = byId.get(item.itemId);
+          if (!price || !Number.isInteger(price.priceCents) || price.priceCents < 0) return item;
+          const wasPriceCents = price.wasPriceCents ?? null;
+          if (
+            item.priceCents === price.priceCents &&
+            (item.wasPriceCents ?? null) === wasPriceCents
+          )
+            return item;
+          changed = true;
+          return { ...item, priceCents: price.priceCents, wasPriceCents };
+        });
+        if (changed) set({ items: next });
+      },
       subtotal: () => get().items.reduce((sum, i) => sum + i.priceCents * i.qty, 0),
       count: () => get().items.reduce((sum, i) => sum + i.qty, 0),
       deliveryTotal: () =>

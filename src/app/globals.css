@@ -467,3 +467,26 @@ button:disabled,
     transform: translateY(12px);
   }
 }
+
+/* Home: the hero and Featured categories together fill the first screen, so the categories are
+   always in view on arrival. Subtract the sticky header and, on phones, the bottom menu. */
+.home-first-screen {
+  min-height: calc(100svh - 4rem - 3.5rem - env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .home-first-screen {
+    min-height: calc(100svh - 5rem - 3.5rem - env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 768px) {
+  .home-first-screen {
+    min-height: calc(100svh - 5rem);
+  }
+}
+
+/* Home liquor section: warm amber glow on the brand navy. */
+.liquor-panel {
+  background: radial-gradient(60% 80% at 100% 0%, rgba(251, 191, 36, 0.22), transparent 60%),
+    radial-gradient(50% 70% at 0% 100%, rgba(220, 38, 38, 0.18), transparent 65%),
+    linear-gradient(135deg, #120c1f 0%, #0b1033 55%, #0a0d24 100%);
+}

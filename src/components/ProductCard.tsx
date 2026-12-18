@@ -6,12 +6,17 @@ import MealPreferenceControls from "@/components/MealPreferenceControls";
 import { Button } from "@/components/ui/button";
 import { pushEcommerceEvent, trackVisitorEvent } from "@/lib/visitor";
 import { productBlurb } from "@/lib/product-text";
+import { productFacts } from "@/lib/product-facts";
 import { useCart } from "@/store/cart";
+import PriceTag, { SpecialBadge } from "@/components/PriceTag";
 
 export type ProductLite = {
   id: string;
   name: string;
   priceCents: number;
+  /** The usual customer price while a special is running, shown crossed out. */
+  wasPriceCents?: number | null;
+  discountPct?: number | null;
   image?: string | null;
   isAlcohol?: boolean;
   vendor?: {
@@ -41,7 +46,11 @@ export default function ProductCard({
 
   const vendorId = p.vendor?.id || "unknown-vendor";
   const vendorSlug = p.vendor?.slug || "unknown-vendor";
-  const blurb = productBlurb(p.description, p.vendor?.name);
+  // A pack or case always says so on the card, so nobody mistakes a case price for one bottle.
+  const facts = productFacts(p);
+  const blurb = facts.packCount
+    ? facts.summary
+    : productBlurb(p.description, p.vendor?.name) || facts.summary;
 
   const addToCart = () => {
     add(
@@ -52,6 +61,7 @@ export default function ProductCard({
         deliveryFeeCents: p.vendor?.deliveryFee ?? null,
         name: p.name,
         priceCents: p.priceCents,
+        wasPriceCents: p.wasPriceCents ?? null,
         image: p.image || undefined,
         isAlcohol: Boolean(p.isAlcohol),
       },
@@ -123,6 +133,7 @@ export default function ProductCard({
               18+
             </span>
           ) : null}
+          {p.wasPriceCents ? <SpecialBadge discountPct={p.discountPct} /> : null}
         </Link>
         <div className="flex flex-1 flex-col p-3 sm:p-4">
           <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 sm:text-[15px]">
@@ -135,9 +146,11 @@ export default function ProductCard({
           </h3>
           {blurb ? <p className="mt-1 line-clamp-1 text-xs text-white/55">{blurb}</p> : null}
           <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-            <span className="text-base font-bold tabular-nums">
-              R {(p.priceCents / 100).toFixed(2)}
-            </span>
+            <PriceTag
+              priceCents={p.priceCents}
+              wasPriceCents={p.wasPriceCents}
+              className="text-base font-bold"
+            />
             <Button
               className="press h-9 rounded-full bg-lethela-primary px-4 text-sm hover:opacity-95"
               onClick={addToCart}
@@ -181,7 +194,8 @@ export default function ProductCard({
               </Link>
             </h3>
             <p className="truncate text-xs text-white/70">
-              {p.vendor?.name ? `${p.vendor.name} • ` : ""}R {(p.priceCents / 100).toFixed(2)}
+              {p.vendor?.name ? `${p.vendor.name} • ` : ""}
+              <PriceTag priceCents={p.priceCents} wasPriceCents={p.wasPriceCents} />
             </p>
           </div>
           {p.isAlcohol ? (

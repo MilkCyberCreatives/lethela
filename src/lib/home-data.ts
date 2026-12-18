@@ -24,7 +24,8 @@ import {
 import type { StoreHour } from "@/lib/store-availability";
 import { hasRealStoreName, isTestStoreName } from "@/lib/vendor-readiness";
 import type { Vendor } from "@/types";
-import { customerPriceCents } from "@/lib/pricing";
+import { bestSpecialFor, priceWithSpecial } from "@/lib/special-pricing";
+import { getActiveSpecials } from "@/lib/specials";
 
 type VendorWithAlcohol = {
   id: string;
@@ -195,6 +196,8 @@ export async function getHomeProducts(suburb: string | null, take = 24): Promise
       .slice(0, Math.min(60, Math.max(6, take)));
   }
 
+  // Running specials lower the price; the usual price is kept to show crossed out.
+  const specials = await getActiveSpecials(null);
   return photosFirst(
     rows.filter(
       (item) =>
@@ -207,7 +210,17 @@ export async function getHomeProducts(suburb: string | null, take = 24): Promise
       id: item.id,
       name: item.name,
       description: item.description,
-      priceCents: customerPriceCents(item.priceCents),
+      ...(() => {
+        const price = priceWithSpecial(
+          item.priceCents,
+          bestSpecialFor(specials, item.vendor.id, item.id),
+        );
+        return {
+          priceCents: price.priceCents,
+          wasPriceCents: price.wasPriceCents,
+          discountPct: price.discountPct,
+        };
+      })(),
       image: item.image,
       isAlcohol: item.isAlcohol,
       vendor: item.vendor,
@@ -427,4 +440,26 @@ export async function getJoiningStores(excludeIds: string[], take = 12): Promise
       area: vendor.township?.trim() || vendor.suburb?.trim() || null,
       storeType: vendor.storeType?.trim() || null,
     }));
+}
+
+/** How many liquor items licence-verified, open stores have in stock (0 hides the home section). */
+export async function countLicensedLiquorItems(): Promise<number> {
+  return prisma.product
+    .count({
+      where: {
+        isAlcohol: true,
+        inStock: true,
+        status: "APPROVED",
+        vendor: {
+          isActive: true,
+          status: { in: ["ACTIVE", "APPROVED"] },
+          temporaryClosed: false,
+          liquorVerificationStatus: "APPROVED",
+          liquorLicenceUrl: { not: null },
+          liquorLicenceExpiry: { gt: new Date() },
+          hours: { some: { closed: false } },
+        },
+      },
+    })
+    .catch(() => 0);
 }

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { ProductLite } from "@/components/ProductCard";
 import { pushEcommerceEvent, trackVisitorEvent } from "@/lib/visitor";
 import { useCart } from "@/store/cart";
+import PriceTag, { SpecialBadge } from "@/components/PriceTag";
 
 type ProductVendor = ProductLite["vendor"] & {
   suburb?: string | null;
@@ -35,6 +36,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
             className="card-photo object-contain p-2"
           />
         ) : null}
+        {product.wasPriceCents ? <SpecialBadge discountPct={product.discountPct} /> : null}
       </Link>
       <div className="p-4">
         <div className="min-w-0">
@@ -47,7 +49,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
             </Link>
           </h3>
           <p className="mt-1 text-sm font-semibold text-white">
-            R {(product.priceCents / 100).toFixed(2)}
+            <PriceTag priceCents={product.priceCents} wasPriceCents={product.wasPriceCents} />
           </p>
           <p className="mt-2 truncate text-xs text-white/65">
             {vendor?.name || "Lethela vendor"}
@@ -66,6 +68,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
                 deliveryFeeCents: vendor?.deliveryFee ?? null,
                 name: product.name,
                 priceCents: product.priceCents,
+                wasPriceCents: product.wasPriceCents ?? null,
                 image: product.image || undefined,
                 isAlcohol: Boolean(product.isAlcohol),
               },

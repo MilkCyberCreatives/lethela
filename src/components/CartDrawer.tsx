@@ -20,6 +20,14 @@ import { useUIStore } from "@/store/ui";
 import { trackWhatsAppClick } from "@/lib/visitor";
 import { buildWhatsAppOrderLink } from "@/lib/whatsapp-order";
 import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
+import CartSuggestions from "@/components/cart/CartSuggestions";
+import { useCartPriceSync } from "@/components/cart/useCartPriceSync";
+import { productFacts } from "@/lib/product-facts";
+
+function packLine(item: { name: string; priceCents: number }) {
+  const facts = productFacts(item);
+  return facts.packCount ? `pack of ${facts.packCount}` : null;
+}
 
 export default function CartDrawer() {
   // Checkout already shows the order, so the floating cart bar would only cover the form.
@@ -137,6 +145,7 @@ export default function CartDrawer() {
   const hasItems = visibleItems.length > 0;
   const delivery = hasItems ? deliveryQuote.deliveryCents : 0;
   const shortfall = minimumOrderShortfallCents(hasItems ? subtotal : 0);
+  useCartPriceSync(mounted);
   const total = subtotal + delivery;
   const whatsappLink = hasItems
     ? buildWhatsAppOrderLink({
@@ -244,6 +253,7 @@ export default function CartDrawer() {
                       <div className="break-words font-medium">{item.name}</div>
                       <div className="text-xs text-white/70">
                         R {(item.priceCents / 100).toFixed(2)}
+                        {packLine(item) ? ` · ${packLine(item)}` : ""}
                       </div>
                     </div>
                     <button
@@ -291,8 +301,8 @@ export default function CartDrawer() {
                 <div className="flex items-center justify-between text-white/80">
                   <span>
                     Delivery
-                    {deliveryQuote.distanceKm != null
-                      ? ` (${deliveryQuote.distanceKm.toFixed(2)} km)`
+                    {deliveryQuote.distanceKm != null && deliveryQuote.distanceKm >= 0.1
+                      ? ` (${deliveryQuote.distanceKm.toFixed(1)} km)`
                       : ""}
                   </span>
                   <span>R {(delivery / 100).toFixed(2)}</span>
@@ -318,6 +328,7 @@ export default function CartDrawer() {
                     Add R {(shortfall / 100).toFixed(2)} more to reach the minimum order.
                   </p>
                 ) : null}
+                <CartSuggestions shortfallCents={shortfall} />
               </>
             ) : null}
             <div className="flex items-center justify-between font-semibold">
