@@ -16,7 +16,7 @@ export const vendorGuide = {
     },
   ],
   serviceFeeNote:
-    "Customers pay a small service fee to Lethela at checkout. It never comes out of your prices.",
+    "Lethela's service is built into the price customers see. You always receive the full price you set.",
   steps: [
     {
       title: "Create your vendor account",

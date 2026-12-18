@@ -633,8 +633,11 @@ export default function OrdersManager() {
                                 <h3 className="text-sm font-semibold text-slate-900">Money</h3>
                                 <div className="mt-2 divide-y divide-slate-200/70 rounded-lg bg-slate-50 px-3">
                                   <DetailRow
-                                    label="Subtotal"
-                                    value={rands(selectedOrder.subtotalCents)}
+                                    label="Your payout"
+                                    value={rands(
+                                      selectedOrder.deliveryDetails?.vendorPayoutCents ||
+                                        selectedOrder.subtotalCents,
+                                    )}
                                   />
                                   <DetailRow
                                     label="Rider delivery fee"

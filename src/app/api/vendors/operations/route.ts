@@ -173,8 +173,8 @@ export async function GET() {
     const riderPayoutFor = (order: (typeof orders)[number]) =>
       order.riderPayoutCents || order.deliveryFeeCents + riderTipFor(order);
     const vendorPayoutFor = (order: (typeof orders)[number]) =>
-      // platformFeeCents also holds the customer's service fee, which never comes out of the
-      // store's money, so an order without a stored payout falls back to its full item total.
+      // Lethela's markup never comes out of the store's money; an order without a stored
+      // payout falls back to its item total.
       order.vendorPayoutCents || order.subtotalCents;
 
     const payouts = {

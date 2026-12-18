@@ -23,6 +23,7 @@ import {
   dashField,
 } from "@/components/dashboard/kit/ui";
 import { cn } from "@/lib/utils";
+import CustomerPriceHint from "@/components/dashboard/CustomerPriceHint";
 
 type MenuItem = {
   id: string;
@@ -482,6 +483,7 @@ export default function MenuManager() {
                     }))
                   }
                 />
+                <CustomerPriceHint price={itemForm.price} />
               </FormField>
             </div>
 

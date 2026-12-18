@@ -8,6 +8,7 @@ import {
 import { isPublicMarketplaceProduct } from "@/lib/public-catalog";
 import { withQueryTimeout } from "@/lib/query-timeout";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { customerPriceCents } from "@/lib/pricing";
 
 export const revalidate = 900;
 export const dynamic = "force-dynamic";
@@ -103,7 +104,8 @@ export async function GET() {
       const brand = xmlEscape(product.vendor?.name || SITE_NAME);
       const availability = product.inStock ? "in stock" : "out of stock";
       const condition = "new";
-      const price = `${(product.priceCents / 100).toFixed(2)} ZAR`;
+      // Google must show the price customers pay: the store's price plus the markup.
+      const price = `${(customerPriceCents(product.priceCents) / 100).toFixed(2)} ZAR`;
 
       return [
         "<item>",

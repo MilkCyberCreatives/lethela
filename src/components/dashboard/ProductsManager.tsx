@@ -25,6 +25,7 @@ import {
   toneForStatus,
 } from "@/components/dashboard/kit/ui";
 import { cn } from "@/lib/utils";
+import CustomerPriceHint from "@/components/dashboard/CustomerPriceHint";
 
 type Product = {
   id: string;
@@ -334,6 +335,7 @@ export default function ProductsManager() {
                   }
                 />
               </FormField>
+              <CustomerPriceHint price={form.price} />
               <button
                 type="button"
                 onClick={suggestPrice}

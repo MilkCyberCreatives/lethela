@@ -129,10 +129,13 @@ export const useCart = create<CartState>()(
     }),
     {
       name: "lethela_cart",
-      version: 2,
+      // Version 3: item prices now include Lethela's markup, so carts saved with the
+      // older store prices start empty instead of showing a price that changes at checkout.
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       partialize: (st) => ({ items: st.items, vendorLockedTo: st.vendorLockedTo }),
-      migrate: (persistedState) => sanitizePersistedCartState(persistedState),
+      migrate: (persistedState, version) =>
+        version < 3 ? sanitizePersistedCartState({}) : sanitizePersistedCartState(persistedState),
       merge: (persistedState, currentState) => ({
         ...currentState,
         ...sanitizePersistedCartState(persistedState),

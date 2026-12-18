@@ -6,7 +6,12 @@ import { auth } from "@/auth";
 import { buildOzowRedirectUrl, createOrderReference } from "@/lib/ozow";
 import { geocodeSuburb } from "@/lib/geo";
 import { createOrderTrackingToken } from "@/lib/order-tracking-access";
-import { customerFees, quoteDelivery } from "@/lib/pricing";
+import {
+  customerPriceCents,
+  minimumOrderShortfallCents,
+  MIN_ORDER_CENTS,
+  quoteDelivery,
+} from "@/lib/pricing";
 import { z } from "zod";
 import { withSentryRoute } from "@/server/withSentryRoute";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -253,7 +258,9 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
       ...item,
       productId: product?.id ?? null,
       name: resolved!.name,
-      priceCents: resolved!.priceCents,
+      // Customers pay Lethela's price; the store's own price is kept for its payout.
+      priceCents: customerPriceCents(resolved!.priceCents),
+      storePriceCents: resolved!.priceCents,
       isAlcohol: Boolean(product?.isAlcohol || menuItem?.isAlcohol),
     };
   });
@@ -279,6 +286,19 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
   }
 
   const calcSubtotal = normalizedItems.reduce((sum, item) => sum + item.priceCents * item.qty, 0);
+  const storeSubtotalCents = normalizedItems.reduce(
+    (sum, item) => sum + item.storePriceCents * item.qty,
+    0,
+  );
+  if (minimumOrderShortfallCents(calcSubtotal) > 0) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Orders need at least ${formatRand(MIN_ORDER_CENTS)} of items. Please add a little more to your cart.`,
+      },
+      { status: 409 },
+    );
+  }
   const deliveryQuote = await quoteDelivery({
     vendor,
     destinationSuburb,
@@ -290,22 +310,18 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
   });
   const resolvedDeliveryCents = deliveryQuote.deliveryCents;
   const commissionBps = Number(process.env.PLATFORM_COMMISSION_BPS || 0);
-  const fees = customerFees(calcSubtotal);
   const financials = calculateOrderFinancials({
     subtotalCents: calcSubtotal,
+    storeSubtotalCents,
     deliveryFeeCents: resolvedDeliveryCents,
     riderTipCents,
     platformCommissionBps: commissionBps,
-    serviceFeeCents: fees.serviceFeeCents,
-    smallOrderFeeCents: fees.smallOrderFeeCents,
   });
   const {
     riderTipCents: resolvedRiderTipCents,
     riderPayoutCents,
     vendorPayoutCents,
     platformFeeCents,
-    serviceFeeCents,
-    smallOrderFeeCents,
     totalCents,
   } = financials;
 
@@ -325,8 +341,7 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
     riderPayoutCents,
     vendorPayoutCents,
     platformFeeCents,
-    serviceFeeCents,
-    smallOrderFeeCents,
+    storeSubtotalCents,
     payoutNote: "Lethela delivery fee and customer tip go fully to the assigned rider.",
   };
 
@@ -371,8 +386,6 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
         subtotalCents: calcSubtotal,
         deliveryCents: resolvedDeliveryCents,
         riderTipCents: resolvedRiderTipCents,
-        serviceFeeCents,
-        smallOrderFeeCents,
         totalCents,
       },
       { status: 409 },

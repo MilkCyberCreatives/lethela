@@ -13,6 +13,7 @@ import {
 } from "@/lib/public-catalog";
 import { runBoundedDbQuery, withQueryTimeout } from "@/lib/query-timeout";
 import { TOWNSHIP_CATEGORIES, categoryToSlug } from "@/lib/categories";
+import { customerPriceCents } from "@/lib/pricing";
 
 export type SearchHit = {
   id: string;
@@ -147,7 +148,8 @@ function scoreAndLimitRows(
         slug: row.slug,
         vendorName: row.vendorName,
         subtitle: row.subtitle,
-        priceCents: row.priceCents,
+        // Search shows the customer price: the store's price plus Lethela's markup.
+        priceCents: row.priceCents == null ? null : customerPriceCents(row.priceCents),
         isAlcohol: row.isAlcohol,
         score:
           (dbScore > 0 ? dbScore * 0.7 + lexical * 0.3 : lexical) +

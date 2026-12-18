@@ -11,7 +11,7 @@ import ProductCard from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/seo";
-import { PUBLIC_DELIVERY_WORDING } from "@/lib/pricing";
+import { PUBLIC_DELIVERY_WORDING, PUBLIC_PRICE_WORDING, withCustomerPrice } from "@/lib/pricing";
 import { getVendorTrustSnapshot } from "@/lib/customer-experience";
 import { getVendorBySlug as getVendorProfile } from "@/server/queries";
 import { isStoreOpenNow, johannesburgClock } from "@/lib/store-availability";
@@ -25,7 +25,19 @@ type PageProps = {
 // up to two minutes, which is imperceptible for buyers and far faster to serve.
 export const revalidate = 120;
 
-const getVendorBySlug = cache(async (slug: string) => getVendorProfile(slug));
+// Customers see Lethela's prices (the store's price plus the markup) everywhere on this page.
+const getVendorBySlug = cache(async (slug: string) => {
+  const vendor = await getVendorProfile(slug);
+  if (!vendor) return vendor;
+  return {
+    ...vendor,
+    products: vendor.products.map((product) => withCustomerPrice(product)),
+    sections: vendor.sections.map((section) => ({
+      ...section,
+      items: section.items.map((item) => withCustomerPrice(item)),
+    })),
+  };
+});
 const DAY_LABELS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 type OperatingHourView = { day: number; openMin: number; closeMin: number; closed: boolean };
 
@@ -320,7 +332,9 @@ export default async function VendorProfilePage({ params }: PageProps) {
           </dl>
 
           <div className="mt-4 flex flex-col gap-3 text-xs text-white/55 md:flex-row md:items-start md:justify-between">
-            <p className="max-w-2xl leading-5">{PUBLIC_DELIVERY_WORDING}</p>
+            <p className="max-w-2xl leading-5">
+              {PUBLIC_PRICE_WORDING} {PUBLIC_DELIVERY_WORDING}
+            </p>
             {vendorHours.length > 0 ? (
               <details className="group shrink-0 md:min-w-72">
                 <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white [&::-webkit-details-marker]:hidden">

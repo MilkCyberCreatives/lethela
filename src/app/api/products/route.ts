@@ -12,6 +12,7 @@ import { isPublicCatalogProduct, isPublicMarketplaceVendor } from "@/lib/public-
 import { runBoundedDbQuery } from "@/lib/query-timeout";
 import { canReadSqliteCatalog, getSqliteCatalogProducts } from "@/lib/sqlite-catalog";
 import type { Prisma } from "@prisma/client";
+import { customerPriceCents } from "@/lib/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -103,6 +104,8 @@ export async function GET(req: Request) {
           .filter((item) => isPublicCatalogProduct(item) && isPublicMarketplaceVendor(item.vendor))
           .map((item) => ({
             ...item,
+            // Customers see Lethela's price: the store's price plus the markup.
+            priceCents: customerPriceCents(item.priceCents),
             category: inferProductCategory({
               name: item.name,
               description: item.description,

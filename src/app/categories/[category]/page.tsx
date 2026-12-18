@@ -27,6 +27,7 @@ import {
   isPublicMarketplaceVendor,
   photosFirst,
 } from "@/lib/public-catalog";
+import { withCustomerPrice } from "@/lib/pricing";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -145,7 +146,10 @@ export default async function CategoryPage({ params }: PageProps) {
               },
             },
           }),
-        ).catch(() => []);
+        )
+          // Customers see Lethela's price: the store's price plus the markup.
+          .then((rows) => rows.map((row) => withCustomerPrice(row)))
+          .catch(() => []);
 
   const verifiedPublicVendor = <T extends (typeof dbItems)[number]["vendor"]>(vendor: T) => ({
     ...vendor,

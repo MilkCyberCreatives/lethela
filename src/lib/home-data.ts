@@ -24,6 +24,7 @@ import {
 import type { StoreHour } from "@/lib/store-availability";
 import { hasRealStoreName, isTestStoreName } from "@/lib/vendor-readiness";
 import type { Vendor } from "@/types";
+import { customerPriceCents } from "@/lib/pricing";
 
 type VendorWithAlcohol = {
   id: string;
@@ -206,7 +207,7 @@ export async function getHomeProducts(suburb: string | null, take = 24): Promise
       id: item.id,
       name: item.name,
       description: item.description,
-      priceCents: item.priceCents,
+      priceCents: customerPriceCents(item.priceCents),
       image: item.image,
       isAlcohol: item.isAlcohol,
       vendor: item.vendor,

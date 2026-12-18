@@ -68,6 +68,7 @@ export function buildVendorOrderWhatsAppMessage(input: {
   vendorName: string;
   totalCents: number;
   deliveryFeeCents: number;
+  vendorPayoutCents?: number;
   items: OrderPayloadItem[];
   deliveryDetails: DeliveryDetails | null;
   dashboardUrl: string;
@@ -106,6 +107,7 @@ export function buildVendorOrderWhatsAppMessage(input: {
     "Items:",
     ...(itemLines.length ? itemLines : ["- Items are available in the dashboard"]),
     extraItems ? `- plus ${extraItems} more item(s)` : "",
+    input.vendorPayoutCents ? `Your payout: ${rand(input.vendorPayoutCents)}` : "",
     `Delivery fee: ${rand(input.deliveryFeeCents)}`,
     input.cashOnDelivery
       ? `Total: ${rand(input.totalCents)}, paid in cash to the rider. Lethela pays you as usual.`
@@ -257,6 +259,7 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
       itemsJson: true,
       totalCents: true,
       deliveryFeeCents: true,
+      vendorPayoutCents: true,
       paymentStatus: true,
       userId: true,
       vendor: {
@@ -294,6 +297,7 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
     vendorName: order.vendor.name,
     totalCents: order.totalCents,
     deliveryFeeCents: order.deliveryFeeCents,
+    vendorPayoutCents: order.vendorPayoutCents,
     items: parsed.items,
     deliveryDetails: parsed.deliveryDetails,
     dashboardUrl: `${siteUrl.replace(/\/$/, "")}/vendors/dashboard`,
