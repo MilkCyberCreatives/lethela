@@ -5,6 +5,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { describeSpellingFixes, tidyProductName } from "@/lib/product-name-spelling";
 import { aiModerateProduct } from "@/lib/ai";
+import { describeDraft, withDraft, type DraftChanges } from "@/lib/product-draft";
+import { loadProductDrafts } from "@/server/product-drafts";
 import { requireVendorAccount } from "@/lib/authz";
 import {
   LIQUOR_LICENCE_REQUIRED,
@@ -52,7 +54,17 @@ export async function GET() {
         updatedAt: true,
       },
     });
-    return NextResponse.json({ ok: true, items });
+    // Show the store its own waiting edits, marked, so the form opens with what they last saved.
+    const drafts = await loadProductDrafts(items.map((item) => item.id)).catch(
+      () => new Map<string, DraftChanges>(),
+    );
+    const withWaiting = items.map((item) => {
+      const draft = drafts.get(item.id);
+      return draft
+        ? { ...withDraft(item, draft), pendingChanges: true, pendingSummary: describeDraft(draft) }
+        : item;
+    });
+    return NextResponse.json({ ok: true, items: withWaiting });
   } catch (error: any) {
     return NextResponse.json(
       { ok: false, error: error.message || "Not signed in as vendor" },
