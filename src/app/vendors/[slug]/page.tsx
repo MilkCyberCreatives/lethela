@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import MenuSectionList from "@/components/MenuSectionList";
 import ProductCard from "@/components/ProductCard";
+import AgeGate from "@/components/AgeGate";
 import StructuredData from "@/components/StructuredData";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/seo";
@@ -248,6 +249,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
       <StructuredData data={vendorSchema} />
       <StructuredData data={menuSchema} />
       <MainHeader />
+      {isAlcoholVendor ? <AgeGate /> : null}
 
       <section className="border-b border-white/10">
         <div className="store-panel relative h-32 md:h-44">

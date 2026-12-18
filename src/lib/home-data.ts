@@ -441,3 +441,25 @@ export async function getJoiningStores(excludeIds: string[], take = 12): Promise
       storeType: vendor.storeType?.trim() || null,
     }));
 }
+
+/** How many liquor items licence-verified, open stores have in stock (0 hides the home section). */
+export async function countLicensedLiquorItems(): Promise<number> {
+  return prisma.product
+    .count({
+      where: {
+        isAlcohol: true,
+        inStock: true,
+        status: "APPROVED",
+        vendor: {
+          isActive: true,
+          status: { in: ["ACTIVE", "APPROVED"] },
+          temporaryClosed: false,
+          liquorVerificationStatus: "APPROVED",
+          liquorLicenceUrl: { not: null },
+          liquorLicenceExpiry: { gt: new Date() },
+          hours: { some: { closed: false } },
+        },
+      },
+    })
+    .catch(() => 0);
+}

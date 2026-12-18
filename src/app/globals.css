@@ -483,3 +483,10 @@ button:disabled,
     min-height: calc(100svh - 5rem);
   }
 }
+
+/* Home liquor section: warm amber glow on the brand navy. */
+.liquor-panel {
+  background: radial-gradient(60% 80% at 100% 0%, rgba(251, 191, 36, 0.22), transparent 60%),
+    radial-gradient(50% 70% at 0% 100%, rgba(220, 38, 38, 0.18), transparent 65%),
+    linear-gradient(135deg, #120c1f 0%, #0b1033 55%, #0a0d24 100%);
+}

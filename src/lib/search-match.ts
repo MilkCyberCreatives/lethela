@@ -45,6 +45,8 @@ const DRINK_SYNONYMS: Record<string, string[]> = {
   softdrink: ["coca cola", "fanta", "sprite", "stoney", "soda", "cola"],
   mixer: ["tonic", "soda", "ginger", "lemonade", "dry lemon", "cola", "schweppes"],
   mixers: ["tonic", "soda", "ginger", "lemonade", "dry lemon", "cola", "schweppes"],
+  spirits: ["whisky", "vodka", "gin", "brandy", "rum", "cognac", "liqueur"],
+  spirit: ["whisky", "vodka", "gin", "brandy", "rum", "cognac", "liqueur"],
   whiskey: ["whisky"],
   whisky: ["whiskey"],
   beers: ["beer"],

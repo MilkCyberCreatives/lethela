@@ -8,6 +8,7 @@ import { formatZAR } from "@/lib/format";
 import { searchCatalog } from "@/lib/search";
 import { loadSearchProducts } from "@/lib/search-products";
 import ProductCard from "@/components/ProductCard";
+import AgeGate from "@/components/AgeGate";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 type SearchParamValue = string | string[] | undefined;
@@ -92,6 +93,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   return (
     <main className="min-h-screen bg-lethela-secondary text-white">
       <MainHeader />
+      {products.some((product) => product.isAlcohol) ? <AgeGate /> : null}
 
       <section className="container py-8 md:py-10">
         {itemListSchema ? <StructuredData data={itemListSchema} /> : null}

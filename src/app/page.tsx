@@ -1,4 +1,20 @@
-import { CheckCircle2, Megaphone, MapPin, ShoppingBag, Store, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  Beer,
+  CheckCircle2,
+  Citrus,
+  CupSoda,
+  IdCard,
+  Martini,
+  Megaphone,
+  MapPin,
+  ShieldCheck,
+  ShoppingBag,
+  Snowflake,
+  Store,
+  Truck,
+  Wine,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +27,7 @@ import MainHeader from "@/components/MainHeader";
 import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import VendorCard from "@/components/VendorCard";
-import { getHomeProducts, getHomeVendors } from "@/lib/home-data";
+import { countLicensedLiquorItems, getHomeProducts, getHomeVendors } from "@/lib/home-data";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
@@ -66,9 +82,10 @@ export default async function HomePage() {
   // Lethela delivers in one pilot zone, so every approved store is listed. Matching the area
   // text here hid approved stores that typed their area differently ("Klipfontein", "Midrand");
   // checkout still refuses addresses outside the delivery distance.
-  const [vendors, homeProducts] = await Promise.all([
+  const [vendors, homeProducts, liquorCount] = await Promise.all([
     getHomeVendors(null, 6),
     getHomeProducts(null, 36),
+    countLicensedLiquorItems(),
   ]);
   // The home page shows only products with a photo, so it always looks finished. Store pages
   // still list everything. With too few photos yet, keep every product rather than empty rails.
@@ -156,6 +173,7 @@ export default async function HomePage() {
       )}
 
       <HowItWorksStrip />
+      {liquorCount > 0 ? <LiquorSection itemCount={liquorCount} /> : null}
       <BringLethelaForm />
       <PromoteYourBusiness />
       <Footer />
@@ -308,6 +326,84 @@ function HowItWorksStrip() {
             <span className="text-sm font-medium text-white/78">{label}</span>
           </div>
         ))}
+      </div>
+    </section>
+  );
+}
+
+// Liquor stays off the home page rails; this section invites adults into the liquor aisle,
+// which asks for the age check before any drink is shown.
+function LiquorSection({ itemCount }: { itemCount: number }) {
+  const aisles = [
+    { label: "Beer", query: "beer", Icon: Beer },
+    { label: "Cider", query: "cider", Icon: Citrus },
+    { label: "Wine", query: "wine", Icon: Wine },
+    { label: "Spirits", query: "spirits", Icon: Martini },
+    { label: "Coolers", query: "coolers", Icon: CupSoda },
+    { label: "Ice & mixers", query: "mixers", Icon: Snowflake },
+  ] as const;
+  const shownCount = itemCount >= 100 ? `${Math.floor(itemCount / 50) * 50}+` : String(itemCount);
+
+  return (
+    <section className="reveal-on-scroll container pb-12" aria-labelledby="liquor-heading">
+      <div className="liquor-panel relative overflow-hidden rounded-3xl border border-amber-300/20 p-6 sm:p-9 md:p-12">
+        <div className="relative z-10 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-200/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-amber-100">
+              Liquor · 18+
+            </span>
+            <h2
+              id="liquor-heading"
+              className="mt-4 max-w-xl text-3xl font-black leading-tight md:text-[2.6rem]"
+            >
+              Cold drinks for the weekend,{" "}
+              <span className="text-amber-300">from a licensed store.</span>
+            </h2>
+            <p className="mt-4 max-w-lg text-sm leading-7 text-white/75 md:text-base">
+              Beer, cider, wine and spirits from licensed stores in your area, with ice and mixers
+              in the same order. {shownCount} drinks to choose from.
+            </p>
+            <ul className="mt-5 grid gap-2 text-sm text-white/80 sm:grid-cols-2">
+              <li className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                Licensed stores only
+              </li>
+              <li className="flex items-center gap-2">
+                <IdCard className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                ID checked on delivery
+              </li>
+            </ul>
+            <Link
+              href="/categories/liquor"
+              className="press mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-amber-300 px-5 py-3 text-sm font-bold text-[#1a1203] shadow-lg shadow-amber-500/20 hover:bg-amber-200"
+            >
+              Shop liquor <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {aisles.map(({ label, query, Icon }) => (
+              <Link
+                key={label}
+                href={`/search?q=${encodeURIComponent(query)}`}
+                className="group flex flex-col items-start gap-6 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-amber-300/50 hover:bg-white/[0.1]"
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-300/15 text-amber-200 transition group-hover:bg-amber-300 group-hover:text-[#1a1203]">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="flex w-full items-center justify-between text-sm font-semibold">
+                  {label}
+                  <ArrowRight
+                    className="h-4 w-4 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-amber-200"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <p className="relative z-10 mt-8 border-t border-white/10 pt-4 text-xs text-white/55">
+          Not for sale to persons under the age of 18. Drink responsibly.
+        </p>
       </div>
     </section>
   );
