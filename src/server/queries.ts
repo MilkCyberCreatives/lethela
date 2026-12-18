@@ -55,10 +55,12 @@ export async function getVendorBySlug(slug: string) {
       status: true,
       liquorVerificationStatus: true,
       liquorLicenceExpiry: true,
+      liquorLicenceUrl: true,
+      // Liquor is loaded too and kept only for a licensed store (below).
       products: {
-        where: { inStock: true, isAlcohol: false, status: "APPROVED" },
+        where: { inStock: true, status: "APPROVED" },
         orderBy: { updatedAt: "desc" },
-        take: 80,
+        take: 1000,
       },
       specials: {
         where: { endsAt: { gte: new Date() } },
@@ -108,14 +110,21 @@ export async function getVendorBySlug(slug: string) {
         }
       })();
 
-  const products = vendor.products.filter((product) =>
-    isPublicCatalogProduct({
-      id: product.id,
-      name: product.name,
-      status: product.status,
-      vendorName: vendor.name,
-      vendorSlug: vendor.slug,
-    }),
+  const liquorLicensedNow =
+    vendor.liquorVerificationStatus === "APPROVED" &&
+    Boolean(vendor.liquorLicenceUrl) &&
+    Boolean(vendor.liquorLicenceExpiry) &&
+    new Date(vendor.liquorLicenceExpiry as Date).getTime() > Date.now();
+  const products = vendor.products.filter(
+    (product) =>
+      (liquorLicensedNow || !product.isAlcohol) &&
+      isPublicCatalogProduct({
+        id: product.id,
+        name: product.name,
+        status: product.status,
+        vendorName: vendor.name,
+        vendorSlug: vendor.slug,
+      }),
   );
 
   // Liquor on the menu only shows while the store's liquor licence is approved and current;
@@ -156,8 +165,11 @@ export async function getVendorBySlug(slug: string) {
     }))
     .filter((section) => section.items.length > 0);
 
+  // The licence document link is only needed for the check above.
+  const { liquorLicenceUrl: _licenceUrl, ...publicVendor } = vendor;
+  void _licenceUrl;
   return {
-    ...vendor,
+    ...publicVendor,
     cuisine,
     sections,
     hours: vendor.hours,

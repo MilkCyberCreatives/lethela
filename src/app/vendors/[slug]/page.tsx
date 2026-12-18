@@ -9,6 +9,7 @@ import MainHeader from "@/components/MainHeader";
 import MenuSectionList from "@/components/MenuSectionList";
 import ProductCard from "@/components/ProductCard";
 import AgeGate from "@/components/AgeGate";
+import { groupIntoAisles } from "@/lib/product-aisles";
 import StructuredData from "@/components/StructuredData";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { buildPageMetadata } from "@/lib/seo";
@@ -173,6 +174,12 @@ export default async function VendorProfilePage({ params }: PageProps) {
   const menuItemCount = vendor.sections.reduce((sum, section) => sum + section.items.length, 0);
   // Approved shop products show under the menu, so a store can sell both.
   const visibleMenuCount = menuItemCount + vendor.products.length;
+  // Bigger catalogues (a drinks store) are split into aisles with a jump bar, like the big apps.
+  const groupedAisles = groupIntoAisles(vendor.products);
+  const aisles =
+    vendor.products.length >= 12 && groupedAisles.length >= 2
+      ? groupedAisles
+      : [{ id: "products", title: "", items: vendor.products }];
   // Products on their own special lead the page (a store-wide special is shown as a banner).
   const specialProducts = vendor.storeWideSpecial
     ? []
@@ -478,32 +485,62 @@ export default async function VendorProfilePage({ params }: PageProps) {
         {vendor.products.length > 0 && vendor.sections.length > 0 ? (
           <h3 className="mb-3 mt-8 text-lg font-semibold">More from this store</h3>
         ) : null}
-        {vendor.products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {vendor.products.map((product) => (
-              <ProductCard
-                key={product.id}
-                variant="store"
-                p={{
-                  id: product.id,
-                  name: product.name,
-                  description: product.description,
-                  image: product.image,
-                  isAlcohol: product.isAlcohol,
-                  priceCents: product.priceCents,
-                  wasPriceCents: product.wasPriceCents,
-                  discountPct: product.discountPct,
-                  vendor: {
-                    id: vendor.id,
-                    name: vendor.name,
-                    slug: vendor.slug,
-                    deliveryFee: vendor.deliveryFee,
-                  },
-                }}
-              />
+        {aisles.length > 1 ? (
+          <nav
+            aria-label="Aisles"
+            className="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-white/10 bg-[#050a1f]/95 px-4 py-3 backdrop-blur sm:top-20"
+          >
+            {aisles.map((aisle) => (
+              <a
+                key={aisle.id}
+                href={`#aisle-${aisle.id}`}
+                className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-sm text-white/80 transition-colors hover:border-lethela-primary hover:text-white"
+              >
+                {aisle.title} <span className="text-white/45">{aisle.items.length}</span>
+              </a>
             ))}
-          </div>
+          </nav>
         ) : null}
+        {vendor.products.length > 0
+          ? aisles.map((aisle) => (
+              <div
+                key={aisle.id}
+                id={`aisle-${aisle.id}`}
+                className="scroll-mt-36 [&:not(:first-of-type)]:mt-10"
+              >
+                {aisle.title ? (
+                  <h3 className="mb-4 text-xl font-bold tracking-tight">
+                    {aisle.title}{" "}
+                    <span className="text-sm font-normal text-white/50">{aisle.items.length}</span>
+                  </h3>
+                ) : null}
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+                  {aisle.items.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      variant="store"
+                      p={{
+                        id: product.id,
+                        name: product.name,
+                        description: product.description,
+                        image: product.image,
+                        isAlcohol: product.isAlcohol,
+                        priceCents: product.priceCents,
+                        wasPriceCents: product.wasPriceCents,
+                        discountPct: product.discountPct,
+                        vendor: {
+                          id: vendor.id,
+                          name: vendor.name,
+                          slug: vendor.slug,
+                          deliveryFee: vendor.deliveryFee,
+                        },
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))
+          : null}
       </section>
 
       {trust.recentReviews.length > 0 ? (
