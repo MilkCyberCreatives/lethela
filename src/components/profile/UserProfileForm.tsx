@@ -211,9 +211,7 @@ export default function UserProfileForm() {
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-col gap-3 border-b border-slate-200 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lethela-primary">
-            Profile details
-          </p>
+          <p className="text-xs font-semibold text-lethela-primary">Profile details</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">
             Personal and delivery information
           </h2>

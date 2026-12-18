@@ -77,9 +77,7 @@ export default function OrderHistoryPanel() {
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lethela-primary">
-            Orders
-          </p>
+          <p className="text-xs font-semibold text-lethela-primary">Orders</p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">Order history</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
             View recent purchases, open secure tracking and contact support with the correct order
@@ -195,9 +193,7 @@ export default function OrderHistoryPanel() {
                   </div>
 
                   <div className="rounded-xl bg-slate-50 px-4 py-3 lg:min-w-32 lg:text-right">
-                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
-                      Total
-                    </p>
+                    <p className="text-xs font-semibold text-slate-400">Total</p>
                     <p className="mt-1 text-lg font-bold text-slate-950">
                       {money(order.totalCents)}
                     </p>

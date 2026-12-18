@@ -18,7 +18,7 @@ export default function AboutPage() {
     <main className="min-h-screen bg-lethela-secondary text-white">
       <MainHeader />
 
-      <section className="bg-gradient-to-b from-black/80 via-[#0E1236]/60 to-lethela-secondary text-white">
+      <section className="text-white">
         <div className="container max-w-3xl py-10 md:py-16">
           <h1 className="text-3xl font-bold leading-tight md:text-4xl">
             About Lethela - <span className="text-lethela-primary">Siyashesha</span>

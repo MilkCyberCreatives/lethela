@@ -265,10 +265,10 @@ export default async function ProductDetailPage({ params }: PageProps) {
           ) : null}
         </div>
         <div className="self-center">
-          <p className="text-xs uppercase tracking-[0.16em] text-lethela-primary-bright">
-            {product.isAlcohol ? "Liquor · 18+" : "Local marketplace"}
-          </p>
-          <h1 className="mt-2 text-3xl font-bold md:text-4xl">{product.name}</h1>
+          {product.isAlcohol ? (
+            <p className="mb-2 text-sm font-semibold text-white/70">Liquor · 18+</p>
+          ) : null}
+          <h1 className="text-3xl font-bold md:text-4xl">{product.name}</h1>
           <p className="mt-3 text-2xl font-semibold">
             <PriceTag priceCents={product.priceCents} wasPriceCents={product.wasPriceCents} />
           </p>

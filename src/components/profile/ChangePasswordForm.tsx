@@ -53,9 +53,7 @@ export default function ChangePasswordForm() {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="border-b border-slate-200 p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lethela-primary">
-          Password
-        </p>
+        <p className="text-xs font-semibold text-lethela-primary">Password</p>
         <h2 className="mt-1 text-xl font-semibold text-slate-950">Change your password</h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
           Use at least {REGISTRATION_PASSWORD_MIN_LENGTH} characters. You will be signed out on all

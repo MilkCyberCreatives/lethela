@@ -30,8 +30,7 @@ const responseTargets = [
 export default function ContactPage() {
   return (
     <PageShell contentClassName="max-w-4xl">
-      <p className="text-xs uppercase tracking-[0.16em] text-white/55">Help centre</p>
-      <h1 className="mt-2 text-3xl font-bold md:text-4xl">Contact Lethela</h1>
+      <h1 className="text-3xl font-bold md:text-4xl">Contact Lethela</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-white/72">
         For the fastest help, include your order reference and a short description. Never send a
         password, bank PIN, one-time PIN or full identity number.

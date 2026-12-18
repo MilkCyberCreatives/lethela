@@ -85,9 +85,7 @@ export default function AuthShell({
         <div aria-hidden="true" className="absolute inset-0 bg-lethela-secondary/45" />
         <div className="relative flex h-full min-h-dvh flex-col justify-end p-10 xl:p-14">
           <div className="max-w-md rounded-2xl bg-lethela-secondary/95 p-7 text-white xl:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/60">
-              {panel.eyebrow}
-            </p>
+            <p className="text-xs font-semibold text-white/60">{panel.eyebrow}</p>
             <h2 className="mt-3 text-[1.75rem] font-bold leading-tight tracking-tight xl:text-[2rem]">
               {panel.headline}
             </h2>

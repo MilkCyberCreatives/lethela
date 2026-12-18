@@ -150,7 +150,7 @@ const inputClass =
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="grid gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-white/65">
+    <label className="grid gap-1.5 text-xs font-semibold text-white/65">
       {label}
       {children}
     </label>

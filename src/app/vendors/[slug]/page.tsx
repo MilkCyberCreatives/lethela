@@ -314,9 +314,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
 
           <dl className="mt-7 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3">
             <div className="bg-lethela-secondary p-4">
-              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-white/50">
-                Today
-              </dt>
+              <dt className="text-xs font-medium text-white/50">Today</dt>
               <dd className="mt-1.5 flex items-center gap-2 text-sm">
                 <span
                   aria-hidden
@@ -329,9 +327,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
               </dd>
             </div>
             <div className="bg-lethela-secondary p-4">
-              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-white/50">
-                Delivery
-              </dt>
+              <dt className="text-xs font-medium text-white/50">Delivery</dt>
               <dd className="mt-1.5 text-sm">
                 <span className="font-semibold">Lethela riders</span>
                 <span className="text-white/60">
@@ -341,9 +337,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
               </dd>
             </div>
             <div className="bg-lethela-secondary p-4">
-              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-white/50">
-                Rating
-              </dt>
+              <dt className="text-xs font-medium text-white/50">Rating</dt>
               <dd className="mt-1.5 text-sm">
                 {hasReviews ? (
                   <>
@@ -390,7 +384,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
 
           {vendor.specials.length > 0 ? (
             <div className="mt-5 rounded-2xl border border-lethela-primary/40 bg-lethela-primary/10 p-4">
-              <div className="text-xs uppercase tracking-[0.14em] text-white/70">Live specials</div>
+              <div className="text-xs text-white/70">Live specials</div>
               <ul className="mt-2 space-y-1 text-sm text-white">
                 {vendor.specials.map((special) => (
                   <li key={special.id}>
@@ -488,7 +482,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
         {aisles.length > 1 ? (
           <nav
             aria-label="Aisles"
-            className="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-white/10 bg-[#050a1f]/95 px-4 py-3 backdrop-blur sm:top-20"
+            className="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-white/10 bg-[#050a1f]/95 px-4 py-3 sm:top-20"
           >
             {aisles.map((aisle) => (
               <a

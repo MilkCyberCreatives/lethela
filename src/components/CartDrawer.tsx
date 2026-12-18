@@ -166,7 +166,7 @@ export default function CartDrawer() {
   return (
     <>
       {mounted && hasItems && !open && !onCheckout ? (
-        <div className="mobile-cart-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[70] rounded-2xl border border-white/10 bg-slate-950/95 p-3 text-white shadow-2xl backdrop-blur md:hidden">
+        <div className="mobile-cart-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[70] rounded-2xl border border-white/10 bg-slate-950/95 p-3 text-white shadow-2xl md:hidden">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"

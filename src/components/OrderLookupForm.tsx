@@ -37,9 +37,7 @@ export default function OrderLookupForm() {
   return (
     <form className="mt-6 grid gap-3" onSubmit={submit}>
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.1em] text-white/65">
-          Order reference
-        </label>
+        <label className="mb-1 block text-xs font-semibold text-white/65">Order reference</label>
         <input
           required
           value={ref}
@@ -51,7 +49,7 @@ export default function OrderLookupForm() {
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.1em] text-white/65">
+        <label className="mb-1 block text-xs font-semibold text-white/65">
           Phone number used for the order
         </label>
         <input
