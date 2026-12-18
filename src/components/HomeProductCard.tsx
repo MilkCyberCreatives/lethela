@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import type { ProductLite } from "@/components/ProductCard";
 import { pushEcommerceEvent, trackVisitorEvent } from "@/lib/visitor";
 import { useCart } from "@/store/cart";
-import PriceTag, { SpecialBadge } from "@/components/PriceTag";
+import PriceTag, { PackBadge, SpecialBadge } from "@/components/PriceTag";
+import { productFacts } from "@/lib/product-facts";
 
 type ProductVendor = ProductLite["vendor"] & {
   suburb?: string | null;
@@ -37,6 +38,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
           />
         ) : null}
         {product.wasPriceCents ? <SpecialBadge discountPct={product.discountPct} /> : null}
+        {product.image ? <PackBadge count={productFacts(product).packCount} /> : null}
       </Link>
       <div className="p-4">
         <div className="min-w-0">

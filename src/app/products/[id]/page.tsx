@@ -20,7 +20,7 @@ import { absoluteUrl } from "@/lib/site";
 import { pickSuggestions } from "@/lib/cart-suggestions";
 import { bestSpecialFor, priceWithSpecial } from "@/lib/special-pricing";
 import { getActiveSpecials } from "@/lib/specials";
-import PriceTag from "@/components/PriceTag";
+import PriceTag, { PackBadge } from "@/components/PriceTag";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -244,7 +244,9 @@ export default async function ProductDetailPage({ params }: PageProps) {
               sizes="(min-width:768px) 55vw, 100vw"
               className="object-contain p-6"
             />
-          ) : (
+          ) : null}
+          {product.image ? <PackBadge count={facts.packCount} large /> : null}
+          {product.image ? null : (
             <div aria-hidden="true" className="grid h-full min-h-72 place-items-center">
               <span className="grid h-24 w-24 place-items-center rounded-full bg-white/10 text-4xl font-bold text-white/50">
                 {product.name.trim().charAt(0).toUpperCase()}
