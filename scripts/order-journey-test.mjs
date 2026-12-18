@@ -1033,11 +1033,11 @@ await check("Checkout offers online payment only; the server refuses cash", () =
             checkoutKey: crypto.randomUUID(),
             destinationSuburb: "Klipfontein View",
             items: [
-              { itemId: "product-e2e-kota", name: "E2E Loaded Kota", priceCents: 4500, qty: 1 },
+              { itemId: "product-e2e-kota", name: "E2E Loaded Kota", priceCents: 4900, qty: 1 },
             ],
             customerName: "Guest Buyer",
             customerPhone: "0735556666",
-            subtotalCents: 4500,
+            subtotalCents: 4900,
             deliveryCents: fee,
             riderTipCents: 0,
             totalCents: total,
