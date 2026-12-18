@@ -16,7 +16,10 @@ export function productBlurb(description?: string | null, vendorName?: string | 
   const store = vendorName ? normalise(vendorName) : "";
   if (store) {
     // Size ranges in brackets, as in "Cold drink from <store> (400ml-440ml range).", are filler too.
-    const plain = normalise(text.replace(/\([^)]*\)/g, " "));
+    // So is a trailing "18+ only.": the page already marks liquor as 18+.
+    const plain = normalise(
+      text.replace(/\([^)]*\)/g, " ").replace(/\b18\s*\+?\s*only\.?\s*$/i, " "),
+    );
     if (plain === store) return null;
     // A short sentence that only says what kind of item it is and who sells it.
     if (plain.endsWith(`from ${store}`) && plain.split(" ").length <= store.split(" ").length + 6) {

@@ -36,3 +36,18 @@ test("productBlurb also hides filler with a size range in brackets", () => {
     null,
   );
 });
+
+test("productBlurb hides imported filler that ends with an 18+ note", () => {
+  // Imported till categories were often wrong ("Whisky" for a spiced rum), so they are not shown.
+  assert.equal(
+    productBlurb(
+      "Whisky from Klipfontein Tavern (750ml-1l range). 18+ only.",
+      "Klipfontein Tavern",
+    ),
+    null,
+  );
+  assert.equal(
+    productBlurb("Price is for a case of 12: 12 × 660ml bottles.", "Klipfontein Tavern"),
+    "Price is for a case of 12: 12 × 660ml bottles.",
+  );
+});
