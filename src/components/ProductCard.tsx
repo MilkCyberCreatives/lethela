@@ -6,6 +6,7 @@ import MealPreferenceControls from "@/components/MealPreferenceControls";
 import { Button } from "@/components/ui/button";
 import { pushEcommerceEvent, trackVisitorEvent } from "@/lib/visitor";
 import { productBlurb } from "@/lib/product-text";
+import { productFacts } from "@/lib/product-facts";
 import { useCart } from "@/store/cart";
 import PriceTag, { SpecialBadge } from "@/components/PriceTag";
 
@@ -45,7 +46,11 @@ export default function ProductCard({
 
   const vendorId = p.vendor?.id || "unknown-vendor";
   const vendorSlug = p.vendor?.slug || "unknown-vendor";
-  const blurb = productBlurb(p.description, p.vendor?.name);
+  // A pack or case always says so on the card, so nobody mistakes a case price for one bottle.
+  const facts = productFacts(p);
+  const blurb = facts.packCount
+    ? facts.summary
+    : productBlurb(p.description, p.vendor?.name) || facts.summary;
 
   const addToCart = () => {
     add(

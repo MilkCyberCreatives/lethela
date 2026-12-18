@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import ProductCard from "@/components/ProductCard";
 import { productBlurb } from "@/lib/product-text";
+import { productFactRows, productFacts } from "@/lib/product-facts";
 import StructuredData from "@/components/StructuredData";
 import { getFallbackProducts } from "@/lib/catalog-fallback";
 import { shouldUseCatalogFallbackBeforeQuery } from "@/lib/catalog-runtime";
@@ -198,6 +199,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) notFound();
+  const facts = productFacts(product);
+  const factRows = productFactRows(facts);
   const moreFromStore = product.vendor?.id
     ? await getMoreFromStore(product.vendor.id, product.id, Boolean(product.isAlcohol))
     : [];
@@ -269,8 +272,27 @@ export default async function ProductDetailPage({ params }: PageProps) {
           </p>
           <p className="mt-4 leading-7 text-white/70">
             {productBlurb(product.description, product.vendor.name) ||
+              facts.summary ||
               "Available now for delivery in your area."}
           </p>
+          {factRows.length > 0 ? (
+            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-4">
+              <h2 className="text-sm font-semibold text-white">What you get</h2>
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+                {factRows.map((row) => (
+                  <div key={row.label} className="contents">
+                    <dt className="text-white/55">{row.label}</dt>
+                    <dd className="font-medium text-white/90">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {facts.packCount ? (
+                <p className="mt-3 text-xs text-white/60">
+                  The price shown is for the whole pack, not one item.
+                </p>
+              ) : null}
+            </div>
+          ) : null}
           <Link
             href={`/vendors/${product.vendor.slug}`}
             className="mt-5 inline-flex text-sm font-semibold text-lethela-primary-bright hover:underline"

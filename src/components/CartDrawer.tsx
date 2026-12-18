@@ -22,6 +22,12 @@ import { buildWhatsAppOrderLink } from "@/lib/whatsapp-order";
 import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
 import CartSuggestions from "@/components/cart/CartSuggestions";
 import { useCartPriceSync } from "@/components/cart/useCartPriceSync";
+import { productFacts } from "@/lib/product-facts";
+
+function packLine(item: { name: string; priceCents: number }) {
+  const facts = productFacts(item);
+  return facts.packCount ? `pack of ${facts.packCount}` : null;
+}
 
 export default function CartDrawer() {
   // Checkout already shows the order, so the floating cart bar would only cover the form.
@@ -247,6 +253,7 @@ export default function CartDrawer() {
                       <div className="break-words font-medium">{item.name}</div>
                       <div className="text-xs text-white/70">
                         R {(item.priceCents / 100).toFixed(2)}
+                        {packLine(item) ? ` · ${packLine(item)}` : ""}
                       </div>
                     </div>
                     <button

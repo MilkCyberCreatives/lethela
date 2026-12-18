@@ -35,6 +35,7 @@ import {
 } from "@/lib/checkout-details";
 import CartSuggestions from "@/components/cart/CartSuggestions";
 import { useCartPriceSync } from "@/components/cart/useCartPriceSync";
+import { productFacts } from "@/lib/product-facts";
 
 const isOzowSandbox = process.env.NEXT_PUBLIC_OZOW_IS_TEST === "true";
 
@@ -460,7 +461,10 @@ export default function CheckoutPage() {
                 <div key={i.itemId} className="flex items-center justify-between text-sm">
                   <div>
                     <div className="font-medium">{i.name}</div>
-                    <div className="text-white/60">Qty {i.qty}</div>
+                    <div className="text-white/60">
+                      Qty {i.qty}
+                      {productFacts(i).packCount ? ` · pack of ${productFacts(i).packCount}` : ""}
+                    </div>
                   </div>
                   <div>{formatZAR(i.priceCents * i.qty)}</div>
                 </div>
