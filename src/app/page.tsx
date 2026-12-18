@@ -346,18 +346,18 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
 
   return (
     <section className="reveal-on-scroll container pb-12" aria-labelledby="liquor-heading">
-      <div className="liquor-panel relative overflow-hidden rounded-3xl border border-amber-300/20 p-6 sm:p-9 md:p-12">
+      <div className="liquor-panel relative overflow-hidden rounded-3xl border border-lethela-primary/45 p-6 sm:p-9 md:p-12">
         <div className="relative z-10 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-200/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-amber-100">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
               Liquor · 18+
             </span>
             <h2
               id="liquor-heading"
-              className="mt-4 max-w-xl text-3xl font-black leading-tight md:text-[2.6rem]"
+              className="mt-4 max-w-xl text-3xl font-bold leading-tight md:text-4xl"
             >
               Cold drinks for the weekend,{" "}
-              <span className="text-amber-300">from a licensed store.</span>
+              <span className="text-lethela-primary-bright">from a licensed store.</span>
             </h2>
             <p className="mt-4 max-w-lg text-sm leading-7 text-white/75 md:text-base">
               Beer, cider, wine and spirits from licensed stores in your area, with ice and mixers
@@ -365,17 +365,23 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
             </p>
             <ul className="mt-5 grid gap-2 text-sm text-white/80 sm:grid-cols-2">
               <li className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                <ShieldCheck
+                  className="h-4 w-4 shrink-0 text-lethela-primary-bright"
+                  aria-hidden="true"
+                />
                 Licensed stores only
               </li>
               <li className="flex items-center gap-2">
-                <IdCard className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                <IdCard
+                  className="h-4 w-4 shrink-0 text-lethela-primary-bright"
+                  aria-hidden="true"
+                />
                 ID checked on delivery
               </li>
             </ul>
             <Link
               href="/categories/liquor"
-              className="press mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-amber-300 px-5 py-3 text-sm font-bold text-[#1a1203] shadow-lg shadow-amber-500/20 hover:bg-amber-200"
+              className="press mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white shadow-lg shadow-lethela-primary/25 hover:bg-[#9a0017]"
             >
               Shop liquor <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -385,15 +391,15 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
               <Link
                 key={label}
                 href={`/search?q=${encodeURIComponent(query)}`}
-                className="group flex flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-amber-300/50 hover:bg-white/[0.1]"
+                className="group flex flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-lethela-primary/60 hover:bg-white/[0.1]"
               >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-amber-300/15 text-amber-200 transition group-hover:bg-amber-300 group-hover:text-[#1a1203]">
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-lethela-primary/15 text-lethela-primary-bright transition group-hover:bg-lethela-primary group-hover:text-white">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <span className="flex w-full items-center justify-between text-sm font-semibold">
                   {label}
                   <ArrowRight
-                    className="h-4 w-4 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-amber-200"
+                    className="h-4 w-4 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-white"
                     aria-hidden="true"
                   />
                 </span>
