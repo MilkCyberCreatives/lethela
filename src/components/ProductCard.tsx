@@ -139,7 +139,7 @@ export default function ProductCard({
             <Button
               className="press h-9 rounded-full bg-lethela-primary px-4 text-sm hover:opacity-95"
               onClick={addToCart}
-              aria-label={`Add ${p.name} to cart`}
+              aria-label={`Add to cart: ${p.name}`}
             >
               Add
             </Button>
