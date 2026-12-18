@@ -506,7 +506,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
               <div
                 key={aisle.id}
                 id={`aisle-${aisle.id}`}
-                className="aisle-block scroll-mt-36 [&:not(:first-of-type)]:mt-10"
+                className="scroll-mt-36 [&:not(:first-of-type)]:mt-10"
               >
                 {aisle.title ? (
                   <h3 className="mb-4 text-xl font-bold tracking-tight">
