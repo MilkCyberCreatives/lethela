@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import { auth } from "@/auth";
 import { formatZAR } from "@/lib/format";
-import { DELIVERY_FEE_TIERS, DELIVERY_PRICING_WORDING } from "@/lib/pricing";
+import { CUSTOMER_FEES_WORDING, DELIVERY_FEE_TIERS, DELIVERY_PRICING_WORDING } from "@/lib/pricing";
 import { buildNoIndexMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildNoIndexMetadata({
@@ -35,8 +35,8 @@ export default async function PricingPage() {
             Simple pricing for township delivery, starting in Klipfontein View.
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-7 text-white/72 md:text-base">
-            {DELIVERY_PRICING_WORDING} Customers see the item total, delivery fee and rider tip
-            before confirming an order.
+            {DELIVERY_PRICING_WORDING} {CUSTOMER_FEES_WORDING} Customers see the item total,
+            delivery fee, service fee and rider tip before confirming an order.
           </p>
         </div>
       </section>
@@ -77,6 +77,7 @@ export default async function PricingPage() {
               the authenticated Vendor Dashboard.
             </p>
             <p>Vendors remain in control of their product prices and store availability.</p>
+            <p>Vendors receive their full product prices. Lethela charges vendors no commission.</p>
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link

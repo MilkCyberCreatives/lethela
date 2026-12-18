@@ -13,6 +13,8 @@ import {
   EXTRA_DELIVERY_FEE_PER_KM_CENTS,
   INCLUDED_DELIVERY_RADIUS_KM,
   PUBLIC_DELIVERY_WORDING,
+  customerFees,
+  PUBLIC_SERVICE_FEE_WORDING,
 } from "@/lib/pricing";
 import { useUIStore } from "@/store/ui";
 import { trackWhatsAppClick } from "@/lib/visitor";
@@ -134,7 +136,8 @@ export default function CartDrawer() {
 
   const hasItems = visibleItems.length > 0;
   const delivery = hasItems ? deliveryQuote.deliveryCents : 0;
-  const total = subtotal + delivery;
+  const fees = customerFees(hasItems ? subtotal : 0);
+  const total = subtotal + delivery + fees.totalFeeCents;
   const whatsappLink = hasItems
     ? buildWhatsAppOrderLink({
         items: visibleItems.map((item) => ({
@@ -307,6 +310,21 @@ export default function CartDrawer() {
                 Delivery will be calculated once you add items and enter your address.
               </div>
             )}
+            {hasItems ? (
+              <>
+                <div className="flex items-center justify-between text-white/80">
+                  <span>Service fee</span>
+                  <span>R {(fees.serviceFeeCents / 100).toFixed(2)}</span>
+                </div>
+                {fees.smallOrderFeeCents > 0 ? (
+                  <div className="flex items-center justify-between text-white/80">
+                    <span>Small order fee</span>
+                    <span>R {(fees.smallOrderFeeCents / 100).toFixed(2)}</span>
+                  </div>
+                ) : null}
+                <div className="text-xs text-white/55">{PUBLIC_SERVICE_FEE_WORDING}</div>
+              </>
+            ) : null}
             <div className="flex items-center justify-between font-semibold">
               <span>Total</span>
               <span>R {(total / 100).toFixed(2)}</span>

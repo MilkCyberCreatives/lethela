@@ -71,7 +71,11 @@ test("pages anyone can open do not show Lethela fee figures", async () => {
 
   for (const path of publicSources) {
     const text = await source(path);
-    assert.doesNotMatch(text, /DELIVERY_PRICING_WORDING|DELIVERY_FEE_TIERS/, path);
+    assert.doesNotMatch(
+      text,
+      /DELIVERY_PRICING_WORDING|DELIVERY_FEE_TIERS|CUSTOMER_FEES_WORDING/,
+      path,
+    );
     assert.doesNotMatch(text, FEE_FIGURE, path);
   }
 });

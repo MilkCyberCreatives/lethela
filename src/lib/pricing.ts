@@ -14,6 +14,37 @@ export const DELIVERY_PRICING_WORDING =
 export const PUBLIC_DELIVERY_WORDING =
   "Delivery is worked out from the road distance between the shop and you, and you see the exact fee before you pay. The full delivery fee goes to the rider.";
 
+// Customer fees (owner decision, 18 Dec 2026): stores keep their full prices and Lethela earns
+// from a small fee the customer sees before paying. Commission stays at 0%.
+// Service fee: 5% of the item total, at least R5 and at most R20.
+export const SERVICE_FEE_BPS = 500;
+export const SERVICE_FEE_MIN_CENTS = 500;
+export const SERVICE_FEE_MAX_CENTS = 2000;
+// Small-order fee: R5 extra when the item total is under R50.
+export const SMALL_ORDER_THRESHOLD_CENTS = 5000;
+export const SMALL_ORDER_FEE_CENTS = 500;
+
+export const CUSTOMER_FEES_WORDING =
+  "Lethela adds a service fee of 5% of the item total (at least R5, at most R20), plus R5 on orders under R50. Stores receive their full prices.";
+// Figure-free wording for the cart and checkout.
+export const PUBLIC_SERVICE_FEE_WORDING =
+  "The service fee keeps Lethela running. Stores receive their full prices, and riders keep the full delivery fee and tips.";
+
+export function customerFees(subtotalCents: number) {
+  const subtotal = Math.max(0, Math.round(Number(subtotalCents) || 0));
+  if (subtotal === 0) return { serviceFeeCents: 0, smallOrderFeeCents: 0, totalFeeCents: 0 };
+  const serviceFeeCents = Math.min(
+    SERVICE_FEE_MAX_CENTS,
+    Math.max(SERVICE_FEE_MIN_CENTS, Math.round((subtotal * SERVICE_FEE_BPS) / 10_000)),
+  );
+  const smallOrderFeeCents = subtotal < SMALL_ORDER_THRESHOLD_CENTS ? SMALL_ORDER_FEE_CENTS : 0;
+  return {
+    serviceFeeCents,
+    smallOrderFeeCents,
+    totalFeeCents: serviceFeeCents + smallOrderFeeCents,
+  };
+}
+
 export const DELIVERY_FEE_TIERS = [
   { maxKm: 1, feeCents: 1000, label: "0-1 km" },
   { maxKm: 2, feeCents: 2000, label: "2 km" },

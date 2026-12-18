@@ -173,7 +173,9 @@ export async function GET() {
     const riderPayoutFor = (order: (typeof orders)[number]) =>
       order.riderPayoutCents || order.deliveryFeeCents + riderTipFor(order);
     const vendorPayoutFor = (order: (typeof orders)[number]) =>
-      order.vendorPayoutCents || Math.max(0, order.subtotalCents - order.platformFeeCents);
+      // platformFeeCents also holds the customer's service fee, which never comes out of the
+      // store's money, so an order without a stored payout falls back to its full item total.
+      order.vendorPayoutCents || order.subtotalCents;
 
     const payouts = {
       availableCents: availableOrders.reduce((sum, order) => sum + vendorPayoutFor(order), 0),
