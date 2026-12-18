@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import AuthShell from "@/components/auth/AuthShell";
 import OnboardingPreview from "@/components/auth/OnboardingPreview";
 import SignupFaq from "@/components/auth/SignupFaq";
@@ -33,6 +34,16 @@ export default function VendorRegisterPage() {
       after={
         <>
           <OnboardingPreview accountType="vendor" />
+          <p className="mt-4 text-sm text-slate-600">
+            New to Lethela?{" "}
+            <Link
+              href="/vendors/guide"
+              className="font-semibold text-lethela-primary hover:underline"
+            >
+              Read the vendor onboarding guide
+            </Link>{" "}
+            to see everything you need to go live.
+          </p>
           <SignupFaq accountType="vendor" />
         </>
       }
