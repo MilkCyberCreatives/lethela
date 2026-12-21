@@ -5,7 +5,15 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-export default function AgeGate({ onClose }: { onClose?: () => void }) {
+export default function AgeGate({
+  onClose,
+  onAccept,
+  declineHref = "/categories/groceries",
+}: {
+  onClose?: () => void;
+  onAccept?: () => void;
+  declineHref?: string;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -18,12 +26,13 @@ export default function AgeGate({ onClose }: { onClose?: () => void }) {
     document.cookie = `age_verified=1; path=/; max-age=2592000; SameSite=Lax${secure}`;
     setOpen(false);
     onClose?.();
+    onAccept?.();
   }
 
   function decline() {
     setOpen(false);
     onClose?.();
-    router.replace("/categories/groceries");
+    router.replace(declineHref);
   }
 
   if (!open) return null;

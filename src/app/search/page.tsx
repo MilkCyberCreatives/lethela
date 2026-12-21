@@ -7,12 +7,15 @@ import VoiceSearchButton from "@/components/VoiceSearchButton";
 import { searchCatalog, searchCatalogDetailed } from "@/lib/search";
 import { loadSearchProducts } from "@/lib/search-products";
 import ProductCard from "@/components/ProductCard";
-import AgeGate from "@/components/AgeGate";
+import { cookies } from "next/headers";
+import SearchAgeGate from "@/components/SearchAgeGate";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { buildWhatsAppSupportLink } from "@/lib/support";
 
 type SearchParamValue = string | string[] | undefined;
-type SearchParams = { q?: SearchParamValue } | Promise<{ q?: SearchParamValue }>;
+type SearchParams =
+  | { q?: SearchParamValue; liquor?: SearchParamValue }
+  | Promise<{ q?: SearchParamValue; liquor?: SearchParamValue }>;
 
 function parseQuery(value: SearchParamValue) {
   if (Array.isArray(value)) return String(value[0] || "").trim();
@@ -61,9 +64,19 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       ? await searchCatalogDetailed(query, { limit: 24 })
       : { hits: [], correctedQuery: null };
   // Products show as full cards (photo, price, add to cart); stores and categories as links.
-  const products = await loadSearchProducts(
+  const allProducts = await loadSearchProducts(
     liveResults.filter((item) => item.kind === "product").map((item) => item.id),
   );
+  // Liquor needs the 18+ check. When the search is plainly for drinks (every item is liquor) the
+  // check opens straight away; when it is mixed ("coke" also finds a rum and cola), the drinks
+  // wait behind a link, so someone looking for a cold drink is not stopped by a liquor wall.
+  const ageVerified = (await cookies()).get("age_verified")?.value === "1";
+  const liquorCount = allProducts.filter((product) => product.isAlcohol).length;
+  const onlyLiquor = liquorCount > 0 && liquorCount === allProducts.length;
+  const askedForLiquor = parseQuery(params.liquor) === "1";
+  const showLiquor = ageVerified || onlyLiquor || askedForLiquor;
+  const products = showLiquor ? allProducts : allProducts.filter((product) => !product.isAlcohol);
+  const hiddenLiquor = showLiquor ? 0 : liquorCount;
   // Stores come before products, categories after them.
   const stores = liveResults.filter((item) => item.kind === "vendor");
   const categories = liveResults.filter((item) => item.kind === "category");
@@ -98,7 +111,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   return (
     <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
-      {products.some((product) => product.isAlcohol) ? <AgeGate /> : null}
+      {!ageVerified && showLiquor && liquorCount > 0 ? <SearchAgeGate query={query} /> : null}
 
       <section className="container py-8 md:py-10">
         {itemListSchema ? <StructuredData data={itemListSchema} /> : null}
@@ -244,6 +257,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   ))}
                 </div>
               </div>
+            ) : null}
+            {hiddenLiquor > 0 ? (
+              <p className="mt-6 text-sm text-slate-600">
+                {hiddenLiquor === 1 ? "1 liquor item is" : `${hiddenLiquor} liquor items are`}{" "}
+                hidden.{" "}
+                <Link
+                  href={`/search?q=${encodeURIComponent(query)}&liquor=1`}
+                  className="font-semibold text-lethela-primary underline-offset-2 hover:underline"
+                >
+                  Show 18+ items
+                </Link>
+              </p>
             ) : null}
             {categories.length > 0 ? (
               <div className="mt-8 flex flex-wrap items-center gap-2">

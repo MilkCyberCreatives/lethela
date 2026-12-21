@@ -43,3 +43,10 @@ test("home search opens the results page and suggestions link to the right place
   assert.match(hero, /`\/products\/\$\{suggestion\.id\}`/);
   assert.doesNotMatch(hero, /score \* 100/);
 });
+
+test("mixed results keep liquor behind a link; liquor-only searches open the 18+ check", () => {
+  const page = readFileSync("src/app/search/page.tsx", "utf8");
+  assert.match(page, /const showLiquor = ageVerified \|\| onlyLiquor \|\| askedForLiquor;/);
+  assert.match(page, /Show 18\+ items/);
+  assert.match(page, /<SearchAgeGate query=\{query\} \/>/);
+});
