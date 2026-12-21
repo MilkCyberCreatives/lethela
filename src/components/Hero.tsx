@@ -4,7 +4,16 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, MapPin, Mic, Navigation, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Bike,
+  Clock,
+  MapPin,
+  Mic,
+  Navigation,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import campaignHeroImage from "../../public/ads/lethela-house-campaign.webp";
 import { Button } from "@/components/ui/button";
@@ -103,6 +112,15 @@ type HeroProps = {
   launchStatus?: MarketplaceLaunchStatus;
   spotlight?: HeroSpotlight | null;
 };
+
+// One tap from the hero to what people order most in the kasi.
+const QUICK_PICKS = [
+  { label: "KoTa", href: "/categories/kota" },
+  { label: "Chicken", href: "/categories/chicken" },
+  { label: "Groceries", href: "/categories/groceries" },
+  { label: "Cold drinks", href: "/categories/drinks" },
+  { label: "Snacks", href: "/categories/snacks" },
+];
 
 const fallbackLaunchStatus: MarketplaceLaunchStatus = {
   phase: "PRE_LAUNCH",
@@ -328,7 +346,17 @@ export default function Hero({
     }
   }
 
-  const [headlineLead, headlineAccent] = splitHeadline(launchStatus.headline);
+  const [headlineLead, launchAccent] = splitHeadline(launchStatus.headline);
+  // A concrete promise sells better than "fast": when a store is open now, the headline gives its
+  // real delivery time. Nothing here is claimed that the live data does not show.
+  const spotlightOpen = useOpenNow(spotlight ?? { isOpen: false });
+  const liveEta =
+    spotlight && spotlightOpen && spotlight.eta ? spotlight.eta.replace("-", "–") : null;
+  const headlineAccent = liveEta ? `at your door in ${liveEta}.` : launchAccent;
+  const eyebrow =
+    spotlight && spotlightOpen && spotlight.area
+      ? `Open now in ${spotlight.area}`
+      : launchStatus.eyebrow;
 
   return (
     // No `overflow-hidden` here: the image and gradient are
@@ -356,7 +384,7 @@ export default function Hero({
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            {launchStatus.eyebrow}
+            {eyebrow}
           </p>
           <h1 className="mt-4 text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-[3.5rem] lg:text-[4.25rem]">
             {headlineLead}
@@ -538,6 +566,40 @@ export default function Hero({
               </span>
             </div>
           </div>
+          <nav
+            aria-label="Popular right now"
+            className="mt-4 flex w-full max-w-xl flex-wrap items-center gap-2"
+          >
+            <span className="text-sm font-medium text-slate-500">Popular:</span>
+            {QUICK_PICKS.map((pick) => (
+              <Link
+                key={pick.href}
+                href={pick.href}
+                className="inline-flex min-h-9 items-center rounded-full border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 transition hover:border-lethela-primary hover:text-lethela-primary"
+              >
+                {pick.label}
+              </Link>
+            ))}
+          </nav>
+
+          <ul className="mt-6 hidden w-full max-w-xl gap-x-6 gap-y-2.5 text-sm text-slate-700 sm:grid sm:grid-cols-3">
+            {liveEta ? (
+              <li className="flex items-center gap-2">
+                <Clock aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
+                <span>
+                  <strong className="font-semibold text-slate-900">{liveEta}</strong> to your door
+                </span>
+              </li>
+            ) : null}
+            <li className="flex items-center gap-2">
+              <Bike aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
+              <span>Local riders keep every tip</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <ShieldCheck aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
+              <span>Secure online payment</span>
+            </li>
+          </ul>
           {showLocationPicker ? (
             <div className="mt-3 w-full">
               <LocationPicker
