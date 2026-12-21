@@ -685,7 +685,10 @@ async function loadStoreSnapshot(): Promise<SnapshotRow[]> {
     image: vendor.logo || vendor.cover || null,
     slug: vendor.slug,
     vendorName: vendor.name,
-    subtitle: [vendor.storeType, vendor.area].filter(Boolean).join(" · ") || "Store",
+    subtitle:
+      [vendor.storeType === "Other" ? null : vendor.storeType, vendor.area]
+        .filter(Boolean)
+        .join(" · ") || "Store",
     priceCents: null,
     isAlcohol: false,
   }));
