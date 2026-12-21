@@ -27,7 +27,7 @@ const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
   ssr: false,
   loading: () => (
     <div
-      className="rounded-lg border border-white/15 bg-white/5 p-4 text-sm text-white/65"
+      className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500"
       role="status"
     >
       Loading location search…
@@ -334,40 +334,36 @@ export default function Hero({
     // No `overflow-hidden` here: the image and gradient are
     // bounded to the section box, and clipping the section would cut off the
     // search autocomplete where it floats past the hero edge.
-    <section className="hero-shell relative flex flex-1 items-center">
-      <Image
-        src={campaignHeroImage}
-        alt="A Lethela rider presenting a branded delivery box filled with local favourites"
-        fill
-        preload
-        sizes="100vw"
-        quality={72}
-        className="pointer-events-none z-0 object-cover object-[70%_center] md:object-[center_35%]"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 z-[1] bg-gradient-to-r from-[#080B27] via-[#080B27]/85 to-[#080B27]/10 md:via-[#080B27]/55 md:to-transparent"
-      />
-      <div
-        aria-hidden
-        className="absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-[#080B27] to-transparent"
-      />
+    <section className="relative flex flex-1 items-center bg-white text-slate-900">
+      {/* White hero: the photo sits in a rounded panel on the right from tablets up, and is
+      left out on phones so the categories stay in view on the first screen. */}
+      <div className="pointer-events-none absolute inset-y-6 right-4 z-0 hidden w-[44%] overflow-hidden rounded-3xl md:block lg:inset-y-8 xl:right-[max(1rem,calc((100vw-80rem)/2))]">
+        <Image
+          src={campaignHeroImage}
+          alt="A Lethela rider presenting a branded delivery box filled with local favourites"
+          fill
+          preload
+          sizes="(min-width:768px) 44vw, 1px"
+          quality={72}
+          className="object-cover object-[70%_center]"
+        />
+      </div>
 
       <div className="relative z-10 container w-full py-8 md:py-12">
-        <div className="flex max-w-[46rem] flex-col items-start text-left">
-          <p className="flex items-center gap-2.5 text-sm font-medium text-white/85">
+        <div className="flex max-w-[46rem] flex-col items-start text-left md:max-w-[52%]">
+          <p className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
             <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
             {launchStatus.eyebrow}
           </p>
-          <h1 className="mt-4 text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-[4.25rem]">
+          <h1 className="mt-4 text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-[3.5rem] lg:text-[4.25rem]">
             {headlineLead}
             {headlineAccent ? (
               <>
                 <br />
-                <span className="relative inline-block text-lethela-primary-bright">
+                <span className="relative inline-block text-lethela-primary">
                   {headlineAccent}
                   <svg
                     aria-hidden="true"
@@ -387,16 +383,16 @@ export default function Hero({
               </>
             ) : null}
           </h1>
-          <p className="mt-5 max-w-md text-[15px] leading-6 text-white/75 md:mt-7 md:text-lg md:leading-8">
+          <p className="mt-5 max-w-md text-[15px] leading-6 text-slate-600 md:mt-7 md:text-lg md:leading-8">
             {launchStatus.description}
           </p>
 
           <div
-            className="relative z-40 mt-6 w-full max-w-xl md:mt-9 rounded-2xl bg-white text-slate-900 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.6)] ring-1 ring-black/5"
+            className="relative z-40 mt-6 w-full max-w-xl md:mt-9 rounded-2xl bg-white text-slate-900 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.25)] ring-1 ring-slate-200"
             ref={acRef}
           >
             <form
-              className="relative flex h-16 w-full items-center gap-1 rounded-t-2xl p-2 pl-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-lethela-primary-bright/60"
+              className="relative flex h-16 w-full items-center gap-1 rounded-t-2xl p-2 pl-4 focus-within:ring-2 focus-within:ring-inset focus-within:ring-lethela-primary/40"
               onSubmit={(event) => {
                 event.preventDefault();
                 setOpen(false);
@@ -423,7 +419,7 @@ export default function Hero({
                 {open && suggests.length > 0 ? (
                   <div
                     role="listbox"
-                    className="absolute -left-10 right-0 top-full z-40 mt-3 overflow-hidden rounded-xl border border-white/10 bg-lethela-secondary shadow-2xl sm:-right-40"
+                    className="absolute -left-10 right-0 top-full z-40 mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:-right-40"
                     onMouseDown={(event) => event.preventDefault()}
                   >
                     {suggests.map((suggestion) => {
@@ -448,17 +444,17 @@ export default function Hero({
                               />
                             </div>
                           ) : (
-                            <div className="h-8 w-8 rounded bg-white/10" />
+                            <div className="h-8 w-8 rounded bg-slate-100" />
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-medium">{suggestion.title}</div>
-                            <div className="truncate text-[11px] text-white/70">
+                            <div className="truncate text-[11px] text-slate-500">
                               {suggestion.kind === "vendor"
                                 ? "Vendor"
                                 : `Product${suggestion.vendorName ? ` - ${suggestion.vendorName}` : ""}`}
                             </div>
                           </div>
-                          <span className="text-[10px] text-white/50">
+                          <span className="text-[10px] text-slate-400">
                             ~{(suggestion.score * 100).toFixed(0)}%
                           </span>
                         </>
@@ -468,7 +464,7 @@ export default function Hero({
                         <Link
                           key={`${suggestion.kind}-${suggestion.id}`}
                           href={href}
-                          className="flex items-center gap-3 px-3 py-2 hover:bg-white/5"
+                          className="flex items-center gap-3 px-3 py-2 hover:bg-slate-50"
                           onClick={() => setOpen(false)}
                         >
                           {content}
@@ -476,7 +472,7 @@ export default function Hero({
                       ) : (
                         <div
                           key={`${suggestion.kind}-${suggestion.id}`}
-                          className="flex items-center gap-3 px-3 py-2 text-white/80"
+                          className="flex items-center gap-3 px-3 py-2 text-slate-700"
                         >
                           {content}
                         </div>
@@ -553,15 +549,15 @@ export default function Hero({
             </div>
           ) : null}
           {locationNotice ? (
-            <p role="status" className="mt-3 max-w-xl text-sm leading-6 text-white/75">
+            <p role="status" className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
               {locationNotice}
             </p>
           ) : null}
 
-          {searchNotice ? <p className="mt-4 text-sm text-white/70">{searchNotice}</p> : null}
+          {searchNotice ? <p className="mt-4 text-sm text-slate-500">{searchNotice}</p> : null}
           {resp ? (
-            <div className="mt-6 w-full max-w-2xl rounded-xl border border-white/10 bg-lethela-secondary p-4 text-left text-sm">
-              <div className="font-medium text-white/85">Search results</div>
+            <div className="mt-6 w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-left text-sm">
+              <div className="font-medium text-slate-600">Search results</div>
               {resp.ok && Array.isArray(resp.results) && resp.results.length > 0 ? (
                 <div className="mt-3 grid gap-3">
                   {resp.results.slice(0, 4).map((result) => {
@@ -571,16 +567,16 @@ export default function Hero({
                       <Link
                         key={`${result.kind}-${result.id}`}
                         href={href}
-                        className="rounded-xl border border-white/10 bg-white/5 px-3 py-3 transition-colors hover:border-white/20"
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 transition-colors hover:border-slate-300"
                       >
-                        <div className="text-sm font-medium text-white">{result.title}</div>
-                        <div className="mt-1 text-xs text-white/70">
+                        <div className="text-sm font-medium text-slate-900">{result.title}</div>
+                        <div className="mt-1 text-xs text-slate-500">
                           {result.subtitle ||
                             result.vendor ||
                             (result.kind === "vendor" ? "Vendor" : "Product")}
                         </div>
                         {typeof result.priceCents === "number" ? (
-                          <div className="mt-2 text-xs font-medium text-white/85">
+                          <div className="mt-2 text-xs font-medium text-slate-600">
                             {formatZAR(result.priceCents)}
                           </div>
                         ) : null}
@@ -589,7 +585,7 @@ export default function Hero({
                   })}
                 </div>
               ) : (
-                <p className="mt-2 text-xs text-white/75">
+                <p className="mt-2 text-xs text-slate-600">
                   {resp.error || "No matching options found yet."}
                 </p>
               )}
@@ -625,9 +621,9 @@ function SpotlightCard({ vendor }: { vendor: HeroSpotlight }) {
   return (
     <Link
       href={`/vendors/${vendor.slug}`}
-      className="hero-spotlight group absolute bottom-12 right-8 z-20 hidden w-80 items-center gap-4 rounded-2xl border border-white/15 bg-[#080B27]/70 p-4 text-white shadow-2xl backdrop-blur-md transition-colors hover:bg-[#080B27]/85 lg:flex xl:right-[max(2rem,calc((100vw-80rem)/2))]"
+      className="hero-spotlight group absolute bottom-12 right-10 z-20 hidden w-80 items-center gap-4 rounded-2xl border border-slate-200 bg-white/95 p-4 text-slate-900 shadow-xl backdrop-blur-md transition-colors hover:bg-white lg:flex xl:right-[max(2rem,calc((100vw-80rem)/2))]"
     >
-      <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white text-lg font-bold text-lethela-primary">
+      <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white text-lg font-bold text-lethela-primary ring-1 ring-slate-200">
         {vendor.logo ? (
           <Image src={vendor.logo} alt="" fill sizes="56px" className="object-contain p-1.5" />
         ) : (
@@ -635,21 +631,21 @@ function SpotlightCard({ vendor }: { vendor: HeroSpotlight }) {
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
           Featured store
         </span>
         <span className="mt-0.5 block truncate text-base font-semibold">{vendor.name}</span>
-        <span className="mt-1 flex items-center gap-2 text-xs text-white/70">
+        <span className="mt-1 flex items-center gap-2 text-xs text-slate-500">
           <span
             aria-hidden
-            className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-emerald-400" : "bg-white/40"}`}
+            className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-emerald-500" : "bg-slate-300"}`}
           />
           {[isOpen ? "Open now" : "Closed", vendor.eta || subtitle].filter(Boolean).join(" · ")}
         </span>
       </span>
       <ArrowRight
         aria-hidden
-        className="h-4 w-4 shrink-0 text-lethela-primary-bright transition-transform group-hover:translate-x-1"
+        className="h-4 w-4 shrink-0 text-lethela-primary transition-transform group-hover:translate-x-1"
       />
     </Link>
   );

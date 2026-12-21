@@ -20,7 +20,7 @@ import Link from "next/link";
 import BringLethelaForm from "@/components/BringLethelaForm";
 import CategoryCarousel from "@/components/CategoryCarousel";
 import FeedProductTile from "@/components/feed/FeedProductTile";
-import FeedStoreCard from "@/components/feed/FeedStoreCard";
+import FeedStoreCircle from "@/components/feed/FeedStoreCircle";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import MainHeader from "@/components/MainHeader";
@@ -119,7 +119,7 @@ export default async function HomePage() {
       <MainHeader />
 
       <div className="home-first-screen flex flex-col">
-        <div className="flex flex-1 flex-col bg-lethela-secondary text-white">
+        <div className="flex flex-1 flex-col">
           <Hero
             initialArea={address}
             launchStatus={launchStatus}
@@ -137,7 +137,7 @@ export default async function HomePage() {
       {/* The feed reads like a delivery app: light, stores first, then swipeable rows of items. */}
       {hasMarketplaceItems ? (
         <div className="pb-6">
-          <StoreRail title="Stores near you" vendors={vendors} />
+          <StoreRail title="Shops near you" vendors={vendors} />
           {specialProducts.length > 0 ? (
             <ProductRail
               title="On special now"
@@ -166,14 +166,14 @@ export default async function HomePage() {
         </div>
       ) : null}
 
-      <div className="bg-lethela-secondary pt-4 text-white">
+      <div className="border-t border-slate-100 pt-4">
         {hasMarketplaceItems ? null : <MarketplaceEmptyState area="Klipfontein View" />}
         <HowItWorksStrip />
         {liquorCount > 0 ? <LiquorSection itemCount={liquorCount} /> : null}
         <BringLethelaForm />
         <PromoteYourBusiness />
-        <Footer />
       </div>
+      <Footer />
     </main>
   );
 }
@@ -209,9 +209,9 @@ function StoreRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
   return (
     <section id="vendors-near-you" className="container py-6">
       <SectionHeader title={title} href="/search" />
-      <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[85%] gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 sm:auto-cols-[45%] md:mx-0 md:scroll-px-0 md:px-0 lg:auto-cols-[calc((100%-3rem)/4)]">
+      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 sm:gap-5 md:mx-0 md:px-0">
         {vendors.map((vendor) => (
-          <FeedStoreCard key={vendor.id} v={vendor} />
+          <FeedStoreCircle key={vendor.id} v={vendor} />
         ))}
       </div>
     </section>
@@ -246,25 +246,25 @@ function SectionHeader({
 function MarketplaceEmptyState({ area }: { area: string }) {
   return (
     <section className="container py-10">
-      <div className="rounded-xl border border-white/10 bg-white/[0.045] p-6 text-center">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center">
         <div className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-lethela-primary/15 text-lethela-primary">
           <Store className="h-6 w-6" />
         </div>
         <h2 className="mt-4 text-xl font-semibold">Stores are adding their menus.</h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-white/64">
+        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600">
           Lethela is open in {area}. Orders are placed and paid online, and a Lethela rider brings
           them to your door. Stores show here as soon as their menu is up.
         </p>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link
             href="/vendors/register"
-            className="inline-flex rounded-md border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-lethela-primary hover:text-lethela-primary"
+            className="inline-flex rounded-md border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-900 transition hover:border-lethela-primary hover:text-lethela-primary"
           >
             Join as a vendor
           </Link>
           <Link
             href="/rider"
-            className="inline-flex rounded-md border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-lethela-primary hover:text-lethela-primary"
+            className="inline-flex rounded-md border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-900 transition hover:border-lethela-primary hover:text-lethela-primary"
           >
             Join as a rider
           </Link>
@@ -286,18 +286,21 @@ function HowItWorksStrip() {
     <section className="container pb-12 pt-8">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="text-2xl font-semibold">How Lethela works</h2>
+          <h2 className="text-2xl font-bold text-slate-900">How Lethela works</h2>
         </div>
-        <Link href="/how-it-works" className="text-sm font-semibold text-white/70 hover:text-white">
+        <Link
+          href="/how-it-works"
+          className="text-sm font-semibold text-slate-600 hover:text-slate-900"
+        >
           See every step
         </Link>
       </div>
-      <div className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.035] p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(([label, Icon], index) => (
           <div key={label} className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="w-6 shrink-0 text-sm font-bold tabular-nums text-white/45"
+              className="w-6 shrink-0 text-sm font-bold tabular-nums text-slate-400"
             >
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -308,7 +311,7 @@ function HowItWorksStrip() {
                 <Icon className="h-5 w-5" />
               )}
             </span>
-            <span className="text-sm font-medium text-white/78">{label}</span>
+            <span className="text-sm font-medium text-slate-700">{label}</span>
           </div>
         ))}
       </div>
@@ -331,7 +334,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
 
   return (
     <section className="container pb-12" aria-labelledby="liquor-heading">
-      <div className="liquor-panel relative overflow-hidden rounded-xl border border-lethela-primary/45 p-6 sm:p-9 md:p-12">
+      <div className="liquor-panel relative overflow-hidden rounded-2xl border border-lethela-primary/45 p-6 text-white sm:p-9 md:p-12">
         <div className="relative z-10 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center">
           <div>
             <p className="text-sm font-semibold text-white/70">Liquor · 18+</p>
@@ -401,7 +404,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
 function PromoteYourBusiness() {
   return (
     <section className="container pb-14">
-      <div className="relative min-h-[390px] overflow-hidden rounded-xl border border-lethela-primary/45 bg-slate-950 md:min-h-[430px]">
+      <div className="relative min-h-[390px] overflow-hidden rounded-2xl border border-lethela-primary/45 bg-slate-950 text-white md:min-h-[430px]">
         <Image
           src="/ads/lethela-house-campaign.webp"
           alt="A Lethela rider delivering a KoTa and chicken order in the community"

@@ -83,7 +83,7 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <footer className="mt-auto border-t border-white/10 bg-lethela-secondary">
+    <footer className="mt-auto border-t border-white/10 bg-lethela-secondary text-white">
       <div className="container py-8 md:py-10">
         <div className="mb-9 grid gap-5 rounded-xl border border-white/10 bg-white/[0.045] p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
           <div>

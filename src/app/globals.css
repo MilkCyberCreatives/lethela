@@ -409,7 +409,7 @@ button:disabled,
 
 /* Home hero: the red underline draws itself once under the accent words. */
 .hero-underline {
-  color: #ff4d5e;
+  color: #b5001b;
   opacity: 0.9;
 }
 @media (prefers-reduced-motion: no-preference) {

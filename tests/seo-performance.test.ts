@@ -46,11 +46,12 @@ test("the hero does not fetch hidden nearby-vendor content", async () => {
   );
   assert.match(hero, /src=\{campaignHeroImage\}[\s\S]*\bfill\b[\s\S]*\bpreload\b/);
   assert.match(hero, /alt="A Lethela rider presenting a branded delivery box/);
-  // The blurred SVG placeholder cost phones a long paint task before the photo arrived; the
-  // hero-shell texture already covers that moment.
+  // The blurred SVG placeholder cost phones a long paint task before the photo arrived.
   assert.doesNotMatch(hero, /placeholder="blur"/);
-  assert.match(hero, /sizes="100vw"/);
-  assert.match(hero, /className="hero-shell/);
+  // White hero: the photo fills a panel beside the text from tablets up, and phones (where the
+  // panel is hidden) download only a tiny version, which saves customers' data.
+  assert.match(hero, /sizes="\(min-width:768px\) 44vw, 1px"/);
+  assert.match(hero, /bg-white text-slate-900/);
   assert.match(hero, /dynamic\(\(\) => import\("@\/components\/LocationPicker"\)/);
   assert.match(homePage, /export const revalidate = 180/);
   assert.doesNotMatch(homePage, /getDisplaySuburb|next\/headers|cookies\(/);
