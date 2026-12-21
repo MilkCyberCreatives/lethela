@@ -235,9 +235,11 @@ export default function HeroShowcase({
   }, [goTo, index, paused, slides.length]);
 
   return (
-    <div className="mt-5 grid w-full gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+    // minmax(0, …) columns everywhere: an "auto" column grows to the slider's widest content and
+    // made the page 10 px wider than a 320 px phone.
+    <div className="mt-5 grid w-full grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
       <div
-        className="relative"
+        className="relative min-w-0"
         role="region"
         aria-roledescription="carousel"
         aria-label="Featured on Lethela"
