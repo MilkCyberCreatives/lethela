@@ -44,6 +44,19 @@ export default function VendorRegisterPage() {
             </Link>{" "}
             to see everything you need to go live.
           </p>
+          <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+            <p className="font-semibold text-slate-900">Want customers to see you first?</p>
+            <p className="mt-1">
+              Once your shop is live you can book a sponsored spot at the top of the Lethela home
+              page.{" "}
+              <Link
+                href="/advertise"
+                className="font-semibold text-lethela-primary hover:underline"
+              >
+                See advertising spots
+              </Link>
+            </p>
+          </div>
           <SignupFaq accountType="vendor" />
         </>
       }

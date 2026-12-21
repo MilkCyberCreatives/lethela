@@ -28,6 +28,7 @@ import MainHeader from "@/components/MainHeader";
 import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import { countLicensedLiquorItems, getHomeProducts, getHomeVendors } from "@/lib/home-data";
+import { activeHeroPlacements } from "@/lib/hero-placements";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
@@ -71,7 +72,7 @@ const homeWebPageSchema = {
 };
 
 const groceryCategories = new Set(["Groceries", "Drinks", "Snacks"]);
-const defaultArea = "Klipfontein View, Midrand 1685";
+const defaultArea = "Klipfontein View, Midrand";
 
 export default async function HomePage() {
   // Keep the public homepage eligible for ISR and Vercel's edge cache. Hero
@@ -126,6 +127,7 @@ export default async function HomePage() {
         initialArea={address}
         launchStatus={launchStatus}
         spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
+        placements={activeHeroPlacements()}
       />
       <section className="container pb-2 pt-4">
         <CategoryCarousel />
