@@ -128,7 +128,6 @@ export default async function HomePage() {
         launchStatus={launchStatus}
         spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
         placements={activeHeroPlacements()}
-        openShops={vendors.filter((vendor) => vendor.isOpen !== false).length}
       />
       <section className="container pb-2 pt-4">
         <CategoryCarousel />

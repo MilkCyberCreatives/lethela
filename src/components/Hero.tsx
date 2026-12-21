@@ -104,8 +104,6 @@ type HeroProps = {
   spotlight?: HeroSpotlight | null;
   /** Paid placements showing today (see src/lib/hero-placements.ts). */
   placements?: { main: HeroPlacement[]; side: HeroPlacement[] };
-  /** How many shops are open right now, for the status pill. */
-  openShops?: number;
 };
 
 const fallbackLaunchStatus: MarketplaceLaunchStatus = {
@@ -121,7 +119,6 @@ export default function Hero({
   launchStatus = fallbackLaunchStatus,
   spotlight = null,
   placements = { main: [], side: [] },
-  openShops = 0,
 }: HeroProps) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -341,28 +338,17 @@ export default function Hero({
     // No `overflow-hidden` here: clipping the section would cut off the search autocomplete.
     <section className="relative bg-white text-slate-900" aria-labelledby="home-hero-title">
       <div className="container w-full pb-2 pt-5 md:pt-8">
-        <div className="flex w-full flex-col items-start">
-          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <h1
-              id="home-hero-title"
-              className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2.25rem]"
-            >
-              What can we bring you in {area}?
-            </h1>
-            {openShops > 0 ? (
-              <Link
-                href="#vendors-near-you"
-                className="inline-flex min-h-9 items-center gap-2 rounded-full bg-emerald-50 px-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
-              >
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
-                {openShops === 1 ? "1 shop open now" : `${openShops} shops open now`}
-              </Link>
-            ) : null}
-          </div>
+        <div className="flex w-full flex-col items-center">
+          <h1
+            id="home-hero-title"
+            className="w-full text-center text-[1.75rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2.25rem]"
+          >
+            What can we bring you in {area}?
+          </h1>
           <p className="sr-only">{launchStatus.description}</p>
 
           <div
-            className="relative z-40 mt-4 w-full max-w-3xl rounded-2xl bg-white text-slate-900 shadow-[0_6px_24px_-10px_rgba(15,23,42,0.28)] ring-1 ring-slate-200"
+            className="relative z-40 mx-auto mt-4 w-full max-w-3xl rounded-2xl bg-white text-slate-900 shadow-[0_6px_24px_-10px_rgba(15,23,42,0.28)] ring-1 ring-slate-200"
             ref={acRef}
           >
             <form
@@ -513,7 +499,7 @@ export default function Hero({
             </div>
           </div>
           {showLocationPicker ? (
-            <div className="mt-3 w-full">
+            <div className="mt-3 flex w-full justify-center">
               <LocationPicker
                 onSaved={(savedSuburb, note) => {
                   setActiveArea(savedSuburb);
@@ -524,14 +510,16 @@ export default function Hero({
             </div>
           ) : null}
           {locationNotice ? (
-            <p role="status" className="mt-3 max-w-xl text-sm leading-6 text-slate-600">
+            <p role="status" className="mt-3 max-w-xl text-center text-sm leading-6 text-slate-600">
               {locationNotice}
             </p>
           ) : null}
 
-          {searchNotice ? <p className="mt-4 text-sm text-slate-500">{searchNotice}</p> : null}
+          {searchNotice ? (
+            <p className="mt-4 text-center text-sm text-slate-500">{searchNotice}</p>
+          ) : null}
           {resp ? (
-            <div className="mt-6 w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-4 shadow-sm text-left text-sm">
+            <div className="mx-auto mt-6 w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-4 text-left text-sm shadow-sm">
               <div className="font-medium text-slate-600">Search results</div>
               {resp.ok && Array.isArray(resp.results) && resp.results.length > 0 ? (
                 <div className="mt-3 grid gap-3">
