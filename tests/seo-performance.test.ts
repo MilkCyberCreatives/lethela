@@ -107,7 +107,7 @@ test("image optimisation and session polling safeguards remain enabled", async (
 });
 
 test("primary shopping and account surfaces preserve mobile-first ergonomics", async () => {
-  const [home, product, menu, preferences, auth, footer, header] = await Promise.all([
+  const [home, product, menu, preferences, auth, footer, header, feedTile] = await Promise.all([
     source("src/app/page.tsx"),
     source("src/components/HomeProductCard.tsx"),
     source("src/components/MenuSectionList.tsx"),
@@ -115,10 +115,14 @@ test("primary shopping and account surfaces preserve mobile-first ergonomics", a
     source("src/components/auth/AuthShell.tsx"),
     source("src/components/Footer.tsx"),
     source("src/components/MainHeader.tsx"),
+    source("src/components/feed/FeedProductTile.tsx"),
   ]);
 
+  // Home rails swipe on phones and show two items at a time, like a delivery app.
   assert.match(home, /snap-mandatory/);
-  assert.match(home, /auto-cols-\[82%\]/);
+  assert.match(home, /auto-cols-\[44%\]/);
+  // The round add button on feed tiles keeps a 44px touch target.
+  assert.match(feedTile, /h-11 w-11/);
   assert.match(product, /min-h-11/);
   assert.match(menu, /flex-col gap-3/);
   assert.match(menu, /min-h-11 w-full/);
