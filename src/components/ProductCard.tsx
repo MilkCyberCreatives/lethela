@@ -129,7 +129,7 @@ export default function ProductCard({
             </span>
           )}
           {p.isAlcohol ? (
-            <span className="absolute left-2 top-2 rounded-full bg-lethela-secondary/85 px-2 py-0.5 text-[10px] font-semibold text-slate-900">
+            <span className="absolute left-2 top-2 rounded-full bg-slate-900/85 px-2 py-0.5 text-[10px] font-semibold text-white">
               18+
             </span>
           ) : null}

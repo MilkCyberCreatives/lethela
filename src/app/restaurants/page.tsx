@@ -67,7 +67,7 @@ export default function RestaurantsPage() {
       <StructuredData data={pageSchema} />
       <MainHeader />
 
-      <section className="border-b border-slate-200 bg-[#080B27]">
+      <section className="border-b border-slate-200 bg-slate-50">
         <div className="container py-12 md:py-16">
           <h1 className="max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
             Delivery infrastructure for restaurants that want to reach township customers.

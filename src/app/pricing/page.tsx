@@ -30,7 +30,7 @@ export default async function PricingPage() {
     <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
 
-      <section className="border-b border-slate-200 bg-[#080B27]">
+      <section className="border-b border-slate-200 bg-slate-50">
         <div className="container py-10 md:py-14">
           <h1 className="max-w-3xl text-3xl font-bold leading-tight md:text-5xl">
             Simple pricing for township delivery, starting in Klipfontein View.

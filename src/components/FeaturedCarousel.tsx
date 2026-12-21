@@ -131,7 +131,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
         <div className="pointer-events-auto">
           <Button
             variant="outline"
-            className="border-slate-200 bg-lethela-secondary/90 hover:bg-white"
+            className="border-slate-200 bg-white/95 text-slate-900 shadow-sm hover:bg-slate-50"
             onClick={prev}
             aria-label="Previous"
           >
@@ -141,7 +141,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
         <div className="pointer-events-auto">
           <Button
             variant="outline"
-            className="border-slate-200 bg-lethela-secondary/90 hover:bg-white"
+            className="border-slate-200 bg-white/95 text-slate-900 shadow-sm hover:bg-slate-50"
             onClick={next}
             aria-label="Next"
           >
