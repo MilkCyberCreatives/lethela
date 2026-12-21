@@ -30,7 +30,16 @@ export default function FeedStoreCard({ v }: { v: Vendor }) {
     >
       <div className="relative aspect-[16/9] overflow-hidden rounded-xl bg-slate-100">
         {v.hasCover === false ? (
-          <div aria-hidden className="store-panel absolute inset-0" />
+          // No cover photo yet: the store's logo, large, on the brand panel, never stock food.
+          <div aria-hidden className="store-panel absolute inset-0 grid place-items-center">
+            {v.logo ? (
+              <span className="relative h-20 w-20 overflow-hidden rounded-full bg-white ring-4 ring-white/20">
+                <Image src={v.logo} alt="" fill sizes="80px" className="object-contain p-1.5" />
+              </span>
+            ) : (
+              <span className="text-2xl font-bold tracking-wide text-white">{v.name}</span>
+            )}
+          </div>
         ) : (
           <Image
             src={v.cover}
@@ -40,7 +49,7 @@ export default function FeedStoreCard({ v }: { v: Vendor }) {
             className={`card-photo object-cover ${isOpen ? "" : "opacity-60 grayscale-[35%]"}`}
           />
         )}
-        {v.logo ? (
+        {v.logo && v.hasCover !== false ? (
           <span className="absolute bottom-2 left-2 h-11 w-11 overflow-hidden rounded-full bg-white shadow ring-2 ring-white">
             <Image
               src={v.logo}
