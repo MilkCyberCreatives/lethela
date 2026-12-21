@@ -34,7 +34,7 @@ test("reverse geocoding checks known areas first and skips ward names", () => {
 
 test("the area picker keeps what the customer typed and old ward labels are dropped", () => {
   const picker = fs.readFileSync("src/components/LocationPicker.tsx", "utf8");
-  assert.match(picker, /const suburbName = typed;/);
+  assert.match(picker, /let suburbName = typed;/);
   assert.doesNotMatch(picker, /text-white\/70/);
   const preference = fs.readFileSync("src/lib/location-preference.ts", "utf8");
   assert.match(preference, /if \(WARD_NAME\.test\(label\)\) return null;/);

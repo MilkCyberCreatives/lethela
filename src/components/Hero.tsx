@@ -512,8 +512,9 @@ export default function Hero({
           {showLocationPicker ? (
             <div className="mt-3 w-full">
               <LocationPicker
-                onSaved={(savedSuburb) => {
-                  setLocationNotice(`Showing options for ${savedSuburb}.`);
+                onSaved={(savedSuburb, note) => {
+                  setActiveArea(savedSuburb);
+                  setLocationNotice(note);
                   setShowLocationPicker(false);
                 }}
               />

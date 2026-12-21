@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { OUTSIDE_AREA_MESSAGE } from "@/lib/device-location";
 import { persistPreferredLocation, readPreferredSuburb } from "@/lib/location-preference";
+import { insideServiceArea } from "@/lib/service-area";
 
 type LocationPickerProps = {
   className?: string;
-  onSaved?: (suburb: string) => void;
+  onSaved?: (suburb: string, message: string) => void;
 };
 
 export default function LocationPicker({ className, onSaved }: LocationPickerProps) {
@@ -39,8 +41,13 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
       const pointJson = await pointResponse.json().catch(() => ({}));
       // Keep the area as the customer typed it ("Klipfontein View"): map lookups sometimes name
       // a position by its ward, which nobody recognises. Only the city is taken from the lookup.
-      const typed = query.replace(/\s+/g, " ");
-      const suburbName = typed;
+      const typedRaw = query.replace(/\s+/g, " ");
+      // "tembisa" reads better as "Tembisa"; anything already capitalised is left as typed.
+      const typed =
+        typedRaw === typedRaw.toLowerCase()
+          ? typedRaw.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase())
+          : typedRaw;
+      let suburbName = typed;
       let cityName = "";
 
       if (pointResponse.ok && pointJson?.ok && pointJson?.point) {
@@ -50,8 +57,10 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
         );
         const reverseJson = await reverseResponse.json().catch(() => ({}));
         if (reverseResponse.ok && reverseJson?.ok) {
+          const known = String(reverseJson.suburb || "").trim();
+          if (known && known.toLowerCase() === typed.toLowerCase()) suburbName = known;
           const city = String(reverseJson.city || "").trim();
-          if (city && city.toLowerCase() !== typed.toLowerCase()) cityName = city;
+          if (city && city.toLowerCase() !== suburbName.toLowerCase()) cityName = city;
         }
         const label = [suburbName, cityName].filter(Boolean).join(", ");
 
@@ -69,8 +78,13 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
         }
 
         setSuburb(saved.label);
-        setMessage(`Showing options for ${saved.label}.`);
-        onSaved?.(saved.label);
+        const inArea = insideServiceArea({
+          lat: Number(pointJson.point.lat),
+          lng: Number(pointJson.point.lng),
+        });
+        const note = inArea ? `Showing options for ${saved.label}.` : OUTSIDE_AREA_MESSAGE;
+        setMessage(note);
+        onSaved?.(saved.label, note);
         router.refresh();
         return;
       }
@@ -84,8 +98,9 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
       const saved = persistPreferredLocation({ label: query, suburb: query, source: "manual" });
       if (!saved) return;
       setSuburb(saved.label);
-      setMessage(`Showing options for ${saved.label}.`);
-      onSaved?.(saved.label);
+      const note = `Showing options for ${saved.label}.`;
+      setMessage(note);
+      onSaved?.(saved.label, note);
       router.refresh();
     } catch {
       setMessage("We could not verify that area right now. Please try again.");
