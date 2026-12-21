@@ -151,6 +151,28 @@ jobs:
       - name: Run the end-to-end demo suite
         run: npm run e2e:demo
 
+      # Every public page at four phone widths: no sideways scrolling, no cut-off or tiny
+      # buttons, no broken images, no browser errors.
+      - name: Mobile layout check
+        if: success() || failure()
+        run: npm run e2e:mobile
+
+      # Signed-in customer, vendor, rider and admin dashboards on phone and desktop.
+      - name: Dashboards check
+        if: success() || failure()
+        run: npm run e2e:dashboards
+
+      - name: Keep the check screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: |
+            /tmp/lethela-mobile-inspection
+            /tmp/lethela-dashboard-inspection
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Server log
         if: always()
         run: cat server.log || true

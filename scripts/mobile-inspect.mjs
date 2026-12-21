@@ -5,7 +5,10 @@ import { chromium } from "playwright";
 
 const baseUrl = process.env.E2E_BASE_URL || "http://localhost:3000";
 const executablePath =
-  process.env.E2E_CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  process.env.E2E_CHROME_PATH ||
+  (process.platform === "win32"
+    ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    : undefined);
 const widths = (process.env.MOBILE_AUDIT_WIDTHS || "320,360,390,430")
   .split(",")
   .map(Number)
