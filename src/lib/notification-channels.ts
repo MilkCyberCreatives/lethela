@@ -1,3 +1,6 @@
+import { describeResendFailure, senderDomain } from "@/lib/email-health";
+import { logError } from "@/lib/logger";
+
 export type EmailMessage = {
   to: string | string[];
   subject: string;
@@ -105,25 +108,44 @@ export async function sendEmail(message: EmailMessage) {
     return { delivered: false as const };
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from,
-      to,
-      subject: message.subject,
-      text: message.text,
-      html: message.html,
-      ...(message.attachments?.length ? { attachments: message.attachments } : {}),
-    }),
-  });
+  // Log failures here, once, because many callers deliberately swallow them so a broken email
+  // channel never blocks sign-up, checkout or order updates. Recipients are counted, not logged.
+  const logMeta = {
+    subject: message.subject,
+    fromDomain: senderDomain(from),
+    recipients: Array.isArray(to) ? to.length : 1,
+  };
+
+  let response: Response;
+  try {
+    response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to,
+        subject: message.subject,
+        text: message.text,
+        html: message.html,
+        ...(message.attachments?.length ? { attachments: message.attachments } : {}),
+      }),
+    });
+  } catch (error) {
+    logError("[email] Resend could not be reached.", {
+      ...logMeta,
+      error: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
 
   if (!response.ok) {
     const text = await response.text().catch(() => "");
-    throw new Error(text || "Failed to send email notification.");
+    const failure = describeResendFailure(response.status, text);
+    logError("[email] Resend rejected the email.", { ...logMeta, ...failure });
+    throw new Error(`${failure.name}: ${failure.message}`);
   }
 
   return {
