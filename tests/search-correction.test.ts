@@ -50,3 +50,8 @@ test("mixed results keep liquor behind a link; liquor-only searches open the 18+
   assert.match(page, /Show 18\+ items/);
   assert.match(page, /<SearchAgeGate query=\{query\} \/>/);
 });
+
+test("suggestions leave liquor out until the 18+ check is confirmed", () => {
+  const route = readFileSync("src/app/api/ai/semantic-search/route.ts", "utf8");
+  assert.match(route, /ageVerified \? hits : hits\.filter\(\(hit\) => !hit\.isAlcohol\)/);
+});

@@ -28,11 +28,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, q: "", results: [] });
   }
 
-  const { hits: results, correctedQuery } = await searchCatalogDetailed(query, { limit: 8 });
+  const { hits, correctedQuery } = await searchCatalogDetailed(query, { limit: 8 });
+  // Liquor stays out of suggestions until the customer has confirmed they are 18 or older, as
+  // in the drinks slider. The results page then asks for that confirmation.
+  const ageVerified = /(?:^|;\s*)age_verified=1(?:;|$)/.test(req.headers.get("cookie") || "");
+  const results = ageVerified ? hits : hits.filter((hit) => !hit.isAlcohol);
+  const hiddenLiquor = hits.length - results.length;
   return NextResponse.json({
     ok: true,
     q: query,
     correctedQuery,
+    hiddenLiquor,
     results: results.map((row) => ({
       id: row.id,
       kind: row.kind,

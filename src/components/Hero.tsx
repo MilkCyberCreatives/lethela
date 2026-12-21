@@ -120,7 +120,10 @@ export default function Hero({
   const [open, setOpen] = useState(false);
   const acRef = useRef<HTMLDivElement>(null);
   const blurTimeout = useRef<number | null>(null);
-  const suggestionCache = useRef<Map<string, Suggestion[]>>(new Map());
+  const suggestionCache = useRef<Map<string, { results: Suggestion[]; hiddenLiquor: number }>>(
+    new Map(),
+  );
+  const [hiddenLiquor, setHiddenLiquor] = useState(0);
   const [listening, setListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
@@ -185,6 +188,7 @@ export default function Hero({
     const text = q.trim();
     if (text.length < 2) {
       setSuggests([]);
+      setHiddenLiquor(0);
       setOpen(false);
       return;
     }
@@ -192,8 +196,9 @@ export default function Hero({
     const cacheKey = text.toLowerCase();
     const cached = suggestionCache.current.get(cacheKey);
     if (cached) {
-      setSuggests(cached);
-      setOpen(cached.length > 0);
+      setSuggests(cached.results);
+      setHiddenLiquor(cached.hiddenLiquor);
+      setOpen(cached.results.length > 0 || cached.hiddenLiquor > 0);
       return;
     }
 
@@ -208,9 +213,11 @@ export default function Hero({
         });
         const json = await response.json().catch(() => ({}));
         const results = Array.isArray(json?.results) ? (json.results as Suggestion[]) : [];
-        suggestionCache.current.set(cacheKey, results);
+        const hidden = Number(json?.hiddenLiquor) || 0;
+        suggestionCache.current.set(cacheKey, { results, hiddenLiquor: hidden });
         setSuggests(results);
-        setOpen(results.length > 0);
+        setHiddenLiquor(hidden);
+        setOpen(results.length > 0 || hidden > 0);
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
         setSuggests([]);
@@ -353,7 +360,7 @@ export default function Hero({
                 <Input
                   placeholder="Search kota, groceries, chicken, spaza shops..."
                   value={q}
-                  onFocus={() => suggests.length > 0 && setOpen(true)}
+                  onFocus={() => (suggests.length > 0 || hiddenLiquor > 0) && setOpen(true)}
                   onChange={(event) => setQ(event.target.value)}
                   onBlur={() => {
                     blurTimeout.current = window.setTimeout(() => setOpen(false), 120);
@@ -380,7 +387,7 @@ export default function Hero({
                     }
                   }}
                   role="combobox"
-                  aria-expanded={open && suggests.length > 0}
+                  aria-expanded={open && (suggests.length > 0 || hiddenLiquor > 0)}
                   aria-controls="hero-search-suggestions"
                   aria-autocomplete="list"
                   aria-activedescendant={
@@ -389,7 +396,7 @@ export default function Hero({
                   className="h-full border-0 bg-transparent px-2 text-base text-slate-900 shadow-none placeholder:text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
                   aria-label="Search Lethela"
                 />
-                {open && suggests.length > 0 ? (
+                {open && (suggests.length > 0 || hiddenLiquor > 0) ? (
                   <div
                     id="hero-search-suggestions"
                     role="listbox"
@@ -457,7 +464,14 @@ export default function Hero({
                       onClick={() => setOpen(false)}
                     >
                       <Search aria-hidden className="h-4 w-4" />
-                      See all results for &ldquo;{q.trim()}&rdquo;
+                      <span>
+                        See all results for &ldquo;{q.trim()}&rdquo;
+                        {hiddenLiquor > 0 ? (
+                          <span className="block text-xs font-normal text-slate-500">
+                            Includes 18+ drinks, shown after you confirm your age
+                          </span>
+                        ) : null}
+                      </span>
                     </Link>
                   </div>
                 ) : null}
