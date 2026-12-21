@@ -40,7 +40,7 @@ export default function MobileBottomNav({ cartDrawerAvailable }: Props) {
   const isActive = (match: (path: string) => boolean) => match(pathname);
 
   const tabClass = (active: boolean) =>
-    `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+    `flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
       active ? "text-lethela-primary" : "text-slate-600 hover:text-lethela-secondary"
     }`;
 

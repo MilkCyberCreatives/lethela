@@ -2198,7 +2198,8 @@ export default function AdminPage() {
                   value={
                     <button
                       type="button"
-                      className="font-semibold text-lethela-primary hover:underline"
+                      className="-my-2 inline-flex min-h-11 min-w-11 items-center justify-end font-semibold text-lethela-primary hover:underline"
+                      aria-label={`Cancelled orders: ${stats ? stats.cancelledOrders : "loading"}. Open the list`}
                       onClick={() => navigateView("orders", { status: "CANCELLED" })}
                     >
                       {stats ? stats.cancelledOrders : "—"}

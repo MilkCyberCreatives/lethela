@@ -99,7 +99,7 @@ export default function CartSuggestions({
               <button
                 type="button"
                 aria-label={`Add to cart: ${item.name}`}
-                className="press grid h-7 w-7 shrink-0 place-items-center rounded-full bg-lethela-primary text-white"
+                className="press -m-2 grid h-11 w-11 shrink-0 place-items-center rounded-full"
                 onClick={() => {
                   add(
                     {
@@ -129,7 +129,9 @@ export default function CartSuggestions({
                   });
                 }}
               >
-                <Plus aria-hidden className="h-4 w-4" />
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-lethela-primary text-white">
+                  <Plus aria-hidden className="h-4 w-4" />
+                </span>
               </button>
             </div>
           </li>

@@ -113,7 +113,9 @@ for (const dashboard of dashboards) {
       await gotoStable(page, dashboard.route);
       await page.locator(dashboard.marker).first().waitFor({ state: "visible", timeout: 15000 });
 
-      const metrics = await page.evaluate(() => {
+      // Fingers need 44 px; with a mouse the WCAG 2.2 minimum target size of 24 px applies.
+      const minTarget = viewport.width >= 1024 ? 24 : 44;
+      const metrics = await page.evaluate((minTarget) => {
         const viewportWidth = document.documentElement.clientWidth;
         const isVisible = (element) => {
           const style = getComputedStyle(element);
@@ -148,9 +150,11 @@ for (const dashboard of dashboards) {
           heading: document.querySelector("h1")?.textContent?.trim() || null,
           viewportWidth,
           documentWidth: document.documentElement.scrollWidth,
-          smallControls: controls.filter((control) => control.width < 44 || control.height < 44),
+          smallControls: controls.filter(
+            (control) => control.width < minTarget || control.height < minTarget,
+          ),
         };
-      });
+      }, minTarget);
 
       findings.push({
         role: dashboard.role,
@@ -175,7 +179,8 @@ for (const dashboard of dashboards) {
         throw new Error("Customer dashboard navigation did not move to order history");
       }
     } else if (dashboard.role === "vendor") {
-      await page.locator('a[href="/vendors/dashboard?tab=orders"]').first().click();
+      // Phones use the bottom bar; the sidebar link is hidden there.
+      await page.locator('a[href="/vendors/dashboard?tab=orders"]:visible').first().click();
       await page.waitForURL((url) => url.searchParams.get("tab") === "orders");
       await page.getByRole("heading", { name: "Orders", exact: true }).waitFor();
     } else if (dashboard.role === "rider") {

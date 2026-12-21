@@ -5,7 +5,10 @@ import { chromium } from "playwright";
 
 const baseUrl = process.env.E2E_BASE_URL || "http://localhost:3000";
 const executablePath =
-  process.env.E2E_CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  process.env.E2E_CHROME_PATH ||
+  (process.platform === "win32"
+    ? "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+    : undefined);
 const widths = (process.env.MOBILE_AUDIT_WIDTHS || "320,360,390,430")
   .split(",")
   .map(Number)
@@ -71,6 +74,21 @@ for (const width of widths) {
       });
       await page.waitForLoadState("load", { timeout: 60000 }).catch(() => undefined);
       await page.locator("body").waitFor({ state: "visible", timeout: 15000 });
+      // Give images on screen time to arrive (the first request warms the image optimiser), so a
+      // slow image is not reported as broken. One that never loads still is.
+      await page
+        .waitForFunction(
+          () =>
+            [...document.images]
+              .filter((image) => {
+                const rect = image.getBoundingClientRect();
+                return rect.width > 0 && rect.top < innerHeight && rect.bottom > 0;
+              })
+              .every((image) => image.complete),
+          undefined,
+          { timeout: 8000 },
+        )
+        .catch(() => undefined);
 
       const metrics = await page.evaluate(() => {
         const viewportWidth = document.documentElement.clientWidth;

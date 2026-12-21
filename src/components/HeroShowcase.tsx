@@ -235,9 +235,11 @@ export default function HeroShowcase({
   }, [goTo, index, paused, slides.length]);
 
   return (
-    <div className="mt-5 grid w-full gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+    // minmax(0, …) columns everywhere: an "auto" column grows to the slider's widest content and
+    // made the page 10 px wider than a 320 px phone.
+    <div className="mt-5 grid w-full grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
       <div
-        className="relative"
+        className="relative min-w-0"
         role="region"
         aria-roledescription="carousel"
         aria-label="Featured on Lethela"
@@ -273,7 +275,7 @@ export default function HeroShowcase({
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <div className="flex items-center gap-1.5 rounded-full bg-black/25 px-2 py-1.5">
+            <div className="flex items-center rounded-full bg-black/25">
               {slides.map((slide, dot) => (
                 <button
                   key={slideKey(slide)}
@@ -281,8 +283,13 @@ export default function HeroShowcase({
                   aria-label={`Show slide ${dot + 1}`}
                   aria-current={dot === index}
                   onClick={() => goTo(dot)}
-                  className={`h-2 rounded-full transition-all ${dot === index ? "w-5 bg-white" : "w-2 bg-white/60"}`}
-                />
+                  className="grid h-11 w-11 place-items-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block h-2 rounded-full transition-all ${dot === index ? "w-5 bg-white" : "w-2 bg-white/60"}`}
+                  />
+                </button>
               ))}
             </div>
             <button
@@ -297,9 +304,10 @@ export default function HeroShowcase({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-2">
+      {/* minmax(0,1fr) lets the tiles shrink on a 320 px phone instead of widening the page. */}
+      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 lg:grid-cols-1 lg:grid-rows-2">
         {tiles.map((tile) => (
-          <div key={slideKey(tile)} className="h-36 sm:h-44 lg:h-auto">
+          <div key={slideKey(tile)} className="h-36 min-w-0 sm:h-44 lg:h-auto">
             <Card slide={tile} size="side" />
           </div>
         ))}

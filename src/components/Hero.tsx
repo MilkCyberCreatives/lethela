@@ -500,7 +500,7 @@ export default function Hero({
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 px-4 py-3 text-sm">
               <MapPin aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
-              <span className="min-w-0 flex-1 basis-[calc(100%-1.75rem)] truncate text-slate-600 sm:basis-0">
+              <span className="min-w-0 flex-1 basis-[calc(100%-1.75rem)] break-words text-slate-600 sm:basis-0">
                 {activeArea ? (
                   <>
                     Delivering to{" "}
@@ -513,7 +513,7 @@ export default function Hero({
               <span className="ml-7 flex items-center gap-4 sm:ml-0">
                 <button
                   type="button"
-                  className="font-semibold text-lethela-primary hover:underline"
+                  className="inline-flex min-h-11 items-center font-semibold text-lethela-primary hover:underline"
                   onClick={() => {
                     setLocationNotice(null);
                     setShowLocationPicker((value) => !value);
@@ -523,7 +523,7 @@ export default function Hero({
                 </button>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-60"
                   onClick={() => void handleUseCurrentLocation()}
                   disabled={locationLoading}
                 >

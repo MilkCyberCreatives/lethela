@@ -336,7 +336,7 @@ export default function DashboardShell({
               {search ? (
                 <button
                   type="button"
-                  className="grid h-10 w-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
+                  className="grid h-11 w-11 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
                   aria-label={searchOpen ? "Close search" : "Search"}
                   aria-expanded={searchOpen}
                   onClick={() => setSearchOpen((value) => !value)}
@@ -411,7 +411,7 @@ export default function DashboardShell({
               </div>
               <button
                 type="button"
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
                 aria-label="Close"
                 onClick={() => setMoreOpen(false)}
               >

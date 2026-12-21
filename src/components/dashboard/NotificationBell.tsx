@@ -117,7 +117,7 @@ export default function NotificationBell({ operationsCount = 0, onOpenOperations
     <div ref={containerRef} className="relative">
       <button
         type="button"
-        className="relative grid h-10 w-10 place-items-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+        className="relative grid h-11 w-11 place-items-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
         aria-expanded={open}
         aria-haspopup="true"
