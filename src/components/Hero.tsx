@@ -42,27 +42,18 @@ type Suggestion = {
   image?: string | null;
   slug?: string | null;
   vendorName?: string | null;
+  subtitle?: string | null;
+  priceCents?: number | null;
   score: number;
   href?: string;
 };
 
-type SearchResult = {
-  id: string;
-  kind: "vendor" | "product" | "category";
-  title: string;
-  subtitle?: string;
-  image?: string | null;
-  slug?: string | null;
-  vendor?: string | null;
-  priceCents?: number;
-  href?: string;
-};
-
-type SearchResponse = {
-  ok?: boolean;
-  results?: SearchResult[];
-  error?: string;
-};
+/** Where a suggestion opens: a product on its own page, a store on its page. */
+function suggestionHref(suggestion: Suggestion) {
+  if (suggestion.href) return suggestion.href;
+  if (suggestion.kind === "product") return `/products/${suggestion.id}`;
+  return suggestion.slug ? `/vendors/${suggestion.slug}` : null;
+}
 
 type SpeechRecognitionEventLike = {
   results: ArrayLike<ArrayLike<{ transcript: string }>>;
@@ -122,14 +113,17 @@ export default function Hero({
 }: HeroProps) {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [resp, setResp] = useState<SearchResponse | null>(null);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [loading, setLoading] = useState(false);
   const [searchNotice, setSearchNotice] = useState<string | null>(null);
   const [suggests, setSuggests] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const acRef = useRef<HTMLDivElement>(null);
   const blurTimeout = useRef<number | null>(null);
-  const suggestionCache = useRef<Map<string, Suggestion[]>>(new Map());
+  const suggestionCache = useRef<Map<string, { results: Suggestion[]; hiddenLiquor: number }>>(
+    new Map(),
+  );
+  const [hiddenLiquor, setHiddenLiquor] = useState(0);
   const [listening, setListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(false);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
@@ -179,24 +173,22 @@ export default function Hero({
         search_term: query,
         preferred_area: activeArea,
       });
-      const response = await fetch("/api/ai/search", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ q: query }),
-      });
-      const data = (await response.json().catch(() => ({}))) as SearchResponse;
-      setResp(response.ok ? data : { ok: false, error: data.error || "Search failed" });
+      // The full results page shows stores, items with prices and add-to-cart, and spelling help.
+      router.push(`/search?q=${encodeURIComponent(query)}`);
     } catch {
-      setResp({ ok: false, error: "Search failed" });
-    } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    setActiveIndex(-1);
+  }, [suggests]);
+
+  useEffect(() => {
     const text = q.trim();
     if (text.length < 2) {
       setSuggests([]);
+      setHiddenLiquor(0);
       setOpen(false);
       return;
     }
@@ -204,8 +196,9 @@ export default function Hero({
     const cacheKey = text.toLowerCase();
     const cached = suggestionCache.current.get(cacheKey);
     if (cached) {
-      setSuggests(cached);
-      setOpen(cached.length > 0);
+      setSuggests(cached.results);
+      setHiddenLiquor(cached.hiddenLiquor);
+      setOpen(cached.results.length > 0 || cached.hiddenLiquor > 0);
       return;
     }
 
@@ -220,9 +213,11 @@ export default function Hero({
         });
         const json = await response.json().catch(() => ({}));
         const results = Array.isArray(json?.results) ? (json.results as Suggestion[]) : [];
-        suggestionCache.current.set(cacheKey, results);
+        const hidden = Number(json?.hiddenLiquor) || 0;
+        suggestionCache.current.set(cacheKey, { results, hiddenLiquor: hidden });
         setSuggests(results);
-        setOpen(results.length > 0);
+        setHiddenLiquor(hidden);
+        setOpen(results.length > 0 || hidden > 0);
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
         setSuggests([]);
@@ -358,86 +353,126 @@ export default function Hero({
                 setOpen(false);
                 void runSearch();
               }}
-              aria-label="AI search with autocomplete"
+              aria-label="Search shops and items"
             >
               <Search aria-hidden className="pointer-events-none h-5 w-5 shrink-0 text-slate-400" />
               <div className="relative h-full flex-1">
                 <Input
                   placeholder="Search kota, groceries, chicken, spaza shops..."
                   value={q}
-                  onFocus={() => suggests.length > 0 && setOpen(true)}
+                  onFocus={() => (suggests.length > 0 || hiddenLiquor > 0) && setOpen(true)}
                   onChange={(event) => setQ(event.target.value)}
                   onBlur={() => {
                     blurTimeout.current = window.setTimeout(() => setOpen(false), 120);
                   }}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape") setOpen(false);
+                    if (event.key === "Escape") {
+                      setOpen(false);
+                      return;
+                    }
+                    if (!open || suggests.length === 0) return;
+                    if (event.key === "ArrowDown") {
+                      event.preventDefault();
+                      setActiveIndex((index) => (index + 1) % suggests.length);
+                    } else if (event.key === "ArrowUp") {
+                      event.preventDefault();
+                      setActiveIndex((index) => (index <= 0 ? suggests.length - 1 : index - 1));
+                    } else if (event.key === "Enter" && activeIndex >= 0) {
+                      const href = suggestionHref(suggests[activeIndex]);
+                      if (href) {
+                        event.preventDefault();
+                        setOpen(false);
+                        router.push(href);
+                      }
+                    }
                   }}
+                  role="combobox"
+                  aria-expanded={open && (suggests.length > 0 || hiddenLiquor > 0)}
+                  aria-controls="hero-search-suggestions"
+                  aria-autocomplete="list"
+                  aria-activedescendant={
+                    activeIndex >= 0 ? `hero-suggestion-${activeIndex}` : undefined
+                  }
                   className="h-full border-0 bg-transparent px-2 text-base text-slate-900 shadow-none placeholder:text-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0"
-                  aria-label="AI search query"
+                  aria-label="Search Lethela"
                 />
-                {open && suggests.length > 0 ? (
+                {open && (suggests.length > 0 || hiddenLiquor > 0) ? (
                   <div
+                    id="hero-search-suggestions"
                     role="listbox"
+                    aria-label="Search suggestions"
                     className="absolute -left-10 right-0 top-full z-40 mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl sm:-right-40"
                     onMouseDown={(event) => event.preventDefault()}
                   >
-                    {suggests.map((suggestion) => {
-                      const href =
-                        suggestion.href ||
-                        (suggestion.kind === "vendor" && suggestion.slug
-                          ? `/vendors/${suggestion.slug}`
-                          : suggestion.slug
-                            ? `/vendors/${suggestion.slug}`
-                            : null);
-
-                      const content = (
-                        <>
+                    {suggests.map((suggestion, index) => {
+                      const href = suggestionHref(suggestion);
+                      const detail =
+                        suggestion.kind === "vendor"
+                          ? "Shop"
+                          : suggestion.kind === "category"
+                            ? "Category"
+                            : suggestion.vendorName || "Item";
+                      return (
+                        <Link
+                          key={`${suggestion.kind}-${suggestion.id}`}
+                          id={`hero-suggestion-${index}`}
+                          role="option"
+                          aria-selected={index === activeIndex}
+                          href={href || `/search?q=${encodeURIComponent(suggestion.title)}`}
+                          className={`flex items-center gap-3 px-3 py-2 ${
+                            index === activeIndex ? "bg-slate-100" : "hover:bg-slate-50"
+                          }`}
+                          onMouseEnter={() => setActiveIndex(index)}
+                          onClick={() => setOpen(false)}
+                        >
                           {suggestion.image ? (
-                            <div className="relative h-8 w-8 overflow-hidden rounded">
+                            <span
+                              className={`relative h-10 w-10 shrink-0 overflow-hidden bg-slate-50 ${
+                                suggestion.kind === "vendor" ? "rounded-full" : "rounded-lg"
+                              }`}
+                            >
                               <Image
                                 alt=""
                                 src={suggestion.image}
                                 fill
-                                sizes="32px"
-                                className="object-cover"
+                                sizes="40px"
+                                className="object-contain p-0.5"
                               />
-                            </div>
+                            </span>
                           ) : (
-                            <div className="h-8 w-8 rounded bg-slate-100" />
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-100">
+                              <Search aria-hidden className="h-4 w-4 text-slate-400" />
+                            </span>
                           )}
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-medium">{suggestion.title}</div>
-                            <div className="truncate text-[11px] text-slate-500">
-                              {suggestion.kind === "vendor"
-                                ? "Vendor"
-                                : `Product${suggestion.vendorName ? ` - ${suggestion.vendorName}` : ""}`}
-                            </div>
-                          </div>
-                          <span className="text-[10px] text-slate-400">
-                            ~{(suggestion.score * 100).toFixed(0)}%
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium text-slate-900">
+                              {suggestion.title}
+                            </span>
+                            <span className="block truncate text-xs text-slate-500">{detail}</span>
                           </span>
-                        </>
-                      );
-
-                      return href ? (
-                        <Link
-                          key={`${suggestion.kind}-${suggestion.id}`}
-                          href={href}
-                          className="flex items-center gap-3 px-3 py-2 hover:bg-slate-50"
-                          onClick={() => setOpen(false)}
-                        >
-                          {content}
+                          {typeof suggestion.priceCents === "number" ? (
+                            <span className="shrink-0 text-sm font-semibold text-slate-900">
+                              {formatZAR(suggestion.priceCents)}
+                            </span>
+                          ) : null}
                         </Link>
-                      ) : (
-                        <div
-                          key={`${suggestion.kind}-${suggestion.id}`}
-                          className="flex items-center gap-3 px-3 py-2 text-slate-700"
-                        >
-                          {content}
-                        </div>
                       );
                     })}
+                    <Link
+                      href={`/search?q=${encodeURIComponent(q.trim())}`}
+                      className="flex items-center gap-2 border-t border-slate-100 px-3 py-3 text-sm font-semibold text-lethela-primary hover:bg-slate-50"
+                      onClick={() => setOpen(false)}
+                    >
+                      <Search aria-hidden className="h-4 w-4" />
+                      <span>
+                        See all results for &ldquo;{q.trim()}&rdquo;
+                        {hiddenLiquor > 0 ? (
+                          <span className="block text-xs font-normal text-slate-500">
+                            Includes 18+ drinks, shown after you confirm your age
+                          </span>
+                        ) : null}
+                      </span>
+                    </Link>
                   </div>
                 ) : null}
               </div>
@@ -518,51 +553,6 @@ export default function Hero({
           {searchNotice ? (
             <p className="mt-4 text-center text-sm text-slate-500">{searchNotice}</p>
           ) : null}
-          {resp ? (
-            <div className="mx-auto mt-6 w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-4 text-left text-sm shadow-sm">
-              <div className="font-medium text-slate-600">Search results</div>
-              {resp.ok && Array.isArray(resp.results) && resp.results.length > 0 ? (
-                <div className="mt-3 grid gap-3">
-                  {resp.results.slice(0, 4).map((result) => {
-                    const href =
-                      result.href || (result.slug ? `/vendors/${result.slug}` : "/search");
-                    return (
-                      <Link
-                        key={`${result.kind}-${result.id}`}
-                        href={href}
-                        className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 transition-colors hover:border-slate-300"
-                      >
-                        <div className="text-sm font-medium text-slate-900">{result.title}</div>
-                        <div className="mt-1 text-xs text-slate-500">
-                          {result.subtitle ||
-                            result.vendor ||
-                            (result.kind === "vendor" ? "Vendor" : "Product")}
-                        </div>
-                        {typeof result.priceCents === "number" ? (
-                          <div className="mt-2 text-xs font-medium text-slate-600">
-                            {formatZAR(result.priceCents)}
-                          </div>
-                        ) : null}
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="mt-2 text-xs text-slate-600">
-                  {resp.error || "No matching options found yet."}
-                </p>
-              )}
-              {resp.ok ? (
-                <Link
-                  href={`/search?q=${encodeURIComponent(q.trim())}`}
-                  className="mt-3 inline-flex text-xs underline"
-                >
-                  View full results
-                </Link>
-              ) : null}
-            </div>
-          ) : null}
-
           <HeroShowcase main={placements.main} side={placements.side} />
         </div>
       </div>

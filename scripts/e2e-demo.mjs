@@ -268,13 +268,13 @@ await scenario(
       throw new Error("Homepage did not render Lethela content.");
     }
     await page.getByPlaceholder(/Search kota, groceries/i).fill("burger");
-    const searchPromise = page.waitForResponse((response) =>
-      response.url().includes("/api/ai/search"),
-    );
+    // Search opens the full results page (stores, items with add-to-cart, spelling help).
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    const searchResponse = await searchPromise;
-    if (!searchResponse.ok()) throw new Error(`Search API returned ${searchResponse.status()}.`);
-    await page.getByText("Search results", { exact: true }).waitFor();
+    await page.waitForURL(/\/search\?q=burger/, { timeout: 30000 });
+    await page.getByRole("heading", { name: "Find food and groceries nearby" }).waitFor();
+    if ((await page.locator("main").innerText()).includes("No shop on Lethela sells")) {
+      throw new Error("Searching for burger found nothing in the demo catalogue.");
+    }
     await gotoStable(page, `${baseUrl}/vendors/hello-tomato`);
     await dismissCookieBanner(page);
     const addButton = page.getByRole("button", { name: /^Add$/ }).first();

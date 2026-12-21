@@ -36,7 +36,7 @@ async function runSearch(rawQuery: string) {
 async function enforceLimit(req: Request) {
   return checkRateLimit({
     key: "public-search",
-    limit: 40,
+    limit: 120,
     windowMs: 60_000,
     headers: req.headers,
   });

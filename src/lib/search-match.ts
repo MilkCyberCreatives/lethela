@@ -165,3 +165,58 @@ export function lexicalScore(tokens: string[], text: string) {
   if (matched < tokens.length) score *= 0.3;
   return score / tokens.length;
 }
+
+/** Words the synonym lists know ("coke", "spirits", "kota"), for spelling correction. */
+export function synonymWords(): string[] {
+  return [...Object.keys(SEARCH_SYNONYMS), ...Object.keys(DRINK_SYNONYMS)];
+}
+
+/** How often each word appears across the given texts (letters only, 3 or more long). */
+export function buildVocabulary(texts: string[]): Map<string, number> {
+  const vocabulary = new Map<string, number>();
+  for (const text of texts) {
+    for (const word of tokenize(text.replace(/[-`'’]/g, ""))) {
+      if (word.length < 3 || /\d/.test(word)) continue;
+      vocabulary.set(word, (vocabulary.get(word) ?? 0) + 1);
+    }
+  }
+  return vocabulary;
+}
+
+/**
+ * Spelling correction for words that match nothing in the catalogue: "cok" becomes "coke",
+ * "blak label" becomes "black label". Only used after a search found nothing, so a word that
+ * starts a known word is completed to it. Returns null when nothing was changed.
+ */
+export function correctTokens(tokens: string[], vocabulary: Map<string, number>): string[] | null {
+  const words = Array.from(vocabulary.keys());
+  let changed = false;
+  const corrected = tokens.map((token) => {
+    if (token.length < 3 || /\d/.test(token) || vocabulary.has(token)) return token;
+    // Still being typed ("heine", "cok"): complete it to the commonest word it starts.
+    const completions = words.filter((word) => word.startsWith(token));
+    if (completions.length > 0) {
+      const completion = completions.sort(
+        (left, right) =>
+          (vocabulary.get(right) ?? 0) - (vocabulary.get(left) ?? 0) || left.length - right.length,
+      )[0];
+      changed = true;
+      return completion;
+    }
+    const max = token.length >= 6 ? 2 : 1;
+    let best: { word: string; distance: number; count: number } | null = null;
+    for (const word of words) {
+      if (word[0] !== token[0] || Math.abs(word.length - token.length) > max) continue;
+      const distance = editDistance(token, word, max);
+      if (distance > max) continue;
+      const count = vocabulary.get(word) ?? 0;
+      if (!best || distance < best.distance || (distance === best.distance && count > best.count)) {
+        best = { word, distance, count };
+      }
+    }
+    if (!best) return token;
+    changed = true;
+    return best.word;
+  });
+  return changed ? corrected : null;
+}
