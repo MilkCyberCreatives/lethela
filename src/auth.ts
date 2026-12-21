@@ -9,7 +9,12 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/server/db";
 import { compare } from "bcryptjs";
 import { z } from "zod";
-import { normalizeOAuthIntent, OAUTH_INTENT_COOKIE, roleForOAuthIntent } from "@/lib/google-auth";
+import {
+  isGoogleEmailVerified,
+  normalizeOAuthIntent,
+  OAUTH_INTENT_COOKIE,
+  roleForOAuthIntent,
+} from "@/lib/google-auth";
 import { VENDOR_STATUS } from "@/lib/vendor-readiness";
 import {
   ACCOUNT_LOCK_ATTEMPTS,
@@ -166,6 +171,11 @@ export const authOptions: NextAuthOptions = {
             clientId: googleClientId,
             clientSecret: googleClientSecret,
             authorization: { params: { prompt: "select_account" } },
+            // Someone who signed up with email and password can later use
+            // "Continue with Google" for the same address. This is only safe
+            // because the signIn callback refuses any Google profile whose
+            // email Google has not verified.
+            allowDangerousEmailAccountLinking: true,
           }),
         ]
       : []),
@@ -284,7 +294,10 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "google" && !isGoogleEmailVerified(profile)) {
+        return "/signin?error=GoogleEmailNotVerified";
+      }
       if (account?.provider === "google" && user.id) {
         const nextRole = isConfiguredOwner(user.email) ? "OWNER" : undefined;
         await prisma.user.update({

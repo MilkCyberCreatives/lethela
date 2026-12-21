@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { safePostLoginPath, type AppRole } from "@/lib/auth-roles";
 import { REGISTRATION_PASSWORD_MIN_LENGTH } from "@/lib/registration-policy";
-import { rememberOAuthIntent } from "@/lib/google-auth";
+import { googleSignInErrorMessage, rememberOAuthIntent } from "@/lib/google-auth";
 
 const NEW_ACCOUNT_LINKS = [
   { href: "/signup", label: "Customer", detail: "Order", Icon: ShoppingBag },
@@ -53,6 +53,8 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
     setMessage(params.get("message") || "");
     const state = params.get("verification");
     setVerification(state === "sent" || state === "success" || state === "invalid" ? state : "");
+    const googleError = googleSignInErrorMessage(params.get("error"));
+    if (googleError) setError(googleError);
   }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
