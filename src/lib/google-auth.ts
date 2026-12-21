@@ -18,6 +18,36 @@ export function isGoogleAuthEnabled(): boolean {
   return Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim());
 }
 
+/**
+ * Google marks whether it has confirmed the person owns the address. Linking a
+ * Google sign-in to an existing Lethela account is only safe when it has.
+ */
+export function isGoogleEmailVerified(profile: unknown): boolean {
+  if (!profile || typeof profile !== "object") return false;
+  const value = (profile as { email_verified?: unknown }).email_verified;
+  return value === true || value === "true";
+}
+
+/** Plain-language messages for the errors a Google sign-in can come back with. */
+export function googleSignInErrorMessage(code: string | null | undefined): string | null {
+  switch (code) {
+    case "GoogleEmailNotVerified":
+      return "Google has not confirmed that email address yet. Verify it with Google, or sign in with your email and password.";
+    case "OAuthAccountNotLinked":
+      return "That email already has a Lethela account. Sign in with your email and password.";
+    case "AccessDenied":
+      return "Google sign-in was cancelled or not allowed. Try again, or use your email and password.";
+    case "OAuthSignin":
+    case "OAuthCallback":
+    case "OAuthCallbackError":
+    case "Callback":
+    case "Configuration":
+      return "Google sign-in is not working right now. Use your email and password, or try again later.";
+    default:
+      return null;
+  }
+}
+
 export function normalizeOAuthIntent(value: string | null | undefined): OAuthIntent {
   return value === "vendor" || value === "rider" ? value : "customer";
 }
