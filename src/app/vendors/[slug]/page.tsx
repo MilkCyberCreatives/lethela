@@ -204,7 +204,13 @@ export default async function VendorProfilePage({ params }: PageProps) {
 
   const vendorSchema = {
     "@context": "https://schema.org",
-    "@type": "FoodEstablishment",
+    // The closest schema.org type, so Google lists the store correctly.
+    "@type":
+      /liquor|tavern|bottle/i.test(storeType ?? "") || isAlcoholVendor
+        ? "LiquorStore"
+        : /grocer|spaza|supermarket|butcher/i.test(storeType ?? "")
+          ? "GroceryStore"
+          : "FoodEstablishment",
     name: vendor.name,
     url: vendorUrl,
     image: absoluteUrl(imageUrl),
