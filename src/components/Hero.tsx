@@ -500,7 +500,7 @@ export default function Hero({
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 px-4 py-3 text-sm">
               <MapPin aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
-              <span className="min-w-0 flex-1 basis-[calc(100%-1.75rem)] truncate text-slate-600 sm:basis-0">
+              <span className="min-w-0 flex-1 basis-[calc(100%-1.75rem)] break-words text-slate-600 sm:basis-0">
                 {activeArea ? (
                   <>
                     Delivering to{" "}
