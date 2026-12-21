@@ -9,6 +9,7 @@ import {
 } from "@/lib/password-reset";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { NormalizedEmailSchema } from "@/lib/identity";
+import { logError } from "@/lib/logger";
 
 const BodySchema = z.object({
   email: NormalizedEmailSchema,
@@ -92,7 +93,12 @@ export async function POST(req: NextRequest) {
       resetUrl,
     });
   } catch (error) {
-    console.error("[forgot-password] reset email failed", error);
+    // The answer below stays the same so it never reveals which emails have accounts, but the
+    // failure is logged with Resend's reason so admins can see why resets are not arriving.
+    logError("[forgot-password] reset email failed", {
+      userId: user.id,
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 
   return NextResponse.json({

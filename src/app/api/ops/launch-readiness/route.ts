@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-auth";
 import { getCatalogMode } from "@/lib/catalog-runtime";
 import { isEmailVerificationRequired } from "@/lib/email-verification";
-import { hasEmailChannel, hasWhatsAppChannel } from "@/lib/notification-channels";
+import { checkSenderDomain } from "@/lib/email-health";
+import {
+  hasEmailChannel,
+  hasWhatsAppChannel,
+  notificationEmailFrom,
+} from "@/lib/notification-channels";
 import { withQueryTimeout } from "@/lib/query-timeout";
 import { hasWebPushConfig } from "@/lib/web-push";
 import { hasPrivateStorageConfig, hasStorageConfig, storageProvider } from "@/server/supabase";
@@ -133,6 +138,16 @@ export async function GET(req: NextRequest) {
   const publicMode = mode === "public";
   const publicSeverity = publicMode ? "required" : "recommended";
   const privateStorageConfigured = hasPrivateStorageConfig();
+  // Both senders are checked: password resets can use a different address from notifications.
+  const senders = [
+    ...new Set(
+      [process.env.PASSWORD_RESET_EMAIL_FROM, notificationEmailFrom()]
+        .map((value) => value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ];
+  const senderChecks = await Promise.all(senders.map((from) => checkSenderDomain(from)));
+  const sendersVerified = senderChecks.length > 0 && senderChecks.every((c) => c.dkimPublished);
 
   const checks = [
     item(
@@ -237,6 +252,13 @@ export async function GET(req: NextRequest) {
       "Applicant email notifications",
       hasEmailChannel(),
       "Resend API key and verified sender email",
+    ),
+    item(
+      "Email sender domain published",
+      sendersVerified,
+      senderChecks.length
+        ? senderChecks.map((check) => check.detail).join("; ")
+        : "No sender address configured (PASSWORD_RESET_EMAIL_FROM or ADMIN_NOTIFICATION_EMAIL_FROM)",
     ),
     item(
       "Email verification rollout",
