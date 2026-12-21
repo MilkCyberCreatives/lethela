@@ -104,6 +104,19 @@ export function knownAreaAt(point: LatLng) {
   return best ? { suburb: best.area.label, city: best.area.city } : null;
 }
 
+/** The centre of a known area named exactly like the given place ("Klipfontein View"), if any. */
+export function knownAreaPoint(...names: Array<string | null | undefined>): LatLng | null {
+  for (const name of names) {
+    const key = String(name || "")
+      .toLowerCase()
+      .trim();
+    if (!key) continue;
+    const area = FALLBACK_AREAS.find((entry) => entry.key === key);
+    if (area) return area.point;
+  }
+  return null;
+}
+
 function normalize(value: string) {
   return value.toLowerCase().trim();
 }

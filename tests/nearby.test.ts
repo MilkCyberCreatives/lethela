@@ -22,6 +22,17 @@ test("shops sort nearest first and out-of-reach shops drop out", () => {
   assert.equal(inReach[2].km, null);
 });
 
+test("a shop placed only by its area still filters, but shows no distance", () => {
+  const areaOnly = [{ id: "area", lat: -26.0345, lng: 28.1565, locationIsApproximate: true }];
+  const near = rankShopsByDistance(areaOnly, customer, 10);
+  assert.equal(near.inReach.length, 1);
+  assert.equal(near.inReach[0].km, null);
+  assert.ok((near.inReach[0].sortKm ?? 99) < 1);
+  const soweto = rankShopsByDistance(areaOnly, { lat: -26.2485, lng: 27.854 }, 10);
+  assert.equal(soweto.inReach.length, 0);
+  assert.equal(soweto.outOfReach, 1);
+});
+
 test("without a customer location every shop stays, in the original order", () => {
   const { inReach, outOfReach } = rankShopsByDistance(shops, null, 10);
   assert.deepEqual(
@@ -58,4 +69,10 @@ test("home page fits the shop list to the customer's location", () => {
     page,
     /<NearbyStoreRail vendors=\{vendors\} maxKm=\{MAX_LAUNCH_DELIVERY_DISTANCE_KM\} \/>/,
   );
+});
+
+test("a store without a pin is placed at the centre of its known area", async () => {
+  const { knownAreaPoint } = await import("../src/lib/geo");
+  assert.deepEqual(knownAreaPoint(null, "Klipfontein View"), { lat: -25.9581, lng: 28.1452 });
+  assert.equal(knownAreaPoint("Nowhere"), null);
 });

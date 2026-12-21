@@ -21,9 +21,10 @@ export function roadKmEstimate(a: Point, b: Point) {
   return straightLineKm(a, b) * ROAD_FACTOR;
 }
 
-type Located = { lat?: number | null; lng?: number | null };
+type Located = { lat?: number | null; lng?: number | null; locationIsApproximate?: boolean };
 
-export type RankedShop<T> = { shop: T; km: number | null };
+// km is null when it cannot be shown: no position at all, or only the area's centre.
+export type RankedShop<T> = { shop: T; km: number | null; sortKm: number | null };
 
 /**
  * Shops within reach of the customer, nearest first. Shops without a map position cannot be
@@ -34,21 +35,23 @@ export function rankShopsByDistance<T extends Located>(
   customer: Point | null,
   maxKm: number,
 ): { inReach: RankedShop<T>[]; outOfReach: number } {
-  if (!customer) return { inReach: shops.map((shop) => ({ shop, km: null })), outOfReach: 0 };
+  if (!customer) {
+    return { inReach: shops.map((shop) => ({ shop, km: null, sortKm: null })), outOfReach: 0 };
+  }
 
   const measured: RankedShop<T>[] = [];
   const unmeasured: RankedShop<T>[] = [];
   let outOfReach = 0;
   for (const shop of shops) {
     if (typeof shop.lat !== "number" || typeof shop.lng !== "number") {
-      unmeasured.push({ shop, km: null });
+      unmeasured.push({ shop, km: null, sortKm: null });
       continue;
     }
     const km = roadKmEstimate(customer, { lat: shop.lat, lng: shop.lng });
     if (km > maxKm) outOfReach += 1;
-    else measured.push({ shop, km });
+    else measured.push({ shop, km: shop.locationIsApproximate ? null : km, sortKm: km });
   }
-  measured.sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
+  measured.sort((a, b) => (a.sortKm ?? 0) - (b.sortKm ?? 0));
   return { inReach: [...measured, ...unmeasured], outOfReach };
 }
 

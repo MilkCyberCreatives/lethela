@@ -1,5 +1,6 @@
 import type { Vendor } from "@/types";
 import { isPublicReadyVendor } from "@/lib/vendor-readiness";
+import { knownAreaPoint } from "@/lib/geo";
 import { isStoreOpenNow, type StoreHour } from "@/lib/store-availability";
 
 type PublicVendorSource = {
@@ -204,12 +205,21 @@ export function buildPublicVendorCard(
     distanceKm: source.distanceKm ?? undefined,
     baseEtaMin: baseEtaMin ?? undefined,
     // About 10 m of precision is plenty to sort shops; the full address is on the store page.
-    lat: roundCoordinate(source.latitude),
-    lng: roundCoordinate(source.longitude),
+    ...storeCoordinates(source),
   };
 }
 
 const DEFAULT_CARD_DELIVERY_FEE_CENTS = 1000;
+
+function storeCoordinates(source: PublicVendorSource) {
+  const lat = roundCoordinate(source.latitude);
+  const lng = roundCoordinate(source.longitude);
+  if (lat !== null && lng !== null) return { lat, lng, locationIsApproximate: false };
+  const area = knownAreaPoint(source.township, source.suburb, source.sectionArea);
+  return area
+    ? { lat: area.lat, lng: area.lng, locationIsApproximate: true }
+    : { lat: null, lng: null, locationIsApproximate: false };
+}
 
 function roundCoordinate(value: number | null | undefined) {
   return typeof value === "number" && Number.isFinite(value) && value !== 0
