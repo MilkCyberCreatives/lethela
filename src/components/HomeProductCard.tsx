@@ -15,11 +15,59 @@ type ProductVendor = ProductLite["vendor"] & {
   city?: string | null;
 };
 
-export default function HomeProductCard({ product }: { product: ProductLite }) {
+/** Adds a home/feed product to the cart and records the same analytics events everywhere. */
+export function useAddProductToCart(product: ProductLite) {
   const add = useCart((state) => state.add);
   const vendor = product.vendor as ProductVendor;
   const vendorId = vendor?.id || "unknown-vendor";
   const vendorSlug = vendor?.slug || "unknown-vendor";
+  return () => {
+    add(
+      {
+        itemId: product.id,
+        vendorId,
+        vendorSlug,
+        deliveryFeeCents: vendor?.deliveryFee ?? null,
+        name: product.name,
+        priceCents: product.priceCents,
+        wasPriceCents: product.wasPriceCents ?? null,
+        image: product.image || undefined,
+        isAlcohol: Boolean(product.isAlcohol),
+      },
+      1,
+    );
+    void trackVisitorEvent({
+      type: "product_add",
+      productId: product.id,
+      vendorId,
+      vendorSlug,
+      meta: {
+        name: product.name,
+        category: product.category || null,
+        vendorName: vendor?.name || null,
+      },
+    });
+    pushEcommerceEvent("add_to_cart", {
+      currency: "ZAR",
+      value: product.priceCents / 100,
+      items: [
+        {
+          item_id: product.id,
+          item_name: product.name,
+          item_brand: vendor?.name || undefined,
+          item_category: product.category || undefined,
+          item_variant: vendor?.slug || undefined,
+          price: product.priceCents / 100,
+          quantity: 1,
+        },
+      ],
+    });
+  };
+}
+
+export default function HomeProductCard({ product }: { product: ProductLite }) {
+  const addToCart = useAddProductToCart(product);
+  const vendor = product.vendor as ProductVendor;
   const area = vendor?.township || vendor?.suburb || vendor?.city || "Nearby";
 
   return (
@@ -61,48 +109,7 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
 
         <Button
           className="press mt-4 min-h-11 w-full rounded-md bg-lethela-primary text-sm font-semibold text-white hover:opacity-95"
-          onClick={() => {
-            add(
-              {
-                itemId: product.id,
-                vendorId,
-                vendorSlug,
-                deliveryFeeCents: vendor?.deliveryFee ?? null,
-                name: product.name,
-                priceCents: product.priceCents,
-                wasPriceCents: product.wasPriceCents ?? null,
-                image: product.image || undefined,
-                isAlcohol: Boolean(product.isAlcohol),
-              },
-              1,
-            );
-            void trackVisitorEvent({
-              type: "product_add",
-              productId: product.id,
-              vendorId,
-              vendorSlug,
-              meta: {
-                name: product.name,
-                category: product.category || null,
-                vendorName: vendor?.name || null,
-              },
-            });
-            pushEcommerceEvent("add_to_cart", {
-              currency: "ZAR",
-              value: product.priceCents / 100,
-              items: [
-                {
-                  item_id: product.id,
-                  item_name: product.name,
-                  item_brand: vendor?.name || undefined,
-                  item_category: product.category || undefined,
-                  item_variant: vendor?.slug || undefined,
-                  price: product.priceCents / 100,
-                  quantity: 1,
-                },
-              ],
-            });
-          }}
+          onClick={addToCart}
         >
           Add
         </Button>

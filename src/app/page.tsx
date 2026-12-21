@@ -19,13 +19,13 @@ import Image from "next/image";
 import Link from "next/link";
 import BringLethelaForm from "@/components/BringLethelaForm";
 import CategoryCarousel from "@/components/CategoryCarousel";
+import FeedProductTile from "@/components/feed/FeedProductTile";
+import FeedStoreCard from "@/components/feed/FeedStoreCard";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
-import HomeProductCard from "@/components/HomeProductCard";
 import MainHeader from "@/components/MainHeader";
 import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
-import VendorCard from "@/components/VendorCard";
 import { countLicensedLiquorItems, getHomeProducts, getHomeVendors } from "@/lib/home-data";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
@@ -114,12 +114,12 @@ export default async function HomePage() {
   });
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={homeWebPageSchema} />
       <MainHeader />
 
       <div className="home-first-screen flex flex-col">
-        <div className="flex flex-1 flex-col">
+        <div className="flex flex-1 flex-col bg-lethela-secondary text-white">
           <Hero
             initialArea={address}
             launchStatus={launchStatus}
@@ -129,13 +129,15 @@ export default async function HomePage() {
           {/* Owner, 18 Dec 2026: Featured categories must be in view the moment the page opens, so
           the hero fills the first screen and the categories sit at its base. */}
         </div>
-        <section className="container pb-6 pt-6 md:pt-8">
+        <section className="container pb-2 pt-5 md:pt-6">
           <CategoryCarousel />
         </section>
       </div>
 
+      {/* The feed reads like a delivery app: light, stores first, then swipeable rows of items. */}
       {hasMarketplaceItems ? (
-        <>
+        <div className="pb-6">
+          <StoreRail title="Stores near you" vendors={vendors} />
           {specialProducts.length > 0 ? (
             <ProductRail
               title="On special now"
@@ -160,18 +162,18 @@ export default async function HomePage() {
             subtitle="Bread, milk, eggs, snacks and daily basics."
             products={groceryProducts}
           />
-          <VendorRail title="Vendors near you" vendors={vendors} />
           <ProductRail title="More local favourites" products={recentProducts} />
-        </>
-      ) : (
-        <MarketplaceEmptyState area="Klipfontein View" />
-      )}
+        </div>
+      ) : null}
 
-      <HowItWorksStrip />
-      {liquorCount > 0 ? <LiquorSection itemCount={liquorCount} /> : null}
-      <BringLethelaForm />
-      <PromoteYourBusiness />
-      <Footer />
+      <div className="bg-lethela-secondary pt-4 text-white">
+        {hasMarketplaceItems ? null : <MarketplaceEmptyState area="Klipfontein View" />}
+        <HowItWorksStrip />
+        {liquorCount > 0 ? <LiquorSection itemCount={liquorCount} /> : null}
+        <BringLethelaForm />
+        <PromoteYourBusiness />
+        <Footer />
+      </div>
     </main>
   );
 }
@@ -190,44 +192,52 @@ function ProductRail({
   if (products.length === 0) return null;
 
   return (
-    <section className="container py-8">
-      <SectionHeader title={title} href={href} />
-      {subtitle ? <p className="-mt-3 mb-5 text-sm text-white/62">{subtitle}</p> : null}
-      <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[82%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:grid-flow-row sm:auto-cols-auto sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+    <section className="container border-t border-slate-100 py-6 first:border-t-0">
+      <SectionHeader title={title} subtitle={subtitle} href={href} />
+      <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[44%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 sm:auto-cols-[28%] sm:gap-4 md:mx-0 md:scroll-px-0 md:px-0 lg:auto-cols-[calc((100%-4rem)/5)] xl:auto-cols-[calc((100%-5rem)/6)]">
         {products.map((product) => (
-          <HomeProductCard key={product.id} product={product} />
+          <FeedProductTile key={product.id} product={product} />
         ))}
       </div>
     </section>
   );
 }
 
-function VendorRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
+function StoreRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
   if (vendors.length === 0) return null;
 
   return (
-    <section id="vendors-near-you" className="container py-8">
+    <section id="vendors-near-you" className="container py-6">
       <SectionHeader title={title} href="/search" />
-      <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[88%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mx-0 md:scroll-px-0 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
+      <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[85%] gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 sm:auto-cols-[45%] md:mx-0 md:scroll-px-0 md:px-0 lg:auto-cols-[calc((100%-3rem)/4)]">
         {vendors.map((vendor) => (
-          <VendorCard key={vendor.id} v={vendor} />
+          <FeedStoreCard key={vendor.id} v={vendor} />
         ))}
       </div>
     </section>
   );
 }
 
-function SectionHeader({ title, href }: { title: string; href: string }) {
+function SectionHeader({
+  title,
+  subtitle,
+  href,
+}: {
+  title: string;
+  subtitle?: string;
+  href: string;
+}) {
   return (
-    <div className="mb-5 flex items-start justify-between gap-3 sm:items-end sm:gap-4">
+    <div className="mb-4 flex items-center justify-between gap-3 sm:gap-4">
       <div className="min-w-0">
-        <h2 className="text-xl font-semibold leading-tight sm:text-2xl">{title}</h2>
+        <h2 className="text-xl font-bold leading-tight text-slate-900 sm:text-2xl">{title}</h2>
+        {subtitle ? <p className="mt-1 text-sm text-slate-500">{subtitle}</p> : null}
       </div>
       <Link
         href={href}
-        className="inline-flex min-h-11 shrink-0 items-center rounded-md border border-white/15 px-3 py-2 text-sm font-semibold text-white/80 transition hover:border-lethela-primary hover:text-lethela-primary"
+        className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-900 transition hover:bg-slate-200"
       >
-        Browse all
+        See all
       </Link>
     </div>
   );

@@ -23,46 +23,48 @@ const CATEGORIES = [
   { label: "Liquor", category: "Liquor", icon: Martini, badge: "18+" },
 ];
 
+// Delivery-app category strip: round icons with a label, one swipeable row on phones.
 export default function CategoryCarousel() {
   return (
-    <section id="popular-categories">
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold">Featured categories</h2>
-        </div>
+    <section id="popular-categories" aria-labelledby="popular-categories-title">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id="popular-categories-title" className="text-xl font-bold text-slate-900 sm:text-2xl">
+          Featured categories
+        </h2>
         <Link
           href="/categories"
-          className="inline-flex items-center text-sm font-semibold text-white/75 transition hover:text-lethela-primary"
+          className="inline-flex min-h-11 items-center rounded-full bg-slate-100 px-4 text-sm font-semibold text-slate-900 transition hover:bg-slate-200"
         >
-          View all categories
-          <ArrowRight className="ml-2 h-4 w-4" />
+          See all
+          <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+      <ul className="no-scrollbar -mx-4 flex snap-x gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:justify-between">
         {CATEGORIES.map((item) => {
           const Icon = item.icon;
           return (
-            <Link
-              key={item.label}
-              href={`/categories/${categoryToSlug(item.category)}`}
-              className="group min-h-[78px] rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3 transition duration-150 hover:border-lethela-primary/60 hover:bg-white/[0.07]"
-            >
-              <span className="mx-auto grid h-9 w-9 place-items-center rounded-full bg-lethela-primary text-white">
-                <Icon className="h-5 w-5" aria-hidden strokeWidth={2} />
-              </span>
-              <span className="mt-2 flex h-5 items-center justify-center gap-1 text-center text-xs font-semibold">
-                {item.label}
-                {item.badge ? (
-                  <span className="rounded-full border border-lethela-primary/40 bg-lethela-primary px-1.5 text-[10px] font-semibold leading-4 text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
-              </span>
-            </Link>
+            <li key={item.label} className="shrink-0 snap-start">
+              <Link
+                href={`/categories/${categoryToSlug(item.category)}`}
+                className="group flex w-[4.75rem] flex-col items-center gap-1.5 rounded-xl py-2 text-slate-900 transition hover:bg-slate-50 sm:w-[5.5rem]"
+              >
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-lethela-primary/[0.08] text-lethela-primary transition group-hover:bg-lethela-primary group-hover:text-white sm:h-16 sm:w-16">
+                  <Icon className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden strokeWidth={2} />
+                </span>
+                <span className="flex items-center gap-1 text-center text-xs font-semibold sm:text-sm">
+                  {item.label}
+                  {item.badge ? (
+                    <span className="rounded-full bg-slate-900 px-1.5 text-[10px] font-semibold leading-4 text-white">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </span>
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }
