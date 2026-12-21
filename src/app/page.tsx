@@ -72,7 +72,7 @@ const homeWebPageSchema = {
 };
 
 const groceryCategories = new Set(["Groceries", "Drinks", "Snacks"]);
-const defaultArea = "Klipfontein View, Midrand 1685";
+const defaultArea = "Klipfontein View, Midrand";
 
 export default async function HomePage() {
   // Keep the public homepage eligible for ISR and Vercel's edge cache. Hero
