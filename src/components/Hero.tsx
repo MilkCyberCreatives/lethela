@@ -4,16 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Bike,
-  Clock,
-  MapPin,
-  Mic,
-  Navigation,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, MapPin, Mic, Navigation, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import campaignHeroImage from "../../public/ads/lethela-house-campaign.webp";
 import { Button } from "@/components/ui/button";
@@ -112,15 +103,6 @@ type HeroProps = {
   launchStatus?: MarketplaceLaunchStatus;
   spotlight?: HeroSpotlight | null;
 };
-
-// One tap from the hero to what people order most in the kasi.
-const QUICK_PICKS = [
-  { label: "KoTa", href: "/categories/kota" },
-  { label: "Chicken", href: "/categories/chicken" },
-  { label: "Groceries", href: "/categories/groceries" },
-  { label: "Cold drinks", href: "/categories/drinks" },
-  { label: "Snacks", href: "/categories/snacks" },
-];
 
 const fallbackLaunchStatus: MarketplaceLaunchStatus = {
   phase: "PRE_LAUNCH",
@@ -346,77 +328,38 @@ export default function Hero({
     }
   }
 
-  const [headlineLead, launchAccent] = splitHeadline(launchStatus.headline);
-  // A concrete promise sells better than "fast": when a store is open now, the headline gives its
-  // real delivery time. Nothing here is claimed that the live data does not show.
+  // Everything here comes from live data: the open store, its delivery time and the area.
   const spotlightOpen = useOpenNow(spotlight ?? { isOpen: false });
   const liveEta =
     spotlight && spotlightOpen && spotlight.eta ? spotlight.eta.replace("-", "–") : null;
-  const headlineAccent = liveEta ? `at your door in ${liveEta}.` : launchAccent;
-  const eyebrow =
-    spotlight && spotlightOpen && spotlight.area
-      ? `Open now in ${spotlight.area}`
-      : launchStatus.eyebrow;
+  const area = spotlight?.area || "Klipfontein View";
 
   return (
-    // No `overflow-hidden` here: the image and gradient are
-    // bounded to the section box, and clipping the section would cut off the
-    // search autocomplete where it floats past the hero edge.
-    <section className="relative flex flex-1 items-center bg-white text-slate-900">
-      {/* White hero: the photo sits in a rounded panel on the right from tablets up, and is
-      left out on phones so the categories stay in view on the first screen. */}
-      <div className="pointer-events-none absolute inset-y-6 right-4 z-0 hidden w-[44%] overflow-hidden rounded-3xl md:block lg:inset-y-8 xl:right-[max(1rem,calc((100vw-80rem)/2))]">
-        <Image
-          src={campaignHeroImage}
-          alt="A Lethela rider presenting a branded delivery box filled with local favourites"
-          fill
-          preload
-          sizes="(min-width:768px) 44vw, 1px"
-          quality={72}
-          className="object-cover object-[70%_center]"
-        />
-      </div>
-
-      <div className="relative z-10 container w-full py-8 md:py-12">
-        <div className="flex max-w-[46rem] flex-col items-start text-left md:max-w-[52%]">
-          <p className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
-            <span aria-hidden="true" className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            {eyebrow}
-          </p>
-          <h1 className="mt-4 text-[2.4rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl md:text-[3.5rem] lg:text-[4.25rem]">
-            {headlineLead}
-            {headlineAccent ? (
-              <>
-                <br />
-                <span className="relative inline-block text-lethela-primary">
-                  {headlineAccent}
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 300 14"
-                    preserveAspectRatio="none"
-                    className="hero-underline absolute -bottom-2 left-0 h-3 w-full md:-bottom-3 md:h-4"
-                  >
-                    <path
-                      d="M3 10 C 70 3, 170 1, 297 7"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-              </>
+    // No `overflow-hidden` here: clipping the section would cut off the search autocomplete.
+    <section className="relative bg-white text-slate-900" aria-labelledby="home-hero-title">
+      <div className="container w-full pb-2 pt-5 md:pt-8">
+        <div className="flex w-full flex-col items-start">
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h1
+              id="home-hero-title"
+              className="text-[1.75rem] font-bold leading-tight tracking-[-0.02em] sm:text-[2.25rem]"
+            >
+              What can we bring you in {area}?
+            </h1>
+            {spotlight && spotlightOpen ? (
+              <Link
+                href={`/vendors/${spotlight.slug}`}
+                className="inline-flex min-h-9 items-center gap-2 rounded-full bg-emerald-50 px-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
+              >
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
+                {spotlight.name} is open
+              </Link>
             ) : null}
-          </h1>
-          <p className="mt-5 max-w-md text-[15px] leading-6 text-slate-600 md:mt-7 md:text-lg md:leading-8">
-            {launchStatus.description}
-          </p>
+          </div>
+          <p className="sr-only">{launchStatus.description}</p>
 
           <div
-            className="relative z-40 mt-6 w-full max-w-xl md:mt-9 rounded-2xl bg-white text-slate-900 shadow-[0_12px_40px_-12px_rgba(15,23,42,0.25)] ring-1 ring-slate-200"
+            className="relative z-40 mt-4 w-full max-w-3xl rounded-2xl bg-white text-slate-900 shadow-[0_6px_24px_-10px_rgba(15,23,42,0.28)] ring-1 ring-slate-200"
             ref={acRef}
           >
             <form
@@ -566,45 +509,12 @@ export default function Hero({
               </span>
             </div>
           </div>
-          <nav
-            aria-label="Popular right now"
-            className="mt-4 flex w-full max-w-xl flex-wrap items-center gap-2"
-          >
-            <span className="text-sm font-medium text-slate-500">Popular:</span>
-            {QUICK_PICKS.map((pick) => (
-              <Link
-                key={pick.href}
-                href={pick.href}
-                className="inline-flex min-h-9 items-center rounded-full border border-slate-200 bg-white px-3.5 text-sm font-semibold text-slate-800 transition hover:border-lethela-primary hover:text-lethela-primary"
-              >
-                {pick.label}
-              </Link>
-            ))}
-          </nav>
-
-          <ul className="mt-6 hidden w-full max-w-xl gap-x-6 gap-y-2.5 text-sm text-slate-700 sm:grid sm:grid-cols-3">
-            {liveEta ? (
-              <li className="flex items-center gap-2">
-                <Clock aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
-                <span>
-                  <strong className="font-semibold text-slate-900">{liveEta}</strong> to your door
-                </span>
-              </li>
-            ) : null}
-            <li className="flex items-center gap-2">
-              <Bike aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
-              <span>Local riders keep every tip</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <ShieldCheck aria-hidden className="h-4 w-4 shrink-0 text-lethela-primary" />
-              <span>Secure online payment</span>
-            </li>
-          </ul>
           {showLocationPicker ? (
             <div className="mt-3 w-full">
               <LocationPicker
-                onSaved={(savedSuburb) => {
-                  setLocationNotice(`Showing options for ${savedSuburb}.`);
+                onSaved={(savedSuburb, note) => {
+                  setActiveArea(savedSuburb);
+                  setLocationNotice(note);
                   setShowLocationPicker(false);
                 }}
               />
@@ -661,54 +571,119 @@ export default function Hero({
               ) : null}
             </div>
           ) : null}
+
+          <ShopWindow spotlight={spotlight} open={spotlightOpen} eta={liveEta} />
         </div>
       </div>
-      {spotlight ? <SpotlightCard vendor={spotlight} /> : null}
     </section>
   );
 }
 
-// "Township favourites, delivered fast." -> the part after the comma gets the red accent.
-function splitHeadline(headline: string): [string, string | null] {
-  const index = headline.indexOf(",");
-  if (index < 0) return [headline, null];
-  return [headline.slice(0, index + 1), headline.slice(index + 1).trim()];
-}
+type WindowCard = { href: string; title: string; line: string; tone: string };
 
-// A real store that customers can open right now, floating over the photo on large screens.
-function SpotlightCard({ vendor }: { vendor: HeroSpotlight }) {
-  const isOpen = useOpenNow(vendor);
-  const storeType = vendor.storeType && vendor.storeType !== "Other" ? vendor.storeType : null;
-  const subtitle = [storeType, vendor.area].filter(Boolean).join(" · ");
+// The shop window: one swipeable row the way a delivery app opens. The first card is the store
+// that is open now, on the Lethela rider photo; the rest send people to what they can order
+// today. Every card links to something real.
+function ShopWindow({
+  spotlight,
+  open,
+  eta,
+}: {
+  spotlight: HeroSpotlight | null;
+  open: boolean;
+  eta: string | null;
+}) {
+  const lead = spotlight
+    ? {
+        href: `/vendors/${spotlight.slug}`,
+        title: spotlight.name,
+        line: open
+          ? eta
+            ? `Open now and at your door in ${eta}`
+            : "Open now"
+          : "Closed right now. Browse and order when it opens.",
+        action: `Order from ${spotlight.name}`,
+      }
+    : {
+        href: "#vendors-near-you",
+        title: "Shops near you",
+        line: "Local shops, delivered by riders from your area",
+        action: "See shops",
+      };
+  const cards: WindowCard[] = [
+    {
+      href: "/categories/liquor",
+      title: "Cold drinks, 18+",
+      line: "Beer, cider and spirits from a licensed store. ID checked at the door.",
+      tone: "bg-lethela-secondary text-white",
+    },
+    {
+      href: "/categories/groceries",
+      title: "Snacks and groceries",
+      line: "Chips, cooldrinks and daily basics without the trip to the shop.",
+      tone: "bg-[#FCE8EA] text-slate-900",
+    },
+    {
+      href: "/rider",
+      title: "Ride with Lethela",
+      line: "Deliver in your own area and keep every tip.",
+      tone: "bg-slate-100 text-slate-900",
+    },
+  ];
+
   return (
-    <Link
-      href={`/vendors/${vendor.slug}`}
-      className="hero-spotlight group absolute bottom-12 right-10 z-20 hidden w-80 items-center gap-4 rounded-2xl border border-slate-200 bg-white/95 p-4 text-slate-900 shadow-xl backdrop-blur-md transition-colors hover:bg-white lg:flex xl:right-[max(2rem,calc((100vw-80rem)/2))]"
-    >
-      <span className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-white text-lg font-bold text-lethela-primary ring-1 ring-slate-200">
-        {vendor.logo ? (
-          <Image src={vendor.logo} alt="" fill sizes="56px" className="object-contain p-1.5" />
-        ) : (
-          vendor.name.trim().charAt(0).toUpperCase()
-        )}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-          Featured store
+    <div className="no-scrollbar -mx-4 mt-5 flex w-[calc(100%+2rem)] snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mx-0 md:w-full md:scroll-px-0 md:px-0">
+      <Link
+        href={lead.href}
+        className="group relative flex h-48 w-[86%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-3xl bg-lethela-secondary p-5 text-white sm:h-56 sm:w-[62%] lg:w-[48%]"
+      >
+        <Image
+          src={campaignHeroImage}
+          alt="A Lethela rider presenting a branded delivery box filled with local favourites"
+          fill
+          preload
+          sizes="(min-width:1024px) 48vw, (min-width:640px) 62vw, 86vw"
+          quality={70}
+          className="object-cover object-[70%_30%] transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#080B27] via-[#080B27]/55 to-transparent"
+        />
+        <span className="relative flex items-center gap-3">
+          {spotlight?.logo ? (
+            <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-white">
+              <Image src={spotlight.logo} alt="" fill sizes="44px" className="object-contain p-1" />
+            </span>
+          ) : null}
+          <span className="min-w-0">
+            <span className="block truncate text-xl font-bold sm:text-2xl">{lead.title}</span>
+            <span className="mt-0.5 flex items-center gap-2 text-sm text-white/85">
+              {spotlight ? (
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 shrink-0 rounded-full ${open ? "bg-emerald-400" : "bg-white/40"}`}
+                />
+              ) : null}
+              {lead.line}
+            </span>
+          </span>
         </span>
-        <span className="mt-0.5 block truncate text-base font-semibold">{vendor.name}</span>
-        <span className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-          <span
-            aria-hidden
-            className={`h-1.5 w-1.5 rounded-full ${isOpen ? "bg-emerald-500" : "bg-slate-300"}`}
-          />
-          {[isOpen ? "Open now" : "Closed", vendor.eta || subtitle].filter(Boolean).join(" · ")}
+        <span className="relative mt-4 inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-slate-900">
+          {lead.action}
+          <ArrowRight aria-hidden className="h-4 w-4 text-lethela-primary" />
         </span>
-      </span>
-      <ArrowRight
-        aria-hidden
-        className="h-4 w-4 shrink-0 text-lethela-primary transition-transform group-hover:translate-x-1"
-      />
-    </Link>
+      </Link>
+      {cards.map((card) => (
+        <Link
+          key={card.href}
+          href={card.href}
+          className={`flex h-48 w-[70%] shrink-0 snap-start flex-col justify-between rounded-3xl p-5 sm:h-56 sm:w-[40%] lg:w-[calc((52%-1.5rem)/3)] ${card.tone}`}
+        >
+          <span className="text-lg font-bold leading-snug">{card.title}</span>
+          <span className="text-sm leading-6 opacity-80">{card.line}</span>
+        </Link>
+      ))}
+    </div>
   );
 }

@@ -13,6 +13,8 @@ type KnownArea = {
   label: string;
   city: string;
   point: LatLng;
+  /** How far from the centre a position still counts as this area, for naming it. */
+  radiusKm?: number;
 };
 
 const FALLBACK_AREAS: KnownArea[] = [
@@ -21,16 +23,35 @@ const FALLBACK_AREAS: KnownArea[] = [
     label: "Klipfontein View",
     city: "Midrand",
     point: { lat: -25.9581, lng: 28.1452 },
+    radiusKm: 2.5,
   },
-  { key: "midrand", label: "Midrand", city: "Midrand", point: { lat: -25.9992, lng: 28.1263 } },
-  { key: "tembisa", label: "Tembisa", city: "Tembisa", point: { lat: -25.9967, lng: 28.2268 } },
+  {
+    key: "midrand",
+    label: "Midrand",
+    city: "Midrand",
+    point: { lat: -25.9992, lng: 28.1263 },
+    radiusKm: 4,
+  },
+  {
+    key: "tembisa",
+    label: "Tembisa",
+    city: "Tembisa",
+    point: { lat: -25.9967, lng: 28.2268 },
+    radiusKm: 6,
+  },
   {
     key: "alexandra",
     label: "Alexandra",
     city: "Johannesburg",
     point: { lat: -26.1037, lng: 28.0978 },
   },
-  { key: "soweto", label: "Soweto", city: "Johannesburg", point: { lat: -26.2485, lng: 27.854 } },
+  {
+    key: "soweto",
+    label: "Soweto",
+    city: "Johannesburg",
+    point: { lat: -26.2485, lng: 27.854 },
+    radiusKm: 8,
+  },
   {
     key: "katlehong",
     label: "Katlehong",
@@ -52,6 +73,36 @@ const FALLBACK_AREAS: KnownArea[] = [
 ];
 
 const ROAD_DISTANCE_FALLBACK_MULTIPLIER = 1.25;
+
+// OpenStreetMap and Google often name a South African position by its municipal ward ("Johannesburg
+// Ward 92") or by the whole metro ("City of Ekurhuleni Metropolitan Municipality"). Nobody calls
+// their area that, so such names are skipped in favour of a real place name.
+const NOT_A_PLACE_NAME = /\bward\s*\d+\b|\bmunicipality\b/i;
+
+export function isUsableAreaName(name: string | null | undefined): name is string {
+  const value = String(name || "").trim();
+  return value.length > 0 && !NOT_A_PLACE_NAME.test(value);
+}
+
+function cleanCityName(name: string | null | undefined) {
+  const value = String(name || "")
+    .replace(/^city of\s+/i, "")
+    .replace(/\s+(metropolitan|local|district)\s+municipality$/i, "")
+    .trim();
+  return isUsableAreaName(value) ? value : "";
+}
+
+/** The known service area a position falls in, if any (each area has its own radius). */
+export function knownAreaAt(point: LatLng) {
+  let best: { area: KnownArea; distance: number } | null = null;
+  for (const area of FALLBACK_AREAS) {
+    const distance = haversineKm(point.lat, point.lng, area.point.lat, area.point.lng);
+    if (distance <= (area.radiusKm ?? 3) && (!best || distance < best.distance)) {
+      best = { area, distance };
+    }
+  }
+  return best ? { suburb: best.area.label, city: best.area.city } : null;
+}
 
 function normalize(value: string) {
   return value.toLowerCase().trim();
@@ -136,12 +187,21 @@ async function reverseViaNominatim(
     const json = await response.json();
     const address = json?.address;
     if (!address) return null;
-    const suburb = String(
-      address.suburb || address.neighbourhood || address.village || address.town || "",
-    ).trim();
-    const city = String(
-      address.city || address.town || address.municipality || address.county || suburb || "",
-    ).trim();
+    const suburb =
+      [
+        address.neighbourhood,
+        address.suburb,
+        address.quarter,
+        address.residential,
+        address.village,
+        address.town,
+      ]
+        .map((value) => String(value || "").trim())
+        .find(isUsableAreaName) || "";
+    const city =
+      [address.town, address.city, address.municipality, address.county]
+        .map(cleanCityName)
+        .find(Boolean) || suburb;
     return suburb ? { suburb, city: city || suburb } : null;
   } catch {
     return null;
@@ -262,6 +322,10 @@ export async function geocodeSuburb(query: string): Promise<LatLng | null> {
 }
 
 export async function reverseGeocodePoint(point: LatLng) {
+  // Inside an area Lethela knows, use its proper name: map providers often return a ward.
+  const known = knownAreaAt(point);
+  if (known) return known;
+
   const googleKey = mapsApiKey();
   if (googleKey) {
     try {
@@ -276,19 +340,25 @@ export async function reverseGeocodePoint(point: LatLng) {
         const suburbComponent = components.find(
           (component: { long_name?: string; types?: string[] }) => {
             const types = Array.isArray(component.types) ? component.types : [];
-            return ["sublocality", "sublocality_level_1", "locality", "neighborhood"].some((type) =>
-              types.includes(type),
+            return (
+              isUsableAreaName(component.long_name) &&
+              ["sublocality", "sublocality_level_1", "locality", "neighborhood"].some((type) =>
+                types.includes(type),
+              )
             );
           },
         );
         const cityComponent = components.find(
           (component: { long_name?: string; types?: string[] }) => {
             const types = Array.isArray(component.types) ? component.types : [];
-            return ["locality", "administrative_area_level_2"].some((type) => types.includes(type));
+            return (
+              Boolean(cleanCityName(component.long_name)) &&
+              ["locality", "administrative_area_level_2"].some((type) => types.includes(type))
+            );
           },
         );
         const suburb = suburbComponent?.long_name?.trim();
-        const city = cityComponent?.long_name?.trim() || suburb || "Midrand";
+        const city = cleanCityName(cityComponent?.long_name) || suburb || "Midrand";
         if (suburb) {
           return { suburb, city };
         }

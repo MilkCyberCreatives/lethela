@@ -119,21 +119,17 @@ export default async function HomePage() {
       <StructuredData data={homeWebPageSchema} />
       <MainHeader />
 
-      <div className="home-first-screen flex flex-col">
-        <div className="flex flex-1 flex-col">
-          <Hero
-            initialArea={address}
-            launchStatus={launchStatus}
-            spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
-          />
-
-          {/* Owner, 18 Dec 2026: Featured categories must be in view the moment the page opens, so
-          the hero fills the first screen and the categories sit at its base. */}
-        </div>
-        <section className="container pb-2 pt-5 md:pt-6">
-          <CategoryCarousel />
-        </section>
-      </div>
+      {/* Owner, 18 Dec 2026: Featured categories must be in view the moment the page opens. The
+      hero is a compact app-style header (heading, search, shop window), so the categories follow
+      straight after it on the first screen. */}
+      <Hero
+        initialArea={address}
+        launchStatus={launchStatus}
+        spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
+      />
+      <section className="container pb-2 pt-4">
+        <CategoryCarousel />
+      </section>
 
       {/* The feed reads like a delivery app: light, stores first, then swipeable rows of items. */}
       {hasMarketplaceItems ? (
