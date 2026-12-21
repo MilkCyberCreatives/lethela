@@ -102,8 +102,12 @@ export async function GET(req: Request) {
     : dbItems.length > 0
       ? dbItems
           .filter((item) => isPublicCatalogProduct(item) && isPublicMarketplaceVendor(item.vendor))
-          .map((item) => ({
+          .map(({ vendor, ...item }) => ({
             ...item,
+            // The store's private fields (bank, KYC documents, licence file, phone) are read only
+            // to decide whether it may be listed; the public response carries just what the
+            // storefront shows.
+            vendor: publicVendorFields(vendor),
             // Customers see Lethela's price: the store's price plus the markup.
             priceCents: customerPriceCents(item.priceCents),
             category: inferProductCategory({
@@ -140,4 +144,30 @@ export async function GET(req: Request) {
       },
     },
   );
+}
+
+type ProductVendorRow = {
+  id: string;
+  name: string | null;
+  slug: string | null;
+  deliveryFee: number | null;
+  suburb: string | null;
+  city: string | null;
+  township: string | null;
+  storeType: string | null;
+  etaMins: number | null;
+};
+
+function publicVendorFields(vendor: ProductVendorRow) {
+  return {
+    id: vendor.id,
+    name: vendor.name,
+    slug: vendor.slug,
+    deliveryFee: vendor.deliveryFee,
+    suburb: vendor.suburb,
+    city: vendor.city,
+    township: vendor.township,
+    storeType: vendor.storeType,
+    etaMins: vendor.etaMins,
+  };
 }

@@ -132,3 +132,21 @@ test("primary shopping and account surfaces preserve mobile-first ergonomics", a
   assert.match(footer, /min-h-11/);
   assert.match(header, /src="\/lethelalogo\.svg"[\s\S]*preload/);
 });
+
+test("the public products API never returns a store's private fields", async () => {
+  const route = await source("src/app/api/products/route.ts");
+  assert.match(route, /vendor: publicVendorFields\(vendor\)/);
+  const publicFields = route.slice(route.indexOf("function publicVendorFields"));
+  for (const field of [
+    "bankAccountNumber",
+    "bankAccountName",
+    "bankName",
+    "bankBranchCode",
+    "kycIdUrl",
+    "kycProofUrl",
+    "liquorLicenceUrl",
+    "phone",
+  ]) {
+    assert.doesNotMatch(publicFields, new RegExp(`\\b${field}\\b`));
+  }
+});
