@@ -21,6 +21,7 @@ import BringLethelaForm from "@/components/BringLethelaForm";
 import CategoryCarousel from "@/components/CategoryCarousel";
 import FeedProductTile from "@/components/feed/FeedProductTile";
 import FeedStoreCircle from "@/components/feed/FeedStoreCircle";
+import TrendingLiquorSlider from "@/components/feed/TrendingLiquorSlider";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
 import MainHeader from "@/components/MainHeader";
@@ -319,8 +320,8 @@ function HowItWorksStrip() {
   );
 }
 
-// Liquor stays off the home page rails; this section invites adults into the liquor aisle,
-// which asks for the age check before any drink is shown.
+// Liquor stays off the home page rails. This section shows the drinks people buy most, but only
+// after a one-tap 18+ confirmation: the slider fetches drinks once that is given.
 function LiquorSection({ itemCount }: { itemCount: number }) {
   const aisles = [
     { label: "Beer", query: "beer", Icon: Beer },
@@ -334,22 +335,19 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
 
   return (
     <section className="container pb-12" aria-labelledby="liquor-heading">
-      <div className="liquor-panel relative overflow-hidden rounded-2xl border border-lethela-primary/45 p-6 text-white sm:p-9 md:p-12">
-        <div className="relative z-10 grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-center">
-          <div>
+      <div className="liquor-panel relative overflow-hidden rounded-2xl border border-lethela-primary/45 p-5 text-white sm:p-8 md:p-10">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-xl">
             <p className="text-sm font-semibold text-white/70">Liquor · 18+</p>
-            <h2
-              id="liquor-heading"
-              className="mt-3 max-w-xl text-3xl font-bold leading-tight md:text-4xl"
-            >
+            <h2 id="liquor-heading" className="mt-2 text-3xl font-bold leading-tight md:text-4xl">
               Cold drinks for the weekend,{" "}
               <span className="text-lethela-primary-bright">from a licensed store.</span>
             </h2>
-            <p className="mt-4 max-w-lg text-sm leading-7 text-white/75 md:text-base">
-              Beer, cider, wine and spirits from licensed stores in your area, with ice and mixers
-              in the same order. {shownCount} {itemCount === 1 ? "drink" : "drinks"} to choose from.
+            <p className="mt-3 text-sm leading-7 text-white/75 md:text-base">
+              {shownCount} {itemCount === 1 ? "drink" : "drinks"} from licensed stores in your area,
+              with ice and mixers in the same order.
             </p>
-            <ul className="mt-5 grid gap-2 text-sm text-white/80 sm:grid-cols-2">
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
               <li className="flex items-center gap-2">
                 <ShieldCheck
                   className="h-4 w-4 shrink-0 text-lethela-primary-bright"
@@ -365,35 +363,36 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
                 ID checked on delivery
               </li>
             </ul>
-            <Link
-              href="/categories/liquor"
-              className="press mt-7 inline-flex min-h-11 items-center gap-2 rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white hover:bg-[#9a0017]"
-            >
-              Shop liquor <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {aisles.map(({ label, query, Icon }) => (
-              <Link
-                key={label}
-                href={`/search?q=${encodeURIComponent(query)}`}
-                className="group flex flex-col items-start gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 transition hover:border-lethela-primary/60 hover:bg-white/[0.1]"
-              >
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-lethela-primary/15 text-lethela-primary-bright transition group-hover:bg-lethela-primary group-hover:text-white">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="flex w-full items-center justify-between text-sm font-semibold">
-                  {label}
-                  <ArrowRight
-                    className="h-4 w-4 text-white/40 transition group-hover:translate-x-0.5 group-hover:text-white"
-                    aria-hidden="true"
-                  />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <Link
+            href="/categories/liquor"
+            className="press inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white hover:bg-[#9a0017] lg:self-end"
+          >
+            Shop all liquor <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
-        <p className="relative z-10 mt-8 border-t border-white/10 pt-4 text-xs text-white/55">
+
+        <nav
+          aria-label="Liquor aisles"
+          className="no-scrollbar mt-6 flex gap-2 overflow-x-auto pb-1"
+        >
+          {aisles.map(({ label, query, Icon }) => (
+            <Link
+              key={label}
+              href={`/search?q=${encodeURIComponent(query)}`}
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-sm font-semibold transition hover:border-lethela-primary-bright hover:bg-white/10"
+            >
+              <Icon className="h-4 w-4 text-lethela-primary-bright" aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="mt-6">
+          <TrendingLiquorSlider />
+        </div>
+
+        <p className="mt-6 border-t border-white/10 pt-4 text-xs text-white/55">
           Not for sale to persons under the age of 18. Drink responsibly.
         </p>
       </div>
