@@ -37,8 +37,10 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
       });
 
       const pointJson = await pointResponse.json().catch(() => ({}));
-      let label = query;
-      let suburbName = query;
+      // Keep the area as the customer typed it ("Klipfontein View"): map lookups sometimes name
+      // a position by its ward, which nobody recognises. Only the city is taken from the lookup.
+      const typed = query.replace(/\s+/g, " ");
+      const suburbName = typed;
       let cityName = "";
 
       if (pointResponse.ok && pointJson?.ok && pointJson?.point) {
@@ -48,10 +50,10 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
         );
         const reverseJson = await reverseResponse.json().catch(() => ({}));
         if (reverseResponse.ok && reverseJson?.ok) {
-          suburbName = String(reverseJson.suburb || query).trim();
-          cityName = String(reverseJson.city || "").trim();
-          label = [suburbName, cityName].filter(Boolean).join(", ") || suburbName;
+          const city = String(reverseJson.city || "").trim();
+          if (city && city.toLowerCase() !== typed.toLowerCase()) cityName = city;
         }
+        const label = [suburbName, cityName].filter(Boolean).join(", ");
 
         const saved = persistPreferredLocation({
           label,
@@ -73,6 +75,12 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
         return;
       }
 
+      if (pointResponse.status === 404) {
+        setMessage(
+          `We could not find "${query}". Check the spelling, or try a nearby suburb or landmark.`,
+        );
+        return;
+      }
       const saved = persistPreferredLocation({ label: query, suburb: query, source: "manual" });
       if (!saved) return;
       setSuburb(saved.label);
@@ -90,10 +98,14 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
     <div className={cn("w-full max-w-md", className)}>
       <div className="flex items-center gap-2">
         <Input
-          placeholder="Enter suburb or area (e.g., Sandton)"
+          aria-label="Your suburb or area"
+          placeholder="Your suburb or area, e.g. Klipfontein View"
           value={suburb}
           onChange={(e) => setSuburb(e.target.value)}
           className="bg-white text-black"
+          onKeyDown={(event) => {
+            if (event.key === "Enter") void save();
+          }}
         />
         <Button
           onClick={() => void save()}
@@ -103,7 +115,11 @@ export default function LocationPicker({ className, onSaved }: LocationPickerPro
           {saving ? "Saving..." : "Save"}
         </Button>
       </div>
-      {message ? <p className="mt-2 text-xs text-white/70">{message}</p> : null}
+      {message ? (
+        <p role="status" className="mt-2 text-sm text-slate-600">
+          {message}
+        </p>
+      ) : null}
     </div>
   );
 }

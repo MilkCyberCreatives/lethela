@@ -30,6 +30,10 @@ function buildLabel(suburb: string, city?: string | null) {
   return [normalizeText(suburb), normalizeText(city || "")].filter(Boolean).join(", ");
 }
 
+// Older lookups saved ward names ("Johannesburg Ward 92, Randburg"). Nobody recognises those, so a
+// saved location named that way is dropped and the customer is asked for their area again.
+const WARD_NAME = /\bward\s*\d+\b|\bmunicipality\b/i;
+
 function normalizeLocation(
   input: Partial<PreferredLocation> & { label?: string; suburb?: string },
 ) {
@@ -37,6 +41,7 @@ function normalizeLocation(
   const city = normalizeText(input.city || "");
   const label = normalizeText(input.label || buildLabel(suburb, city) || suburb);
   if (!suburb || !label) return null;
+  if (WARD_NAME.test(label)) return null;
 
   return {
     label,
