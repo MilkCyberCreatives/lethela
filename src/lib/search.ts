@@ -16,7 +16,15 @@ import { runBoundedDbQuery, withQueryTimeout } from "@/lib/query-timeout";
 import { TOWNSHIP_CATEGORIES, categoryToSlug } from "@/lib/categories";
 import { customerPriceCents } from "@/lib/pricing";
 import { productFacts } from "@/lib/product-facts";
-import { expandToken, lexicalScore, tokenize } from "@/lib/search-match";
+import { getHomeVendors } from "@/lib/home-data";
+import {
+  buildVocabulary,
+  correctTokens,
+  expandToken,
+  lexicalScore,
+  synonymWords,
+  tokenize,
+} from "@/lib/search-match";
 
 export type SearchHit = {
   id: string;
@@ -34,6 +42,12 @@ export type SearchHit = {
 
 type SearchOptions = {
   limit?: number;
+};
+
+export type SearchResult = {
+  hits: SearchHit[];
+  /** The search that was run instead, when the customer's words matched nothing ("cok"). */
+  correctedQuery: string | null;
 };
 
 const CACHE_TTL_MS = 60_000;
@@ -555,28 +569,62 @@ function searchStaticFallback(tokens: string[], limit: number) {
 }
 
 export async function searchCatalog(q: string, opts: SearchOptions = {}) {
+  return (await searchCatalogDetailed(q, opts)).hits;
+}
+
+const detailedCache = new Map<string, { ts: number; result: SearchResult }>();
+
+/** Search, correcting the spelling when the words as typed find nothing in the catalogue. */
+export async function searchCatalogDetailed(
+  q: string,
+  opts: SearchOptions = {},
+): Promise<SearchResult> {
   const query = q.trim().slice(0, 180);
-  if (!query) return [] as SearchHit[];
-
+  if (!query) return { hits: [], correctedQuery: null };
   const limit = Math.min(24, Math.max(1, opts.limit ?? 12));
-  const tokens = tokenize(query);
 
+  const cacheKey = `${query.toLowerCase()}::${limit}`;
+  const cached = detailedCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < CACHE_TTL_MS) return cached.result;
+
+  const tokens = tokenize(query);
+  let result: SearchResult = {
+    hits: await runCatalogSearch(query, tokens, limit),
+    correctedQuery: null,
+  };
+  const foundSomething = result.hits.some((hit) => hit.kind !== "category");
+  if (!foundSomething && tokens.length > 0 && !shouldPreferCatalogFallback()) {
+    const corrected = correctTokens(tokens, await searchVocabulary());
+    if (corrected) {
+      const correctedQuery = corrected.join(" ");
+      const hits = await runCatalogSearch(correctedQuery, corrected, limit);
+      if (hits.length > 0) result = { hits, correctedQuery };
+    }
+  }
+
+  detailedCache.set(cacheKey, { ts: Date.now(), result });
+  if (detailedCache.size > 500) detailedCache.delete(detailedCache.keys().next().value as string);
+  return result;
+}
+
+async function runCatalogSearch(query: string, tokens: string[], limit: number) {
   const cacheKey = `${query.toLowerCase()}::${limit}`;
   const cached = searchCache.get(cacheKey);
   if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
     return cached.hits;
   }
 
-  const [storeHits, productHits] = await Promise.all([
+  const [storeHits, productHits, shopHits] = await Promise.all([
     shouldPreferCatalogFallback()
       ? searchFallback(query, tokens, limit)
       : prismaRuntimeInfo.provider === "postgresql"
         ? searchPostgres(query, tokens, limit)
         : searchFallback(query, tokens, limit),
     shouldPreferCatalogFallback() ? Promise.resolve([]) : searchProductSnapshot(tokens, limit),
+    shouldPreferCatalogFallback() ? Promise.resolve([]) : searchStoreSnapshot(tokens, limit),
   ]);
   const seen = new Set<string>();
-  const catalogHits = [...productHits, ...storeHits].filter((hit) => {
+  const catalogHits = [...shopHits, ...productHits, ...storeHits].filter((hit) => {
     const key = `${hit.kind}:${hit.id}`;
     if (seen.has(key)) return false;
     seen.add(key);
@@ -604,13 +652,70 @@ export async function searchCatalog(q: string, opts: SearchOptions = {}) {
           ? "/restaurants"
           : `/categories/${categoryToSlug(item.name)}`,
     }));
-  const rank = { product: 0, vendor: 1, category: 2 } as const;
   const hits = [...catalogHits, ...categoryHits]
-    .sort((left, right) => rank[left.kind] - rank[right.kind] || right.score - left.score)
+    .sort((left, right) => rankGroup(left) - rankGroup(right) || right.score - left.score)
     .slice(0, limit);
 
   searchCache.set(cacheKey, { ts: Date.now(), hits });
+  if (searchCache.size > 500) searchCache.delete(searchCache.keys().next().value as string);
   return hits;
+}
+
+// A store whose name matches comes first ("tavern" opens Klipfontein Tavern), then products,
+// then stores that only matched on area, then categories.
+function rankGroup(hit: SearchHit) {
+  if (hit.kind === "vendor") return hit.score >= STORE_NAME_MATCH ? 0 : 2;
+  if (hit.kind === "product") return 1;
+  return 3;
+}
+
+const STORE_NAME_MATCH = 0.75;
+
+let storeSnapshot: { ts: number; rows: SnapshotRow[] } | null = null;
+
+// The same stores the home page lists, so search never finds a store the feed hides.
+async function loadStoreSnapshot(): Promise<SnapshotRow[]> {
+  if (storeSnapshot && Date.now() - storeSnapshot.ts < CACHE_TTL_MS) return storeSnapshot.rows;
+  const vendors = await getHomeVendors(null, 60).catch(() => []);
+  const rows = vendors.map((vendor) => ({
+    id: vendor.id,
+    kind: "vendor" as const,
+    title: vendor.name,
+    searchText: vendor.name,
+    image: vendor.logo || vendor.cover || null,
+    slug: vendor.slug,
+    vendorName: vendor.name,
+    subtitle: [vendor.storeType, vendor.area].filter(Boolean).join(" · ") || "Store",
+    priceCents: null,
+    isAlcohol: false,
+  }));
+  if (rows.length > 0) storeSnapshot = { ts: Date.now(), rows };
+  return rows;
+}
+
+async function searchStoreSnapshot(tokens: string[], limit: number): Promise<SearchHit[]> {
+  if (!tokens.length) return [];
+  const rows = await loadStoreSnapshot();
+  return scoreAndLimitRows(rows, tokens, rows.length)
+    .filter((hit) => hit.score >= 0.3)
+    .slice(0, limit);
+}
+
+let vocabularyCache: { ts: number; words: Map<string, number> } | null = null;
+
+async function searchVocabulary() {
+  if (vocabularyCache && Date.now() - vocabularyCache.ts < CACHE_TTL_MS) {
+    return vocabularyCache.words;
+  }
+  const [products, stores] = await Promise.all([loadProductSnapshot(), loadStoreSnapshot()]);
+  const words = buildVocabulary([
+    ...products.map((row) => row.searchText),
+    ...stores.map((row) => row.searchText),
+    ...synonymWords(),
+    ...TOWNSHIP_CATEGORIES,
+  ]);
+  vocabularyCache = { ts: Date.now(), words };
+  return words;
 }
 
 type SnapshotRow = Omit<SearchHit, "score"> & { searchText: string };

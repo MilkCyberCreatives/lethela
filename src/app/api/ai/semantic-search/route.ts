@@ -1,12 +1,14 @@
 // /src/app/api/ai/semantic-search/route.ts
 import { NextResponse } from "next/server";
-import { searchCatalog } from "@/lib/search";
+import { searchCatalogDetailed } from "@/lib/search";
 import { checkRateLimit } from "@/lib/rate-limit";
 
+// Type-ahead: one request per pause in typing, so the limit is generous. Many township
+// customers share one mobile-network address, and results are cached for a minute.
 export async function POST(req: Request) {
   const limited = await checkRateLimit({
     key: "ai-semantic-search",
-    limit: 30,
+    limit: 180,
     windowMs: 60_000,
     headers: req.headers,
   });
@@ -26,10 +28,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, q: "", results: [] });
   }
 
-  const results = await searchCatalog(query, { limit: 12 });
+  const { hits: results, correctedQuery } = await searchCatalogDetailed(query, { limit: 8 });
   return NextResponse.json({
     ok: true,
     q: query,
+    correctedQuery,
     results: results.map((row) => ({
       id: row.id,
       kind: row.kind,

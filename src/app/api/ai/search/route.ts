@@ -34,7 +34,7 @@ async function runSearch(rawQuery: string) {
 export async function GET(req: Request) {
   const limited = await checkRateLimit({
     key: "ai-search",
-    limit: 30,
+    limit: 120,
     windowMs: 60_000,
     headers: req.headers,
   });
@@ -52,7 +52,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const limited = await checkRateLimit({
     key: "ai-search",
-    limit: 30,
+    limit: 120,
     windowMs: 60_000,
     headers: req.headers,
   });
