@@ -513,7 +513,7 @@ export default function Hero({
               <span className="ml-7 flex items-center gap-4 sm:ml-0">
                 <button
                   type="button"
-                  className="font-semibold text-lethela-primary hover:underline"
+                  className="inline-flex min-h-11 items-center font-semibold text-lethela-primary hover:underline"
                   onClick={() => {
                     setLocationNotice(null);
                     setShowLocationPicker((value) => !value);
@@ -523,7 +523,7 @@ export default function Hero({
                 </button>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-60"
                   onClick={() => void handleUseCurrentLocation()}
                   disabled={locationLoading}
                 >
