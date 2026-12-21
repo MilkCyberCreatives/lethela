@@ -21,7 +21,7 @@ function initials(name: string) {
  * (grey), and the line under the name gives the delivery time, so customers can pick a shop
  * without opening it. Delivery fees stay off public pages (see /ai.txt).
  */
-export default function FeedStoreCircle({ v }: { v: Vendor }) {
+export default function FeedStoreCircle({ v, distance }: { v: Vendor; distance?: string }) {
   const isOpen = useOpenNow(v);
   const kind = v.storeType && v.storeType !== "Other" ? v.storeType : v.cuisines[0] || null;
 
@@ -36,7 +36,7 @@ export default function FeedStoreCircle({ v }: { v: Vendor }) {
         })
       }
       className="group flex w-[6.5rem] shrink-0 snap-start flex-col items-center text-center sm:w-32"
-      aria-label={`${v.name}, ${isOpen ? "open now" : "closed now"}${v.eta ? `, ${v.eta}` : ""}`}
+      aria-label={`${v.name}, ${isOpen ? "open now" : "closed now"}${distance ? `, ${distance} away` : ""}${v.eta ? `, ${v.eta}` : ""}`}
     >
       <span
         className={`relative grid h-24 w-24 place-items-center rounded-full p-[3px] transition group-hover:scale-[1.03] sm:h-28 sm:w-28 ${
@@ -71,6 +71,9 @@ export default function FeedStoreCircle({ v }: { v: Vendor }) {
         </span>
         {v.eta ? ` · ${v.eta}` : kind ? ` · ${kind}` : null}
       </span>
+      {distance ? (
+        <span className="w-full truncate text-xs text-slate-500">{distance} away</span>
+      ) : null}
     </Link>
   );
 }

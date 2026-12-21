@@ -1,5 +1,6 @@
 import type { Vendor } from "@/types";
 import { isPublicReadyVendor } from "@/lib/vendor-readiness";
+import { knownAreaPoint } from "@/lib/geo";
 import { isStoreOpenNow, type StoreHour } from "@/lib/store-availability";
 
 type PublicVendorSource = {
@@ -25,6 +26,8 @@ type PublicVendorSource = {
   township?: string | null;
   sectionArea?: string | null;
   storeType?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   kycIdUrl?: string | null;
   kycProofUrl?: string | null;
   bankName?: string | null;
@@ -201,10 +204,28 @@ export function buildPublicVendorCard(
     eta: getPublicVendorEta(baseEtaMin),
     distanceKm: source.distanceKm ?? undefined,
     baseEtaMin: baseEtaMin ?? undefined,
+    // About 10 m of precision is plenty to sort shops; the full address is on the store page.
+    ...storeCoordinates(source),
   };
 }
 
 const DEFAULT_CARD_DELIVERY_FEE_CENTS = 1000;
+
+function storeCoordinates(source: PublicVendorSource) {
+  const lat = roundCoordinate(source.latitude);
+  const lng = roundCoordinate(source.longitude);
+  if (lat !== null && lng !== null) return { lat, lng, locationIsApproximate: false };
+  const area = knownAreaPoint(source.township, source.suburb, source.sectionArea);
+  return area
+    ? { lat: area.lat, lng: area.lng, locationIsApproximate: true }
+    : { lat: null, lng: null, locationIsApproximate: false };
+}
+
+function roundCoordinate(value: number | null | undefined) {
+  return typeof value === "number" && Number.isFinite(value) && value !== 0
+    ? Math.round(value * 10_000) / 10_000
+    : null;
+}
 
 /** Products with a photo come first; otherwise the order is kept (newest change first). */
 // Several sizes of one drink share the same photo. On a short rail that reads as the same

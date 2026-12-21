@@ -22,5 +22,11 @@ export type Vendor = {
   temporaryClosed?: boolean;
   eta: string; // display string
   distanceKm?: number; // for AI ETA/rerank
+  // The store's map position, so the browser can sort shops by distance from the customer.
+  lat?: number | null;
+  lng?: number | null;
+  // True when lat/lng is the centre of the store's area because the store has not pinned its
+  // exact spot. Good enough to tell whether it can reach a customer, not to show a distance.
+  locationIsApproximate?: boolean;
   baseEtaMin?: number; // vendor-prep baseline
 };

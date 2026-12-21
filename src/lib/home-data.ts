@@ -50,6 +50,8 @@ type VendorWithAlcohol = {
   township?: string | null;
   sectionArea?: string | null;
   storeType?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   deliveryFee?: number | null;
   temporaryClosed?: boolean | null;
   hours?: StoreHour[];
@@ -296,6 +298,8 @@ export async function getHomeVendors(suburb: string | null, take = 18): Promise<
           township: true,
           sectionArea: true,
           storeType: true,
+          latitude: true,
+          longitude: true,
           deliveryFee: true,
           temporaryClosed: true,
           hours: { select: { day: true, openMin: true, closeMin: true, closed: true } },
@@ -344,6 +348,8 @@ export async function getHomeVendors(suburb: string | null, take = 18): Promise<
         suburb: vendor.suburb,
         city: vendor.city,
         storeType: vendor.storeType,
+        latitude: vendor.latitude,
+        longitude: vendor.longitude,
       }),
     );
 
