@@ -25,6 +25,8 @@ type PublicVendorSource = {
   township?: string | null;
   sectionArea?: string | null;
   storeType?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
   kycIdUrl?: string | null;
   kycProofUrl?: string | null;
   bankName?: string | null;
@@ -201,10 +203,19 @@ export function buildPublicVendorCard(
     eta: getPublicVendorEta(baseEtaMin),
     distanceKm: source.distanceKm ?? undefined,
     baseEtaMin: baseEtaMin ?? undefined,
+    // About 10 m of precision is plenty to sort shops; the full address is on the store page.
+    lat: roundCoordinate(source.latitude),
+    lng: roundCoordinate(source.longitude),
   };
 }
 
 const DEFAULT_CARD_DELIVERY_FEE_CENTS = 1000;
+
+function roundCoordinate(value: number | null | undefined) {
+  return typeof value === "number" && Number.isFinite(value) && value !== 0
+    ? Math.round(value * 10_000) / 10_000
+    : null;
+}
 
 /** Products with a photo come first; otherwise the order is kept (newest change first). */
 // Several sizes of one drink share the same photo. On a short rail that reads as the same

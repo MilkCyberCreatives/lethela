@@ -20,7 +20,7 @@ import Link from "next/link";
 import BringLethelaForm from "@/components/BringLethelaForm";
 import CategoryCarousel from "@/components/CategoryCarousel";
 import FeedProductTile from "@/components/feed/FeedProductTile";
-import FeedStoreCircle from "@/components/feed/FeedStoreCircle";
+import { DeliversHereGate, NearbyStoreRail } from "@/components/feed/NearbyFeed";
 import TrendingLiquorSlider from "@/components/feed/TrendingLiquorSlider";
 import Footer from "@/components/Footer";
 import Hero from "@/components/Hero";
@@ -29,11 +29,11 @@ import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import { countLicensedLiquorItems, getHomeProducts, getHomeVendors } from "@/lib/home-data";
 import { activeHeroPlacements } from "@/lib/hero-placements";
+import { MAX_LAUNCH_DELIVERY_DISTANCE_KM } from "@/lib/pricing";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
-import type { Vendor } from "@/types";
 
 const homeDescription =
   "Lethela is a South African township delivery app. Order kota, chicken, groceries and spaza essentials from local stores, delivered by Lethela riders. Lethela is open in Klipfontein View, Midrand.";
@@ -135,34 +135,38 @@ export default async function HomePage() {
 
       {/* The feed reads like a delivery app: light, stores first, then swipeable rows of items. */}
       {hasMarketplaceItems ? (
-        <div className="pb-6">
-          <StoreRail title="Shops near you" vendors={vendors} />
-          {specialProducts.length > 0 ? (
+        // The page is cached and the same for everyone; the browser then fits the shop list to
+        // the customer's saved location (nearest first, out-of-reach shops left out).
+        <DeliversHereGate vendors={vendors} maxKm={MAX_LAUNCH_DELIVERY_DISTANCE_KM}>
+          <div className="pb-6">
+            <NearbyStoreRail vendors={vendors} maxKm={MAX_LAUNCH_DELIVERY_DISTANCE_KM} />
+            {specialProducts.length > 0 ? (
+              <ProductRail
+                title="On special now"
+                subtitle="Limited-time prices from local stores."
+                products={specialProducts}
+              />
+            ) : null}
             <ProductRail
-              title="On special now"
-              subtitle="Limited-time prices from local stores."
-              products={specialProducts}
+              title="KoTa favourites"
+              subtitle="Loaded, local and made the way the kasi loves it."
+              products={kotaProducts}
+              href="/categories/kota"
             />
-          ) : null}
-          <ProductRail
-            title="KoTa favourites"
-            subtitle="Loaded, local and made the way the kasi loves it."
-            products={kotaProducts}
-            href="/categories/kota"
-          />
-          <ProductRail
-            title="Chicken that brings everyone together"
-            subtitle="Grilled, crispy, saucy and ready for sharing."
-            products={chickenProducts}
-            href="/categories/chicken"
-          />
-          <ProductRail
-            title="Groceries near you"
-            subtitle="Bread, milk, eggs, snacks and daily basics."
-            products={groceryProducts}
-          />
-          <ProductRail title="More local favourites" products={recentProducts} />
-        </div>
+            <ProductRail
+              title="Chicken that brings everyone together"
+              subtitle="Grilled, crispy, saucy and ready for sharing."
+              products={chickenProducts}
+              href="/categories/chicken"
+            />
+            <ProductRail
+              title="Groceries near you"
+              subtitle="Bread, milk, eggs, snacks and daily basics."
+              products={groceryProducts}
+            />
+            <ProductRail title="More local favourites" products={recentProducts} />
+          </div>
+        </DeliversHereGate>
       ) : null}
 
       <div className="border-t border-slate-100 pt-4">
@@ -196,21 +200,6 @@ function ProductRail({
       <div className="no-scrollbar -mx-4 grid snap-x snap-mandatory grid-flow-col auto-cols-[44%] gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 sm:auto-cols-[28%] sm:gap-4 md:mx-0 md:scroll-px-0 md:px-0 lg:auto-cols-[calc((100%-4rem)/5)] xl:auto-cols-[calc((100%-5rem)/6)]">
         {products.map((product) => (
           <FeedProductTile key={product.id} product={product} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function StoreRail({ title, vendors }: { title: string; vendors: Vendor[] }) {
-  if (vendors.length === 0) return null;
-
-  return (
-    <section id="vendors-near-you" className="container py-6">
-      <SectionHeader title={title} href="/search" />
-      <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 sm:gap-5 md:mx-0 md:px-0">
-        {vendors.map((vendor) => (
-          <FeedStoreCircle key={vendor.id} v={vendor} />
         ))}
       </div>
     </section>
