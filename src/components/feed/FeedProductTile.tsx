@@ -19,11 +19,11 @@ export default function FeedProductTile({ product }: { product: ProductLite }) {
   const href = `/products/${encodeURIComponent(product.id)}`;
 
   return (
-    <article className="group snap-start">
+    <article className="product-tile group snap-start">
       <div className="relative">
         <Link
           href={href}
-          className="relative block aspect-square w-full overflow-hidden rounded-xl bg-slate-100"
+          className="product-tile-photo relative block aspect-square w-full overflow-hidden rounded-xl bg-slate-100"
         >
           {product.image ? (
             <Image
@@ -46,7 +46,7 @@ export default function FeedProductTile({ product }: { product: ProductLite }) {
             setAdded(true);
             window.setTimeout(() => setAdded(false), 1400);
           }}
-          className="press absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full bg-white text-slate-900 shadow-[0_2px_8px_rgba(0,0,0,0.18)] ring-1 ring-black/5 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lethela-primary"
+          className="press absolute bottom-2 right-2 grid h-11 w-11 place-items-center rounded-full bg-white text-slate-900 shadow-[0_2px_8px_rgba(0,0,0,0.18)] ring-1 ring-black/5 transition-colors group-hover:bg-lethela-primary group-hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-lethela-primary"
         >
           {added ? (
             <Check className="h-5 w-5 text-emerald-600" aria-hidden="true" />
@@ -57,7 +57,7 @@ export default function FeedProductTile({ product }: { product: ProductLite }) {
       </div>
       <div className="mt-2 min-w-0">
         <h3 className="line-clamp-2 text-[15px] font-medium leading-snug text-slate-900">
-          <Link href={href} className="hover:underline">
+          <Link href={href} className="group-hover:text-lethela-primary">
             {product.name}
           </Link>
         </h3>
