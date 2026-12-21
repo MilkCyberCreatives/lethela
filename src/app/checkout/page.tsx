@@ -411,14 +411,14 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="min-h-screen bg-lethela-secondary text-white">
+    <div className="min-h-screen bg-white text-slate-900">
       <MainHeader />
       <main className="container py-10 md:py-14">
         <h1 className="text-2xl font-bold">Checkout</h1>
         {items.length === 0 ? (
-          <div className="mt-5 max-w-xl rounded-2xl border border-white/10 bg-white/5 p-5">
+          <div className="mt-5 max-w-xl rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <h2 className="text-lg font-semibold">No items in your cart yet.</h2>
-            <p className="mt-2 text-sm leading-6 text-white/70">
+            <p className="mt-2 text-sm leading-6 text-slate-600">
               Add a product from an approved vendor before creating an order. WhatsApp support can
               help with availability, but it will not create an empty R0.00 order.
             </p>
@@ -429,7 +429,7 @@ export default function CheckoutPage() {
               <Button
                 asChild
                 variant="outline"
-                className="border-white/30 text-white hover:border-white/60"
+                className="border-slate-300 text-slate-900 hover:border-slate-300"
               >
                 <a href={supportLink} target="_blank" rel="noreferrer">
                   Get ordering help
@@ -445,23 +445,23 @@ export default function CheckoutPage() {
               can create an account later if you like.
             </div>
             {usingSavedDetails ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/15 px-4 py-3 text-sm text-white/80">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700">
                 <span>We filled in your details from your last order on this device.</span>
                 <button
                   type="button"
                   onClick={forgetSavedDetails}
-                  className="font-semibold text-white underline underline-offset-4"
+                  className="font-semibold text-slate-900 underline underline-offset-4"
                 >
                   Clear details
                 </button>
               </div>
             ) : null}
-            <div className="mt-6 space-y-2 rounded-lg border border-white/10 p-4">
+            <div className="mt-6 space-y-2 rounded-lg border border-slate-200 p-4">
               {items.map((i) => (
                 <div key={i.itemId} className="flex items-center justify-between text-sm">
                   <div>
                     <div className="font-medium">{i.name}</div>
-                    <div className="text-white/60">
+                    <div className="text-slate-500">
                       Qty {i.qty}
                       {productFacts(i).packCount ? ` · pack of ${productFacts(i).packCount}` : ""}
                     </div>
@@ -472,11 +472,11 @@ export default function CheckoutPage() {
             </div>
 
             <div className="mt-4 space-y-3 text-sm">
-              <div className="grid gap-3 rounded-lg border border-white/15 p-3 md:grid-cols-2">
+              <div className="grid gap-3 rounded-lg border border-slate-200 p-3 md:grid-cols-2">
                 <div>
                   <label
                     htmlFor="checkout-customer-name"
-                    className="mb-1 block text-xs text-white/70"
+                    className="mb-1 block text-xs text-slate-600"
                   >
                     Customer name
                   </label>
@@ -491,7 +491,7 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="checkout-phone" className="mb-1 block text-xs text-white/70">
+                  <label htmlFor="checkout-phone" className="mb-1 block text-xs text-slate-600">
                     Phone number
                   </label>
                   <input
@@ -506,8 +506,8 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-white/15 p-3">
-                <label htmlFor="checkout-area" className="mb-1 block text-xs text-white/70">
+              <div className="rounded-lg border border-slate-200 p-3">
+                <label htmlFor="checkout-area" className="mb-1 block text-xs text-slate-600">
                   Delivery suburb / area
                 </label>
                 <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
@@ -526,7 +526,7 @@ export default function CheckoutPage() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="min-h-11 border-white/25 text-white"
+                    className="min-h-11 border-slate-300 text-slate-900"
                     onClick={() => void handleUseCurrentLocation()}
                     disabled={locationLoading}
                   >
@@ -536,8 +536,8 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <details className="rounded-lg border border-white/15 p-3">
-                <summary className="cursor-pointer font-semibold text-white/80">
+              <details className="rounded-lg border border-slate-200 p-3">
+                <summary className="cursor-pointer font-semibold text-slate-700">
                   {standNumber || streetSection || landmark || deliveryNotes
                     ? "Delivery details and notes"
                     : "Add delivery details and notes (optional)"}
@@ -590,7 +590,7 @@ export default function CheckoutPage() {
                 </div>
               </details>
 
-              <label className="flex items-start gap-2 text-xs text-white/70">
+              <label className="flex items-start gap-2 text-xs text-slate-600">
                 <input
                   type="checkbox"
                   className="mt-0.5"
@@ -613,11 +613,11 @@ export default function CheckoutPage() {
                 </span>
                 <span>{formatZAR(deliveryFee)}</span>
               </div>
-              <div className="rounded-lg border border-white/15 bg-white/[0.04] p-3">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold">Rider tip</div>
-                    <p className="mt-1 text-xs text-white/60">
+                    <p className="mt-1 text-xs text-slate-500">
                       The full tip goes to the assigned rider.
                     </p>
                   </div>
@@ -638,7 +638,7 @@ export default function CheckoutPage() {
                       className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                         tipCents === amount
                           ? "border-lethela-primary bg-lethela-primary text-white"
-                          : "border-white/20 text-white/75 hover:border-lethela-primary"
+                          : "border-slate-200 text-white/75 hover:border-lethela-primary"
                       }`}
                     >
                       {amount === 0 ? "No tip" : formatZAR(amount)}
@@ -646,7 +646,7 @@ export default function CheckoutPage() {
                   ))}
                 </div>
               </div>
-              <p className="text-xs text-white/60">
+              <p className="text-xs text-slate-500">
                 {quoteLoading
                   ? "Refreshing delivery quote..."
                   : quoteError
@@ -657,7 +657,7 @@ export default function CheckoutPage() {
               </p>
               {hasItems ? (
                 <div className="space-y-1">
-                  <p className="text-xs text-white/60">{PUBLIC_PRICE_WORDING}</p>
+                  <p className="text-xs text-slate-500">{PUBLIC_PRICE_WORDING}</p>
                   {shortfall > 0 ? (
                     <p className="rounded-lg border border-amber-200/25 bg-amber-300/10 px-3 py-2 text-xs text-amber-50">
                       Add {formatZAR(shortfall)} more to reach the minimum order.
@@ -672,7 +672,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <p className="mt-4 rounded-lg border border-white/15 p-3 text-xs text-white/70">
+            <p className="mt-4 rounded-lg border border-slate-200 p-3 text-xs text-slate-600">
               {orderingPaused
                 ? ORDERING_PAUSED_MESSAGE
                 : onlineCheckoutAvailable
@@ -731,8 +731,8 @@ export default function CheckoutPage() {
               </Button>
             </div>
 
-            {error ? <p className="mt-3 text-sm text-red-200">{error}</p> : null}
-            <p className="mt-2 text-xs text-white/70">
+            {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
+            <p className="mt-2 text-xs text-slate-600">
               All orders are placed and paid online. Need help?{" "}
               <a href={supportLink} target="_blank" rel="noreferrer" className="underline">
                 Message Lethela support
@@ -741,7 +741,7 @@ export default function CheckoutPage() {
             </p>
 
             {isOzowSandbox ? (
-              <p className="mt-3 text-xs text-white/60">Sandbox checkout is active for testing.</p>
+              <p className="mt-3 text-xs text-slate-500">Sandbox checkout is active for testing.</p>
             ) : null}
           </>
         )}

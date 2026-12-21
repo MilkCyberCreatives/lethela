@@ -88,7 +88,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
         {items.map((item, index) => (
           <article
             key={item.name}
-            className="snap-start overflow-hidden rounded-2xl border border-white/10 bg-lethela-secondary outline-none focus-visible:ring-2 focus-visible:ring-lethela-primary"
+            className="snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white outline-none focus-visible:ring-2 focus-visible:ring-lethela-primary"
             role="option"
             aria-selected={index === active}
           >
@@ -106,7 +106,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
             <div className="flex items-center justify-between gap-4 p-4">
               <div className="min-w-0">
                 <h3 className="truncate font-semibold">{item.name}</h3>
-                <p className="truncate text-xs text-white/70">
+                <p className="truncate text-xs text-slate-600">
                   {item.sub || "Open now • Delivery available"}
                 </p>
               </div>
@@ -118,7 +118,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
                   Order now
                 </a>
               ) : (
-                <span className="inline-flex shrink-0 items-center rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-white/68">
+                <span className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-600">
                   Featured
                 </span>
               )}
@@ -131,7 +131,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
         <div className="pointer-events-auto">
           <Button
             variant="outline"
-            className="border-white/20 bg-lethela-secondary/90 hover:bg-lethela-secondary"
+            className="border-slate-200 bg-lethela-secondary/90 hover:bg-white"
             onClick={prev}
             aria-label="Previous"
           >
@@ -141,7 +141,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
         <div className="pointer-events-auto">
           <Button
             variant="outline"
-            className="border-white/20 bg-lethela-secondary/90 hover:bg-lethela-secondary"
+            className="border-slate-200 bg-lethela-secondary/90 hover:bg-white"
             onClick={next}
             aria-label="Next"
           >
@@ -162,7 +162,7 @@ export default function FeaturedCarousel({ title, items, className, autoMs = 400
             onClick={() => scrollToIndex(index)}
             className={[
               "h-2.5 w-2.5 rounded-full transition",
-              index === active ? "bg-white" : "bg-white/30 hover:bg-white/60",
+              index === active ? "bg-white" : "bg-slate-100 hover:bg-slate-100",
             ].join(" ")}
             aria-label={`Go to slide ${index + 1}`}
             aria-current={index === active}

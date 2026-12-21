@@ -11,7 +11,7 @@ type PageShellProps = {
 
 export default function PageShell({ children, contentClassName, footer = true }: PageShellProps) {
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
       <section className={cn("container py-10 md:py-14", contentClassName)}>{children}</section>
       {footer ? <Footer /> : null}

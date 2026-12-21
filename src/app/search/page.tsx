@@ -91,7 +91,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       : null;
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
       {products.some((product) => product.isAlcohol) ? <AgeGate /> : null}
 
@@ -100,7 +100,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
         <div className="max-w-3xl">
           <h1 className="text-3xl font-bold md:text-5xl">Find food and groceries nearby</h1>
-          <p className="mt-3 text-sm leading-6 text-white/75 md:text-base">
+          <p className="mt-3 text-sm leading-6 text-slate-600 md:text-base">
             Search approved Lethela vendors, menu items, specials and township favourites ready for
             delivery.
           </p>
@@ -109,7 +109,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <form
           action="/search"
           method="get"
-          className="mt-6 grid max-w-3xl gap-3 rounded-lg border border-white/15 bg-white/8 p-3 sm:grid-cols-[1fr_auto_auto]"
+          className="mt-6 grid max-w-3xl gap-3 rounded-lg border border-slate-200 bg-slate-100 p-3 sm:grid-cols-[1fr_auto_auto]"
         >
           <input
             type="search"
@@ -118,7 +118,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             required
             minLength={2}
             placeholder="Search drinks, snacks, food and stores..."
-            className="min-h-12 w-full rounded-md border border-white/20 bg-white px-4 text-base text-black outline-none ring-lethela-primary/40 transition focus:ring-4"
+            className="min-h-12 w-full rounded-md border border-slate-200 bg-white px-4 text-base text-black outline-none ring-lethela-primary/40 transition focus:ring-4"
           />
           <button
             type="submit"
@@ -134,7 +134,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <Link
               key={chip.label}
               href={chip.href}
-              className="rounded-full border border-lethela-primary/40 px-3 py-1.5 text-sm font-semibold text-lethela-primary-bright transition hover:border-lethela-primary hover:text-white"
+              className="rounded-full border border-lethela-primary/40 px-3 py-1.5 text-sm font-semibold text-lethela-primary transition hover:border-lethela-primary hover:text-slate-900"
             >
               {chip.label}
             </Link>
@@ -143,7 +143,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
             <Link
               key={term}
               href={`/search?q=${encodeURIComponent(term)}`}
-              className="rounded-full border border-white/15 px-3 py-1.5 text-sm text-white/75 transition hover:border-lethela-primary hover:text-white"
+              className="rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-600 transition hover:border-lethela-primary hover:text-slate-900"
             >
               {term}
             </Link>
@@ -151,14 +151,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         </div>
 
         {query.length < 2 ? (
-          <div className="mt-8 rounded-lg border border-white/15 bg-white/5 p-5 text-sm text-white/75">
+          <div className="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
             Type at least 2 characters or choose a popular search above.
           </div>
         ) : (
           <>
             {results.length === 0 && products.length === 0 ? (
-              <div className="mt-8 rounded-lg border border-white/15 bg-white/5 p-5 text-sm leading-6 text-white/75">
-                <p className="font-semibold text-white">No results found.</p>
+              <div className="mt-8 rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-600">
+                <p className="font-semibold text-slate-900">No results found.</p>
                 <p className="mt-1">Check the spelling, or try one of the searches above.</p>
               </div>
             ) : null}
@@ -174,9 +174,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                 <Link
                   key={`${item.kind}-${item.slug ?? "result"}-${index}`}
                   href={item.href || (item.slug ? `/vendors/${item.slug}` : "/")}
-                  className="group overflow-hidden rounded-lg border border-white/15 bg-white/7 transition hover:border-lethela-primary/80 hover:bg-white/10"
+                  className="group overflow-hidden rounded-lg border border-slate-200 bg-slate-100 transition hover:border-lethela-primary/80 hover:bg-slate-100"
                 >
-                  <div className="aspect-[16/9] bg-white/10">
+                  <div className="aspect-[16/9] bg-slate-100">
                     {item.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -185,27 +185,27 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                         className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-sm text-white/45">
+                      <div className="flex h-full items-center justify-center text-sm text-slate-500">
                         Lethela
                       </div>
                     )}
                   </div>
                   <div className="p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-xs font-semibold text-lethela-primary-bright">
+                      <span className="text-xs font-semibold text-lethela-primary">
                         {item.kind}
                       </span>
                       {item.priceCents != null ? (
-                        <span className="text-sm font-semibold text-white">
+                        <span className="text-sm font-semibold text-slate-900">
                           {formatZAR(item.priceCents)}
                         </span>
                       ) : null}
                     </div>
                     <h2 className="mt-2 line-clamp-2 text-base font-semibold">{item.title}</h2>
-                    <p className="mt-1 line-clamp-1 text-sm text-white/70">
+                    <p className="mt-1 line-clamp-1 text-sm text-slate-600">
                       {item.subtitle || item.vendorName || "Local listing"}
                     </p>
-                    <p className="mt-4 text-sm font-semibold text-white group-hover:text-lethela-primary">
+                    <p className="mt-4 text-sm font-semibold text-slate-900 group-hover:text-lethela-primary">
                       View and order
                     </p>
                   </div>

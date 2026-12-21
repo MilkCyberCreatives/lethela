@@ -61,17 +61,17 @@ export default async function ProfilePage({
           </div>
         ) : null}
 
-        <section className="overflow-hidden rounded-2xl bg-lethela-secondary text-white shadow-[0_24px_70px_rgba(8,11,39,0.16)] sm:rounded-[2rem]">
+        <section className="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-[0_24px_70px_rgba(8,11,39,0.16)] sm:rounded-[2rem]">
           <div className="grid gap-4 p-5 sm:gap-7 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:p-10">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-white/70">
+              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600">
                 <ShieldCheck className="h-4 w-4 text-lethela-primary" />
                 Private account area
               </div>
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:mt-5 sm:text-4xl">
                 My Lethela account
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70 sm:mt-3 sm:text-base sm:leading-7">
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 sm:mt-3 sm:text-base sm:leading-7">
                 Manage delivery details, orders, saved meals and notification preferences.
               </p>
             </div>
@@ -85,7 +85,7 @@ export default async function ProfilePage({
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.08]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-slate-50"
               >
                 <LifeBuoy className="h-4 w-4" />
                 Get support

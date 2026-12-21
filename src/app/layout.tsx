@@ -208,7 +208,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="/opensearch.xml"
         />
       </head>
-      <body className="min-h-dvh bg-lethela-secondary text-white" suppressHydrationWarning>
+      <body className="min-h-dvh bg-white text-slate-900" suppressHydrationWarning>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-lethela-secondary focus:shadow-lg"

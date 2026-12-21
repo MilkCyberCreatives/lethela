@@ -18,7 +18,7 @@ type AfterCareItem = {
 type Feedback = { storeRating: number; riderRating: number | null; comment: string } | null;
 
 const buttonClass =
-  "inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 // Share, help and "order again" buttons under the order tracking summary.
 export function OrderActions(props: {
@@ -100,7 +100,7 @@ export function OrderActions(props: {
       <a href={helpLink} target="_blank" rel="noreferrer" className={buttonClass}>
         <MessageCircle className="h-4 w-4" aria-hidden="true" /> Get help with this order
       </a>
-      {shareNote ? <p className="w-full text-xs text-white/65">{shareNote}</p> : null}
+      {shareNote ? <p className="w-full text-xs text-slate-600">{shareNote}</p> : null}
     </div>
   );
 }
@@ -113,7 +113,7 @@ function StarPicker(props: {
 }) {
   return (
     <fieldset className="mt-4">
-      <legend className="text-sm font-medium text-white">{props.label}</legend>
+      <legend className="text-sm font-medium text-slate-900">{props.label}</legend>
       <div className="mt-2 flex gap-1" role="radiogroup" aria-label={props.label}>
         {[1, 2, 3, 4, 5].map((value) => {
           const active = value <= props.value;
@@ -129,7 +129,7 @@ function StarPicker(props: {
               className="rounded-md p-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             >
               <Star
-                className={`h-7 w-7 ${active ? "fill-lethela-primary text-lethela-primary" : "text-white/40"}`}
+                className={`h-7 w-7 ${active ? "fill-lethela-primary text-lethela-primary" : "text-slate-400"}`}
                 aria-hidden="true"
               />
             </button>
@@ -159,13 +159,13 @@ export function OrderRatingCard(props: {
 
   if (saved) {
     return (
-      <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4">
+      <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
         <div className="font-semibold">Thank you for rating this order</div>
-        <p className="mt-2 text-sm text-white/75">
+        <p className="mt-2 text-sm text-slate-600">
           Store: {saved.storeRating}/5
           {saved.riderRating != null ? ` · Rider: ${saved.riderRating}/5` : ""}
         </p>
-        {saved.comment ? <p className="mt-2 text-sm text-white/65">“{saved.comment}”</p> : null}
+        {saved.comment ? <p className="mt-2 text-sm text-slate-600">“{saved.comment}”</p> : null}
       </div>
     );
   }
@@ -209,9 +209,9 @@ export function OrderRatingCard(props: {
   }
 
   return (
-    <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4" id="rate-order">
+    <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4" id="rate-order">
       <div className="font-semibold">How was your order?</div>
-      <p className="mt-1 text-sm text-white/70">
+      <p className="mt-1 text-sm text-slate-600">
         Your rating helps {props.vendorName || "the store"} and our riders get better. It takes a
         few seconds.
       </p>
@@ -229,7 +229,7 @@ export function OrderRatingCard(props: {
           disabled={busy}
         />
       ) : null}
-      <label className="mt-4 block text-sm font-medium text-white" htmlFor="order-comment">
+      <label className="mt-4 block text-sm font-medium text-slate-900" htmlFor="order-comment">
         Anything to add? (optional)
       </label>
       <textarea
@@ -238,13 +238,13 @@ export function OrderRatingCard(props: {
         onChange={(event) => setComment(event.target.value.slice(0, 500))}
         rows={3}
         disabled={busy}
-        className="mt-2 w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50"
+        className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400"
         placeholder="The food was hot and the rider was friendly."
       />
-      <p className="mt-1 text-xs text-white/55">
+      <p className="mt-1 text-xs text-slate-500">
         Your first name and comment may show on the store&apos;s page.
       </p>
-      {error ? <p className="mt-3 text-sm text-red-200">{error}</p> : null}
+      {error ? <p className="mt-3 text-sm text-red-700">{error}</p> : null}
       <button
         type="button"
         onClick={() => void submit()}

@@ -54,11 +54,11 @@ export default function AdminPortalKeyForm({ requireKey = true }: AdminPortalKey
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-white/15 bg-white/5 p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/55">
+    <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
         {requireKey ? "Owner recovery" : "Owner confirmation"}
       </p>
-      <p className="mt-2 text-sm leading-6 text-white/70">
+      <p className="mt-2 text-sm leading-6 text-slate-600">
         {requireKey
           ? "Enter the private recovery key only for first-owner setup or account recovery."
           : "Your signed-in owner account is already authorised. Continue to unlock admin operations on this browser. The recovery key is optional here."}
@@ -94,7 +94,7 @@ export default function AdminPortalKeyForm({ requireKey = true }: AdminPortalKey
             <Button
               type="button"
               variant="outline"
-              className="border-white/30 bg-transparent text-white hover:border-lethela-primary hover:text-lethela-primary"
+              className="border-slate-300 bg-transparent text-slate-900 hover:border-lethela-primary hover:text-lethela-primary"
               onClick={() => signOut({ callbackUrl: "/signin?callbackUrl=/admin" })}
             >
               Sign out and sign back in

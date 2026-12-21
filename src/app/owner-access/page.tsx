@@ -34,20 +34,20 @@ export default async function OwnerAccessPage() {
 
   return (
     <PageShell contentClassName="max-w-xl">
-      <div className="rounded-2xl border border-white/15 bg-white/5 p-6 md:p-8">
-        <p className="text-xs uppercase tracking-[0.16em] text-white/60">Owner access</p>
+      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 md:p-8">
+        <p className="text-xs uppercase tracking-[0.16em] text-slate-500">Owner access</p>
         <h1 className="mt-2 text-3xl font-bold">Manage Lethela</h1>
-        <p className="mt-3 max-w-2xl text-sm text-white/75">
+        <p className="mt-3 max-w-2xl text-sm text-slate-600">
           Sign in with an authorised Lethela owner account, then confirm this browser before opening
           the command centre.
         </p>
 
         {!isSignedInAdmin ? (
-          <div className="mt-6 rounded-xl border border-white/10 p-4">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/70">
+          <div className="mt-6 rounded-xl border border-slate-200 p-4">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-slate-600">
               Secure owner sign in
             </h2>
-            <p className="mt-2 text-sm text-white/75">
+            <p className="mt-2 text-sm text-slate-600">
               Use your authorised Google or email account first. Owner access remains separate from
               ordinary customer, vendor and rider accounts.
             </p>
@@ -61,7 +61,7 @@ export default async function OwnerAccessPage() {
           </div>
         ) : (
           <div className="mt-6">
-            <p className="text-sm text-white/75">
+            <p className="text-sm text-slate-600">
               Your owner account is signed in. Confirm this browser to unlock admin operations. You
               do not need a separate admin key for normal owner access.
             </p>
@@ -70,11 +70,11 @@ export default async function OwnerAccessPage() {
         )}
 
         {session?.user?.id && !isSignedInAdmin ? (
-          <details className="mt-4 rounded-xl border border-white/10 p-4">
-            <summary className="cursor-pointer text-sm font-semibold text-white/80">
+          <details className="mt-4 rounded-xl border border-slate-200 p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-slate-700">
               First owner setup
             </summary>
-            <p className="mt-3 text-sm text-white/65">
+            <p className="mt-3 text-sm text-slate-600">
               This signed-in account is not yet an owner. Use the one-time approval key only for
               initial setup or recovery.
             </p>

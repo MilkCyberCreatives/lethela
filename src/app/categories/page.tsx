@@ -15,13 +15,13 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function CategoriesPage() {
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
       <section className="container py-10 md:py-16">
         <h1 className="max-w-3xl text-3xl font-bold tracking-tight md:text-5xl">
           Food first. Everything else close behind.
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-white/70 md:text-base">
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
           Find township favourites and everyday essentials from nearby independent businesses.
         </p>
 
@@ -42,7 +42,7 @@ export default function CategoriesPage() {
                 className={`group flex min-h-32 items-start gap-4 rounded-2xl border p-5 transition hover:border-lethela-primary ${
                   category === "Kota" || category === "Chicken"
                     ? "border-lethela-primary/40 bg-lethela-primary/10"
-                    : "border-white/10 bg-white/[0.04]"
+                    : "border-slate-200 bg-slate-50"
                 }`}
               >
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-lethela-primary text-white">
@@ -53,7 +53,7 @@ export default function CategoriesPage() {
                     {category}
                     <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
                   </span>
-                  <span className="mt-2 line-clamp-2 block text-sm leading-6 text-white/60">
+                  <span className="mt-2 line-clamp-2 block text-sm leading-6 text-slate-500">
                     {CATEGORY_CONTENT[category].intro}
                   </span>
                 </span>

@@ -30,5 +30,5 @@ test("the order route, checkout and cart all respect the pause", async () => {
   const checkout = await readFile("src/app/checkout/page.tsx", "utf8");
   assert.match(checkout, /const canPlaceOrder = onlineCheckoutAvailable && !orderingPaused;/);
   const cart = await readFile("src/components/CartDrawer.tsx", "utf8");
-  assert.match(cart, /hasItems && !orderingPaused \? \(\s*<Button asChild variant="outline"/);
+  assert.match(cart, /hasItems && !orderingPaused \? \(\s*<Button\s+asChild\s+variant="outline"/);
 });

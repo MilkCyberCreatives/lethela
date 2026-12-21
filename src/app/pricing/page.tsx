@@ -27,15 +27,15 @@ export default async function PricingPage() {
   }
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
 
-      <section className="border-b border-white/10 bg-[#080B27]">
+      <section className="border-b border-slate-200 bg-[#080B27]">
         <div className="container py-10 md:py-14">
           <h1 className="max-w-3xl text-3xl font-bold leading-tight md:text-5xl">
             Simple pricing for township delivery, starting in Klipfontein View.
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/72 md:text-base">
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600 md:text-base">
             {DELIVERY_PRICING_WORDING} {CUSTOMER_PRICE_WORDING} Customers see the item total,
             delivery fee and rider tip before confirming an order.
           </p>
@@ -43,13 +43,13 @@ export default async function PricingPage() {
       </section>
 
       <section className="container grid gap-5 py-8 lg:grid-cols-[1fr,1fr]">
-        <article className="rounded-lg border border-white/10 bg-white/[0.035] p-5">
+        <article className="rounded-lg border border-slate-200 bg-slate-50 p-5">
           <h2 className="text-xl font-semibold">Customer delivery fees</h2>
           <div className="mt-4 grid gap-2">
             {DELIVERY_FEE_TIERS.map((tier) => (
               <div
                 key={tier.label}
-                className="flex items-center justify-between rounded-lg border border-white/10 px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
               >
                 <span>{tier.label}</span>
                 <span className="font-semibold text-lethela-primary">
@@ -61,15 +61,15 @@ export default async function PricingPage() {
               Over 10 road km: manual quote or unavailable during the current pilot zone.
             </div>
           </div>
-          <p className="mt-4 text-xs leading-5 text-white/60">
+          <p className="mt-4 text-xs leading-5 text-slate-500">
             The final checkout fee uses the verified road distance where the routing service is
             available. A clearly labelled conservative estimate is used only as a fallback.
           </p>
         </article>
 
-        <article className="rounded-lg border border-white/10 bg-white/[0.035] p-5">
+        <article className="rounded-lg border border-slate-200 bg-slate-50 p-5">
           <h2 className="text-xl font-semibold">Vendor information</h2>
-          <div className="mt-4 space-y-2 text-sm text-white/78">
+          <div className="mt-4 space-y-2 text-sm text-slate-600">
             <p>
               Approved local businesses can sell through Lethela and manage their stores online.
             </p>
@@ -89,26 +89,26 @@ export default async function PricingPage() {
             </Link>
             <Link
               href="/vendors/dashboard"
-              className="rounded-full border border-white/30 px-4 py-2 text-sm"
+              className="rounded-full border border-slate-300 px-4 py-2 text-sm"
             >
               Vendor Dashboard
             </Link>
           </div>
         </article>
 
-        <article className="rounded-lg border border-white/10 bg-white/[0.035] p-5 lg:col-span-2">
+        <article className="rounded-lg border border-slate-200 bg-slate-50 p-5 lg:col-span-2">
           <h2 className="text-xl font-semibold">Rider pilot payouts</h2>
           <div className="mt-4 grid gap-2 md:grid-cols-2">
-            <p className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/78">
+            <p className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600">
               Rider registration is free and there is no monthly rider fee.
             </p>
-            <p className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/78">
+            <p className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600">
               Riders receive 100% of the delivery fee.
             </p>
-            <p className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/78">
+            <p className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600">
               Riders keep 100% of customer tips.
             </p>
-            <p className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white/78">
+            <p className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600">
               Branded delivery bag deposit: R150 refundable, with pay-off support after earning.
             </p>
           </div>
@@ -119,7 +119,7 @@ export default async function PricingPage() {
             >
               Apply as vendor
             </Link>
-            <Link href="/rider" className="rounded-full border border-white/30 px-4 py-2 text-sm">
+            <Link href="/rider" className="rounded-full border border-slate-300 px-4 py-2 text-sm">
               Apply as rider
             </Link>
           </div>

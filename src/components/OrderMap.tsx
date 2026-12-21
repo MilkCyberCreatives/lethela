@@ -35,9 +35,9 @@ export default function OrderMap({ rider, vendor, dest, compact = false }: Props
 
   if (markers.length === 0) {
     return (
-      <div className="rounded-lg border border-white/10 bg-black/20 p-4">
+      <div className="rounded-lg border border-slate-200 bg-black/20 p-4">
         <div className="font-semibold">Tracking map</div>
-        <p className="mt-1 text-sm text-white/60">
+        <p className="mt-1 text-sm text-slate-500">
           The map shows here once the store and drop-off locations are known.
         </p>
       </div>
@@ -45,10 +45,10 @@ export default function OrderMap({ rider, vendor, dest, compact = false }: Props
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-white/10">
+    <div className="overflow-hidden rounded-lg border border-slate-200">
       <LiveMap markers={markers} lines={lines} height={compact ? 260 : 360} />
-      <div className="border-t border-white/10 bg-black/20 px-4 py-2">
-        <div className="flex flex-wrap gap-2 text-xs text-white/68">
+      <div className="border-t border-slate-200 bg-black/20 px-4 py-2">
+        <div className="flex flex-wrap gap-2 text-xs text-slate-600">
           {vendor ? <LegendDot color="bg-blue-500" label="Vendor" /> : null}
           {rider ? <LegendDot color="bg-lethela-primary" label="Rider" /> : null}
           {dest ? <LegendDot color="bg-green-500" label="Drop-off" /> : null}
@@ -60,7 +60,7 @@ export default function OrderMap({ rider, vendor, dest, compact = false }: Props
 
 function LegendDot({ color, label }: { color: string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1">
+    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
       <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
       {label}
     </span>

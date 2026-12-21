@@ -264,23 +264,23 @@ export default function OrderTrackingPage() {
   const items = order?.items ?? [];
 
   return (
-    <div className="min-h-screen bg-lethela-secondary text-white">
+    <div className="min-h-screen bg-white text-slate-900">
       <MainHeader />
       <main className="container py-10 md:py-14">
         <h1 className="text-2xl font-bold">Order tracking</h1>
-        <p className="mt-1 text-white/70">
+        <p className="mt-1 text-slate-600">
           Reference: <span className="font-mono">{ref}</span>
         </p>
 
         {loading ? (
-          <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4 text-sm text-white/80">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
             Loading live tracking...
           </div>
         ) : null}
 
         {error ? (
           <div className="mt-6 rounded-xl border border-red-300/30 bg-red-300/10 p-4">
-            <p className="text-sm text-red-100">{error}</p>
+            <p className="text-sm text-red-700">{error}</p>
             <div className="mt-3 flex flex-wrap gap-4 text-sm">
               <Link href="/track" className="underline">
                 Try another reference
@@ -294,19 +294,21 @@ export default function OrderTrackingPage() {
 
         {!loading && !error && order && tracking ? (
           <>
-            <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4">
-              <div className="grid gap-2 text-sm text-white/75 sm:grid-cols-3">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="grid gap-2 text-sm text-slate-600 sm:grid-cols-3">
                 <div>
                   Current stage:{" "}
-                  <span className="font-semibold text-white">{tracking.statusLabel}</span>
+                  <span className="font-semibold text-slate-900">{tracking.statusLabel}</span>
                 </div>
                 <div>
-                  ETA: <span className="font-semibold text-white">{tracking.etaLabel}</span>
+                  ETA: <span className="font-semibold text-slate-900">{tracking.etaLabel}</span>
                 </div>
                 {order.totalCents != null ? (
                   <div>
                     Total:{" "}
-                    <span className="font-semibold text-white">{formatZAR(order.totalCents)}</span>
+                    <span className="font-semibold text-slate-900">
+                      {formatZAR(order.totalCents)}
+                    </span>
                   </div>
                 ) : null}
               </div>
@@ -324,21 +326,21 @@ export default function OrderTrackingPage() {
 
             <div className="mt-8 grid gap-6 lg:grid-cols-[0.85fr,1.15fr]">
               <div>
-                <div className="rounded-xl border border-white/15 bg-white/5 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="font-semibold">Order journey</div>
                     {normalizeTrackingStatus(order.status) === "CANCELLED" ? (
                       <StatusBadge>Cancelled</StatusBadge>
                     ) : null}
                   </div>
-                  <p className="mt-3 text-sm text-white/75">{tracking.statusDetail}</p>
-                  <div className="mt-4 h-2 rounded-full bg-white/10">
+                  <p className="mt-3 text-sm text-slate-600">{tracking.statusDetail}</p>
+                  <div className="mt-4 h-2 rounded-full bg-slate-100">
                     <div
                       className="h-2 rounded-full bg-lethela-primary"
                       style={{ width: `${tracking.progressPct}%` }}
                     />
                   </div>
-                  <ol className="mt-5 relative border-l border-white/20 pl-6">
+                  <ol className="mt-5 relative border-l border-slate-200 pl-6">
                     {STAGES.map((stage, index) => {
                       const reached = stageIndex >= index;
                       const current = tracking.status === stage;
@@ -346,13 +348,13 @@ export default function OrderTrackingPage() {
                         <li key={stage} className="mb-6">
                           <span
                             className={`absolute -left-[9px] top-[2px] h-4 w-4 rounded-full ${
-                              reached ? "bg-lethela-primary" : "bg-white/30"
+                              reached ? "bg-lethela-primary" : "bg-slate-100"
                             }`}
                           />
-                          <div className={`font-medium ${reached ? "" : "text-white/60"}`}>
+                          <div className={`font-medium ${reached ? "" : "text-slate-500"}`}>
                             {stage.replaceAll("_", " ")}
                           </div>
-                          <p className="mt-1 text-xs text-white/60">
+                          <p className="mt-1 text-xs text-slate-500">
                             {current ? tracking.statusDetail : getTrackingStatusDetail(stage)}
                           </p>
                         </li>
@@ -361,26 +363,28 @@ export default function OrderTrackingPage() {
                   </ol>
                 </div>
 
-                <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4">
+                <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <div className="font-semibold">Order summary</div>
                   <div className="mt-3 space-y-3">
                     {items.length > 0 ? (
                       items.map((item, index) => (
                         <div
                           key={`${item.itemId || item.name || "item"}-${index}`}
-                          className="flex items-center justify-between gap-3 rounded-lg border border-white/10 px-3 py-3"
+                          className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-3"
                         >
                           <div>
-                            <p className="text-sm font-medium text-white">{item.name || "Item"}</p>
-                            <p className="mt-1 text-xs text-white/56">Qty {item.qty || 1}</p>
+                            <p className="text-sm font-medium text-slate-900">
+                              {item.name || "Item"}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">Qty {item.qty || 1}</p>
                           </div>
-                          <p className="text-sm font-semibold text-white">
+                          <p className="text-sm font-semibold text-slate-900">
                             {formatZAR((item.priceCents || 0) * (item.qty || 1))}
                           </p>
                         </div>
                       ))
                     ) : (
-                      <div className="rounded-lg border border-white/10 px-3 py-3 text-sm text-white/68">
+                      <div className="rounded-lg border border-slate-200 px-3 py-3 text-sm text-slate-600">
                         Item details will appear once the order payload is available.
                       </div>
                     )}
@@ -389,17 +393,17 @@ export default function OrderTrackingPage() {
               </div>
 
               <div>
-                <div className="rounded-xl border border-white/15 bg-white/5 p-4">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="font-semibold">Live map</div>
-                    <div className="text-sm text-white/80">
+                    <div className="text-sm text-slate-700">
                       {tracking.hasLiveRider ? "Live rider signal" : "Smart route estimate"}
                     </div>
                   </div>
                   <div className="mt-3">
                     <OrderMap rider={riderPoint} vendor={vendorPoint} dest={destinationPoint} />
                   </div>
-                  <div className="mt-3 space-y-1 text-xs text-white/60">
+                  <div className="mt-3 space-y-1 text-xs text-slate-500">
                     <p>
                       Vendor: {order.vendor?.name || "Unknown"} | Area:{" "}
                       {formatLocation(order.vendor)}
@@ -412,11 +416,11 @@ export default function OrderTrackingPage() {
                   </div>
                 </div>
 
-                <div className="mt-6 rounded-xl border border-white/15 bg-white/5 p-4">
-                  <div className="grid gap-2 text-sm text-white/75 sm:grid-cols-2">
+                <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
                     <div>
                       Payment:{" "}
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-slate-900">
                         {order.paymentStatus === "CASH"
                           ? `Cash on delivery${order.totalCents != null ? `: pay ${formatZAR(order.totalCents)} to the rider` : ""}`
                           : order.paymentStatus}
@@ -424,7 +428,7 @@ export default function OrderTrackingPage() {
                     </div>
                     <div>
                       Rider signal:{" "}
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-slate-900">
                         {tracking.hasLiveRider
                           ? "Live"
                           : tracking.status === "OUT_FOR_DELIVERY" ||
@@ -435,12 +439,12 @@ export default function OrderTrackingPage() {
                     </div>
                     <div>
                       Placed:{" "}
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-slate-900">
                         {formatDateTime(order.createdAt)}
                       </span>
                     </div>
                     <div>
-                      Reference: <span className="font-semibold text-white">{ref}</span>
+                      Reference: <span className="font-semibold text-slate-900">{ref}</span>
                     </div>
                   </div>
                 </div>
@@ -471,7 +475,7 @@ export default function OrderTrackingPage() {
 
 function StatusBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="rounded-full border border-white/20 px-3 py-1 text-xs text-white/78">
+    <span className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-600">
       {children}
     </span>
   );

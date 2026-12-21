@@ -47,7 +47,7 @@ export default function MenuSectionList({
             {s.items.map((it) => (
               <div
                 key={it.id}
-                className="flex flex-col gap-3 rounded-lg border border-white/10 p-3 sm:flex-row sm:items-start sm:justify-between"
+                className="flex flex-col gap-3 rounded-lg border border-slate-200 p-3 sm:flex-row sm:items-start sm:justify-between"
               >
                 <div className="flex min-w-0 items-start gap-3 sm:pr-3">
                   {it.image ? (
@@ -64,21 +64,21 @@ export default function MenuSectionList({
                   <div className="min-w-0">
                     <div className="font-medium">{it.name}</div>
                     {it.description ? (
-                      <div className="mt-1 text-sm text-white/70">{it.description}</div>
+                      <div className="mt-1 text-sm text-slate-600">{it.description}</div>
                     ) : null}
                     {it.tags.length > 0 ? (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {it.tags.slice(0, 3).map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-full border border-white/10 px-2 py-1 text-[10px] text-white/65"
+                            className="rounded-full border border-slate-200 px-2 py-1 text-[10px] text-slate-600"
                           >
                             {tag}
                           </span>
                         ))}
                       </div>
                     ) : null}
-                    <div className="mt-2 text-sm text-white/80">{formatZAR(it.priceCents)}</div>
+                    <div className="mt-2 text-sm text-slate-700">{formatZAR(it.priceCents)}</div>
                     <div className="mt-3 hidden sm:block">
                       <MealPreferenceControls itemId={it.id} />
                     </div>

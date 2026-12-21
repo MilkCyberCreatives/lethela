@@ -12,8 +12,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Sear
   if (!cleanRef) {
     return (
       <PageShell contentClassName="max-w-2xl">
-        <h1 className="text-2xl font-bold text-yellow-400">Order reference unavailable</h1>
-        <p className="mt-2 text-white/80">We could not verify this payment return.</p>
+        <h1 className="text-2xl font-bold text-yellow-700">Order reference unavailable</h1>
+        <p className="mt-2 text-slate-700">We could not verify this payment return.</p>
         <div className="mt-4 flex gap-4">
           <Link href="/checkout" className="underline">
             Return to checkout
