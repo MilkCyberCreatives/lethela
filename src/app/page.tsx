@@ -28,6 +28,7 @@ import MainHeader from "@/components/MainHeader";
 import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import { countLicensedLiquorItems, getHomeProducts, getHomeVendors } from "@/lib/home-data";
+import { activeHeroPlacements } from "@/lib/hero-placements";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
@@ -126,6 +127,8 @@ export default async function HomePage() {
         initialArea={address}
         launchStatus={launchStatus}
         spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
+        placements={activeHeroPlacements()}
+        openShops={vendors.filter((vendor) => vendor.isOpen !== false).length}
       />
       <section className="container pb-2 pt-4">
         <CategoryCarousel />

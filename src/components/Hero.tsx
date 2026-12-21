@@ -4,10 +4,11 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, MapPin, Mic, Navigation, Search } from "lucide-react";
+import { MapPin, Mic, Navigation, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import campaignHeroImage from "../../public/ads/lethela-house-campaign.webp";
 import { Button } from "@/components/ui/button";
+import HeroShowcase from "@/components/HeroShowcase";
+import type { HeroPlacement } from "@/lib/hero-placements";
 import { Input } from "@/components/ui/input";
 import {
   OUTSIDE_AREA_MESSAGE,
@@ -20,7 +21,6 @@ import { formatZAR } from "@/lib/format";
 import type { MarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { persistPreferredLocation, readPreferredLocation } from "@/lib/location-preference";
 import { pushDataLayerEvent, trackVisitorEvent } from "@/lib/visitor";
-import { useOpenNow } from "@/components/VendorCard";
 import type { Vendor } from "@/types";
 
 const LocationPicker = dynamic(() => import("@/components/LocationPicker"), {
@@ -102,6 +102,10 @@ type HeroProps = {
   initialArea?: string | null;
   launchStatus?: MarketplaceLaunchStatus;
   spotlight?: HeroSpotlight | null;
+  /** Paid placements showing today (see src/lib/hero-placements.ts). */
+  placements?: { main: HeroPlacement[]; side: HeroPlacement[] };
+  /** How many shops are open right now, for the status pill. */
+  openShops?: number;
 };
 
 const fallbackLaunchStatus: MarketplaceLaunchStatus = {
@@ -116,6 +120,8 @@ export default function Hero({
   initialArea = null,
   launchStatus = fallbackLaunchStatus,
   spotlight = null,
+  placements = { main: [], side: [] },
+  openShops = 0,
 }: HeroProps) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -329,9 +335,6 @@ export default function Hero({
   }
 
   // Everything here comes from live data: the open store, its delivery time and the area.
-  const spotlightOpen = useOpenNow(spotlight ?? { isOpen: false });
-  const liveEta =
-    spotlight && spotlightOpen && spotlight.eta ? spotlight.eta.replace("-", "–") : null;
   const area = spotlight?.area || "Klipfontein View";
 
   return (
@@ -346,13 +349,13 @@ export default function Hero({
             >
               What can we bring you in {area}?
             </h1>
-            {spotlight && spotlightOpen ? (
+            {openShops > 0 ? (
               <Link
-                href={`/vendors/${spotlight.slug}`}
+                href="#vendors-near-you"
                 className="inline-flex min-h-9 items-center gap-2 rounded-full bg-emerald-50 px-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100"
               >
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
-                {spotlight.name} is open
+                {openShops === 1 ? "1 shop open now" : `${openShops} shops open now`}
               </Link>
             ) : null}
           </div>
@@ -572,118 +575,9 @@ export default function Hero({
             </div>
           ) : null}
 
-          <ShopWindow spotlight={spotlight} open={spotlightOpen} eta={liveEta} />
+          <HeroShowcase main={placements.main} side={placements.side} />
         </div>
       </div>
     </section>
-  );
-}
-
-type WindowCard = { href: string; title: string; line: string; tone: string };
-
-// The shop window: one swipeable row the way a delivery app opens. The first card is the store
-// that is open now, on the Lethela rider photo; the rest send people to what they can order
-// today. Every card links to something real.
-function ShopWindow({
-  spotlight,
-  open,
-  eta,
-}: {
-  spotlight: HeroSpotlight | null;
-  open: boolean;
-  eta: string | null;
-}) {
-  const lead = spotlight
-    ? {
-        href: `/vendors/${spotlight.slug}`,
-        title: spotlight.name,
-        line: open
-          ? eta
-            ? `Open now and at your door in ${eta}`
-            : "Open now"
-          : "Closed right now. Browse and order when it opens.",
-        action: `Order from ${spotlight.name}`,
-      }
-    : {
-        href: "#vendors-near-you",
-        title: "Shops near you",
-        line: "Local shops, delivered by riders from your area",
-        action: "See shops",
-      };
-  const cards: WindowCard[] = [
-    {
-      href: "/categories/liquor",
-      title: "Cold drinks, 18+",
-      line: "Beer, cider and spirits from a licensed store. ID checked at the door.",
-      tone: "bg-lethela-secondary text-white",
-    },
-    {
-      href: "/categories/groceries",
-      title: "Snacks and groceries",
-      line: "Chips, cooldrinks and daily basics without the trip to the shop.",
-      tone: "bg-[#FCE8EA] text-slate-900",
-    },
-    {
-      href: "/rider",
-      title: "Ride with Lethela",
-      line: "Deliver in your own area and keep every tip.",
-      tone: "bg-slate-100 text-slate-900",
-    },
-  ];
-
-  return (
-    <div className="no-scrollbar -mx-4 mt-5 flex w-[calc(100%+2rem)] snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 md:mx-0 md:w-full md:scroll-px-0 md:px-0">
-      <Link
-        href={lead.href}
-        className="group relative flex h-48 w-[86%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-3xl bg-lethela-secondary p-5 text-white sm:h-56 sm:w-[62%] lg:w-[48%]"
-      >
-        <Image
-          src={campaignHeroImage}
-          alt="A Lethela rider presenting a branded delivery box filled with local favourites"
-          fill
-          preload
-          sizes="(min-width:1024px) 48vw, (min-width:640px) 62vw, 86vw"
-          quality={70}
-          className="object-cover object-[70%_30%] transition-transform duration-300 group-hover:scale-[1.02]"
-        />
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#080B27] via-[#080B27]/55 to-transparent"
-        />
-        <span className="relative flex items-center gap-3">
-          {spotlight?.logo ? (
-            <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-white">
-              <Image src={spotlight.logo} alt="" fill sizes="44px" className="object-contain p-1" />
-            </span>
-          ) : null}
-          <span className="min-w-0">
-            <span className="block truncate text-xl font-bold sm:text-2xl">{lead.title}</span>
-            <span className="mt-0.5 flex items-center gap-2 text-sm text-white/85">
-              {spotlight ? (
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 shrink-0 rounded-full ${open ? "bg-emerald-400" : "bg-white/40"}`}
-                />
-              ) : null}
-              {lead.line}
-            </span>
-          </span>
-        </span>
-        <span className="relative mt-4 inline-flex min-h-10 w-fit items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-slate-900">
-          {lead.action}
-          <ArrowRight aria-hidden className="h-4 w-4 text-lethela-primary" />
-        </span>
-      </Link>
-      {cards.map((card) => (
-        <Link
-          key={card.href}
-          href={card.href}
-          className={`flex h-48 w-[70%] shrink-0 snap-start flex-col justify-between rounded-3xl p-5 sm:h-56 sm:w-[40%] lg:w-[calc((52%-1.5rem)/3)] ${card.tone}`}
-        >
-          <span className="text-lg font-bold leading-snug">{card.title}</span>
-          <span className="text-sm leading-6 opacity-80">{card.line}</span>
-        </Link>
-      ))}
-    </div>
   );
 }

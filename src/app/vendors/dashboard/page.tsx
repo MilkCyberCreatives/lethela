@@ -892,6 +892,23 @@ export default async function VendorDashboardPage({
           Customers can now order from you. Keep your opening hours and menu up to date.
         </Notice>
       ) : null}
+      {activeTab === "overview" ? (
+        <Notice
+          title="Get seen first: advertise at the top of Lethela"
+          className="mb-6"
+          action={
+            <Link
+              href="/advertise"
+              className="inline-flex min-h-10 items-center rounded-lg bg-lethela-primary px-4 text-sm font-semibold text-white"
+            >
+              See spots and prices
+            </Link>
+          }
+        >
+          Book a sponsored spot on the home page slider or a side tile. It is the first thing every
+          customer sees, and it links straight to your shop.
+        </Notice>
+      ) : null}
       {resolved.welcome === "1" ? (
         <Notice tone="success" title="Your vendor account is ready" className="mb-6">
           Add your store details, opening hours and at least one menu item. Your store goes live for

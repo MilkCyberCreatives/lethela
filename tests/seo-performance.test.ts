@@ -31,9 +31,10 @@ test("generated app icons and branded social images are configured", async () =>
 });
 
 test("the hero does not fetch hidden nearby-vendor content", async () => {
-  const [hero, homePage] = await Promise.all([
+  const [hero, homePage, showcase] = await Promise.all([
     source("src/components/Hero.tsx"),
     source("src/app/page.tsx"),
+    source("src/components/HeroShowcase.tsx"),
   ]);
   assert.doesNotMatch(hero, /NearbyVendorResponse/);
   assert.doesNotMatch(hero, /fetch\(`\/api\/vendors/);
@@ -41,16 +42,16 @@ test("the hero does not fetch hidden nearby-vendor content", async () => {
   // Keep a responsive, preloaded local hero image in the rendered section.
   // The CSS texture remains as its loading/error fallback.
   assert.match(
-    hero,
+    showcase,
     /import campaignHeroImage from "\.\.\/\.\.\/public\/ads\/lethela-house-campaign\.webp"/,
   );
-  assert.match(hero, /src=\{campaignHeroImage\}[\s\S]*\bfill\b[\s\S]*\bpreload\b/);
-  assert.match(hero, /alt="A Lethela rider presenting a branded delivery box/);
+  assert.match(showcase, /src=\{slide\.image\}[\s\S]*\bfill\b[\s\S]*\bpreload\b/);
+  assert.match(showcase, /alt="A Lethela rider presenting a branded delivery box/);
   // The blurred SVG placeholder cost phones a long paint task before the photo arrived.
   assert.doesNotMatch(hero, /placeholder="blur"/);
   // App-style hero: the rider photo is the lead card of the shop window, sized to that card
   // (not the whole screen), so phones download a smaller image.
-  assert.match(hero, /sizes="\(min-width:1024px\) 48vw, \(min-width:640px\) 62vw, 86vw"/);
+  assert.match(showcase, /sizes="\(min-width:1024px\) 62vw, 100vw"/);
   assert.match(hero, /bg-white text-slate-900/);
   assert.match(hero, /dynamic\(\(\) => import\("@\/components\/LocationPicker"\)/);
   assert.match(homePage, /export const revalidate = 180/);
