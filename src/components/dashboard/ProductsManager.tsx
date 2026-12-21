@@ -102,7 +102,8 @@ export default function ProductsManager() {
   const [slugEdited, setSlugEdited] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [stockFilter, setStockFilter] = useState<"ALL" | "IN" | "OUT">("ALL");
+  const [stockFilter, setStockFilter] = useState<"ALL" | "IN" | "OUT" | "PHOTO">("ALL");
+  const [photoSavingId, setPhotoSavingId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function load() {
@@ -134,6 +135,31 @@ export default function ProductsManager() {
       throw new Error(json.error || "Upload failed");
     }
     return json.url as string;
+  }
+
+  async function addPhoto(product: Product, file: File) {
+    setPhotoSavingId(product.id);
+    setStatus(null);
+    try {
+      const url = await uploadImage(file);
+      const response = await fetch(`/api/vendor/products/${product.id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ image: url }),
+      });
+      const json = await response.json();
+      if (!response.ok || !json.ok) throw new Error(json.error || "Could not save the photo");
+      setStatus(
+        json.pendingReview
+          ? `Photo added to "${product.name}". It shows once Lethela approves it; the item stays on sale meanwhile.`
+          : `Photo added to "${product.name}".`,
+      );
+      await load();
+    } catch (error: unknown) {
+      setStatus(error instanceof Error ? error.message : "Could not save the photo");
+    } finally {
+      setPhotoSavingId(null);
+    }
   }
 
   function resetForm() {
@@ -262,6 +288,7 @@ export default function ProductsManager() {
     return items.filter((product) => {
       if (stockFilter === "IN" && !product.inStock) return false;
       if (stockFilter === "OUT" && product.inStock) return false;
+      if (stockFilter === "PHOTO" && product.image) return false;
 
       if (!text) return true;
       return [product.name, product.slug, product.description || ""]
@@ -274,7 +301,9 @@ export default function ProductsManager() {
   const summary = useMemo(() => {
     const inStock = items.filter((item) => item.inStock).length;
     const liquor = items.filter((item) => item.isAlcohol).length;
+    const noPhoto = items.filter((item) => !item.image).length;
     return {
+      noPhoto,
       total: items.length,
       inStock,
       outOfStock: items.length - inStock,
@@ -516,6 +545,9 @@ export default function ProductsManager() {
                   { value: "ALL", label: "All", count: summary.total },
                   { value: "IN", label: "In stock", count: summary.inStock },
                   { value: "OUT", label: "Out of stock", count: summary.outOfStock },
+                  ...(summary.noPhoto > 0
+                    ? [{ value: "PHOTO" as const, label: "Needs a photo", count: summary.noPhoto }]
+                    : []),
                 ]}
                 value={stockFilter}
                 onChange={setStockFilter}
@@ -558,6 +590,13 @@ export default function ProductsManager() {
               <p className="text-xs text-slate-500">
                 Showing {filteredItems.length} of {items.length}
               </p>
+              {stockFilter === "PHOTO" ? (
+                <Notice tone="info">
+                  Tap Add photo to take a picture with your phone. Use one item on a plain, light
+                  background, label facing the camera, in good light. For a pack or case, photograph
+                  one bottle or can.
+                </Notice>
+              ) : null}
               <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
                 {filteredItems.map((product) => (
                   <li key={product.id} className="flex gap-3 p-3">
@@ -569,12 +608,31 @@ export default function ProductsManager() {
                         className="h-16 w-16 shrink-0 rounded-lg bg-slate-100 object-cover"
                       />
                     ) : (
-                      <span
-                        className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400"
-                        aria-hidden="true"
+                      // One tap: opens the phone camera (or file picker), uploads and saves.
+                      <label
+                        className={cn(
+                          "grid h-16 w-16 shrink-0 cursor-pointer place-items-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-center text-[11px] font-semibold leading-tight text-slate-600 hover:border-lethela-primary hover:text-lethela-primary",
+                          photoSavingId === product.id && "pointer-events-none opacity-60",
+                        )}
                       >
-                        <Package className="h-5 w-5" />
-                      </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          capture="environment"
+                          className="sr-only"
+                          aria-label={`Add a photo of ${product.name}`}
+                          disabled={photoSavingId !== null}
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            event.target.value = "";
+                            if (file) void addPhoto(product, file);
+                          }}
+                        />
+                        <span className="grid place-items-center gap-0.5">
+                          <ImagePlus className="h-5 w-5" aria-hidden="true" />
+                          {photoSavingId === product.id ? "Saving…" : "Add photo"}
+                        </span>
+                      </label>
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">

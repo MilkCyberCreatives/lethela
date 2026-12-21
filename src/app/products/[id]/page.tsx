@@ -186,10 +186,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const product = await getProduct(id);
   if (!product) return { title: "Product not found", robots: { index: false, follow: false } };
+  const where = product.vendor as { township?: string | null; suburb?: string | null };
+  const area = where.township || where.suburb || null;
   return buildPageMetadata({
     title: product.name,
-    description:
-      product.description || `Order ${product.name} from ${product.vendor.name} on Lethela.`,
+    // Google shows this under the result: name, price, store and area first, then the details.
+    description: [
+      `${product.name}, R${(product.priceCents / 100).toFixed(2)} from ${product.vendor.name}${
+        area ? ` in ${area}` : ""
+      }. Delivered by Lethela.`,
+      productBlurb(product.description, product.vendor.name) ||
+        productFacts(product).summary ||
+        null,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .slice(0, 300),
     path: `/products/${encodeURIComponent(product.id)}`,
     image: product.image || undefined,
   });
