@@ -30,17 +30,17 @@ export default function AgeGate({ onClose }: { onClose?: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[999] flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-[999] flex items-center justify-center bg-slate-900/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="age-gate-title"
       aria-describedby="age-gate-description"
     >
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl border border-white/10 bg-[#0E1236] p-5 shadow-2xl sm:p-6">
-        <h2 id="age-gate-title" className="text-xl font-bold">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl sm:p-6">
+        <h2 id="age-gate-title" className="text-xl font-bold text-slate-900">
           You must be 18 years or older to view liquor products.
         </h2>
-        <p id="age-gate-description" className="mt-2 text-sm leading-6 text-white/70">
+        <p id="age-gate-description" className="mt-2 text-sm leading-6 text-slate-600">
           Liquor may only be sold to adults by approved licensed vendors. Valid ID is required on
           delivery and the rider must refuse delivery when acceptable ID is not presented.
         </p>
@@ -50,7 +50,7 @@ export default function AgeGate({ onClose }: { onClose?: () => void }) {
           </Button>
           <button
             type="button"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-white/20 px-4 py-2 text-center text-sm"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-slate-300 px-4 py-2 text-center text-sm text-slate-800 hover:bg-slate-50"
             onClick={decline}
           >
             No, leave liquor section
