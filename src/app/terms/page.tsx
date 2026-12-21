@@ -18,9 +18,9 @@ export const metadata: Metadata = {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-      <h2 className="text-lg font-semibold text-white">{title}</h2>
-      <div className="mt-3 space-y-3 text-sm leading-7 text-white/72">{children}</div>
+    <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <div className="mt-3 space-y-3 text-sm leading-7 text-slate-600">{children}</div>
     </section>
   );
 }

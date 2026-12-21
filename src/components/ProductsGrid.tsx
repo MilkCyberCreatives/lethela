@@ -114,7 +114,7 @@ export default function ProductsGrid({
       <div className="mb-4 flex flex-wrap gap-2">
         <button
           type="button"
-          className={`rounded-full border px-3 py-1.5 text-xs transition ${!category ? "border-white/40 bg-white/10" : "border-white/15"}`}
+          className={`rounded-full border px-3 py-1.5 text-xs transition ${!category ? "border-slate-300 bg-slate-100" : "border-slate-200"}`}
           onClick={() => setCategory("")}
         >
           All
@@ -123,7 +123,7 @@ export default function ProductsGrid({
           <button
             key={item}
             type="button"
-            className={`rounded-full border px-3 py-1.5 text-xs transition ${category === item ? "border-white/40 bg-white/10" : "border-white/15"}`}
+            className={`rounded-full border px-3 py-1.5 text-xs transition ${category === item ? "border-slate-300 bg-slate-100" : "border-slate-200"}`}
             onClick={() => setCategory(item)}
           >
             {categoryLabel(item)}
@@ -132,7 +132,7 @@ export default function ProductsGrid({
       </div>
 
       {error ? (
-        <div className="mb-4 rounded border border-white/15 bg-white/5 p-3 text-sm text-red-200">
+        <div className="mb-4 rounded border border-slate-200 bg-slate-50 p-3 text-sm text-red-700">
           {error}
           <button type="button" className="ml-2 underline" onClick={() => void load()}>
             Retry
@@ -145,11 +145,11 @@ export default function ProductsGrid({
           Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="h-52 animate-pulse rounded-2xl border border-white/10 bg-white/[0.06]"
+              className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-slate-50"
             />
           ))
         ) : items.length === 0 ? (
-          <div className="rounded-lg border border-white/15 bg-white/5 p-5 text-sm leading-6 text-white/72 sm:col-span-2 lg:col-span-3">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-600 sm:col-span-2 lg:col-span-3">
             No approved live products are available yet. Lethela only shows products from approved
             vendors with complete profiles, trading hours and stock ready for ordering.
           </div>
@@ -160,7 +160,7 @@ export default function ProductsGrid({
 
       {!loading && items.length >= 6 ? (
         <div className="mt-6 flex justify-center">
-          <Button variant="outline" className="border-white/20" onClick={load}>
+          <Button variant="outline" className="border-slate-200" onClick={load}>
             Refresh
           </Button>
         </div>

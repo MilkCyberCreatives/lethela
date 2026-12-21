@@ -108,11 +108,11 @@ export default function VendorGrid({
         <div>
           <h2 className="text-xl font-semibold">Popular near {activeSuburb ?? "you"}</h2>
           {!activeSuburb ? (
-            <p className="text-xs text-white/60">Tip: set your suburb to improve results.</p>
+            <p className="text-xs text-slate-500">Tip: set your suburb to improve results.</p>
           ) : null}
         </div>
         {error ? (
-          <Button variant="outline" className="border-white/20" onClick={() => void load()}>
+          <Button variant="outline" className="border-slate-200" onClick={() => void load()}>
             Retry
           </Button>
         ) : null}
@@ -123,14 +123,14 @@ export default function VendorGrid({
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="h-52 animate-pulse rounded-2xl border border-white/10 bg-white/5"
+              className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-slate-50"
             />
           ))}
         </div>
       ) : error ? (
-        <p className="text-sm text-red-200">{error}</p>
+        <p className="text-sm text-red-700">{error}</p>
       ) : vendors.length === 0 ? (
-        <div className="rounded-lg border border-white/15 bg-white/5 p-5 text-sm leading-6 text-white/72">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-600">
           We are still onboarding approved vendors in your area. Are you a spaza shop, food vendor
           or restaurant? Join Lethela today.
         </div>

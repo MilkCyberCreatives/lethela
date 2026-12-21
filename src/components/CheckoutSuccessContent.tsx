@@ -136,10 +136,10 @@ export default function CheckoutSuccessContent({ refId, trackingToken, isSandbox
 
   const titleClass =
     state === "paid" || state === "cash"
-      ? "text-green-400"
+      ? "text-green-700"
       : state === "failed"
-        ? "text-yellow-400"
-        : "text-white";
+        ? "text-amber-700"
+        : "text-slate-900";
 
   const message =
     state === "cash"
@@ -157,7 +157,7 @@ export default function CheckoutSuccessContent({ refId, trackingToken, isSandbox
   return (
     <>
       <h1 className={`text-2xl font-bold ${titleClass}`}>{title}</h1>
-      <p className="mt-2 text-white/80">
+      <p className="mt-2 text-slate-700">
         {message} Reference: <span className="font-semibold">{refId ?? "N/A"}</span>
       </p>
 
@@ -184,7 +184,7 @@ export default function CheckoutSuccessContent({ refId, trackingToken, isSandbox
         </Link>
       </div>
 
-      <p className="mt-4 text-sm text-white/60">
+      <p className="mt-4 text-sm text-slate-500">
         {state === "pending"
           ? "If confirmation takes longer than expected, tracking will update automatically once payment is received."
           : isSandbox

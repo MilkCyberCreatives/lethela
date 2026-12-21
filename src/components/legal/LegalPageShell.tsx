@@ -14,15 +14,15 @@ export default function LegalPageShell({
   note?: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
 
-      <section className="border-b border-white/10 bg-black/20">
+      <section className="border-b border-slate-200 bg-black/20">
         <div className="container max-w-4xl py-10 md:py-14">
           <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-white/72 md:text-base">{intro}</p>
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">{intro}</p>
           {note ? (
-            <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/70">
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
               {note}
             </div>
           ) : null}

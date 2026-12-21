@@ -62,13 +62,13 @@ export default function MealPreferenceControls({
   };
 
   return (
-    <div className={cn("flex max-w-full flex-wrap items-center gap-2 text-white/80", className)}>
+    <div className={cn("flex max-w-full flex-wrap items-center gap-2 text-slate-700", className)}>
       <button
         type="button"
         aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
         aria-pressed={isFavorite}
         className={cn(
-          "inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 transition hover:border-white/30 hover:text-white",
+          "inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 transition hover:border-slate-300 hover:text-slate-900",
           isFavorite && "border-lethela-primary bg-lethela-primary/10 text-lethela-primary",
           compact && "h-11 w-11",
         )}
@@ -102,7 +102,7 @@ export default function MealPreferenceControls({
               aria-label={`Rate ${starValue} star${starValue === 1 ? "" : "s"}`}
               className={cn(
                 "inline-flex h-11 w-11 items-center justify-center rounded-full transition hover:text-[#f8d16a]",
-                active ? "text-[#f8d16a]" : "text-white/40",
+                active ? "text-[#f8d16a]" : "text-slate-400",
                 compact && "h-11 w-11",
               )}
               onClick={() => {

@@ -115,26 +115,26 @@ export default function RiderOrderPage({ params }: { params: Promise<{ ref: stri
   }, []);
 
   return (
-    <div className="min-h-screen bg-lethela-secondary text-white">
+    <div className="min-h-screen bg-white text-slate-900">
       <MainHeader />
       <main className="container py-10 md:py-14">
         <h1 className="text-2xl font-bold">Rider console</h1>
-        <p className="mt-1 text-white/70">
+        <p className="mt-1 text-slate-600">
           Order ref: <span className="font-mono">{ref}</span>
         </p>
-        <p className="mt-2 text-sm text-white/60">
+        <p className="mt-2 text-sm text-slate-500">
           {riderToken
             ? "Secure rider link active."
             : "Missing rider token. Updates will be rejected until a valid link is used."}
         </p>
 
         {notice ? (
-          <div className="mt-6 rounded border border-emerald-300/40 bg-emerald-300/10 px-3 py-2 text-sm text-emerald-100">
+          <div className="mt-6 rounded border border-emerald-300/40 bg-emerald-300/10 px-3 py-2 text-sm text-emerald-700">
             {notice}
           </div>
         ) : null}
         {error ? (
-          <div className="mt-6 rounded border border-red-300/40 bg-red-300/10 px-3 py-2 text-sm text-red-100">
+          <div className="mt-6 rounded border border-red-300/40 bg-red-300/10 px-3 py-2 text-sm text-red-700">
             {error}
           </div>
         ) : null}
@@ -168,13 +168,13 @@ export default function RiderOrderPage({ params }: { params: Promise<{ ref: stri
           </Button>
           <Button
             variant="outline"
-            className="border-white/20"
+            className="border-slate-200"
             onClick={stopShare}
             disabled={!sharingLocation}
           >
             Stop
           </Button>
-          <div className="flex items-center text-sm text-white/70">
+          <div className="flex items-center text-sm text-slate-600">
             {sharingLocation ? "Live location sharing active." : "Location sharing paused."}
           </div>
         </div>

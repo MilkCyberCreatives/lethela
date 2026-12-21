@@ -8,8 +8,8 @@ export default async function CancelPage({ searchParams }: { searchParams: Searc
 
   return (
     <PageShell contentClassName="max-w-2xl">
-      <h1 className="text-2xl font-bold text-yellow-400">Payment cancelled</h1>
-      <p className="mt-2 text-white/80">
+      <h1 className="text-2xl font-bold text-yellow-700">Payment cancelled</h1>
+      <p className="mt-2 text-slate-700">
         Your order was not completed. Reference:{" "}
         <span className="font-semibold">{ref ?? "N/A"}</span>
       </p>

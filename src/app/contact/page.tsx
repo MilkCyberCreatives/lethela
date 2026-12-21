@@ -31,7 +31,7 @@ export default function ContactPage() {
   return (
     <PageShell contentClassName="max-w-4xl">
       <h1 className="text-3xl font-bold md:text-4xl">Contact Lethela</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-white/72">
+      <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
         For the fastest help, include your order reference and a short description. Never send a
         password, bank PIN, one-time PIN or full identity number.
       </p>
@@ -40,27 +40,27 @@ export default function ContactPage() {
           <a
             key={option.href}
             href={option.href}
-            className="rounded-2xl border border-white/12 bg-white/[0.04] p-5 transition-colors hover:border-lethela-primary"
+            className="rounded-2xl border border-slate-200 bg-slate-50 p-5 transition-colors hover:border-lethela-primary"
           >
-            <span className="text-sm font-semibold text-white">{option.label}</span>
-            <span className="mt-2 block text-xs text-white/55">Open support channel</span>
+            <span className="text-sm font-semibold text-slate-900">{option.label}</span>
+            <span className="mt-2 block text-xs text-slate-500">Open support channel</span>
           </a>
         ))}
       </div>
 
       <SupportCaseForm />
 
-      <section className="mt-8 rounded-2xl border border-white/12 bg-white/[0.03] p-5">
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5">
         <h2 className="text-lg font-semibold">Target response times</h2>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {responseTargets.map(([issue, target]) => (
-            <div key={issue} className="rounded-lg border border-white/10 px-3 py-3 text-sm">
-              <div className="font-semibold text-white">{issue}</div>
-              <div className="mt-1 text-xs text-white/58">{target}</div>
+            <div key={issue} className="rounded-lg border border-slate-200 px-3 py-3 text-sm">
+              <div className="font-semibold text-slate-900">{issue}</div>
+              <div className="mt-1 text-xs text-slate-500">{target}</div>
             </div>
           ))}
         </div>
-        <p className="mt-4 text-xs leading-5 text-white/52">
+        <p className="mt-4 text-xs leading-5 text-slate-500">
           These are service targets, not guarantees. Safety emergencies must be reported to the
           appropriate emergency service first.
         </p>

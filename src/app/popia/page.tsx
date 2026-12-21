@@ -17,9 +17,9 @@ export const metadata: Metadata = {
 
 function BulletList({ items }: { items: string[] }) {
   return (
-    <ul className="space-y-2 text-sm leading-7 text-white/72">
+    <ul className="space-y-2 text-sm leading-7 text-slate-600">
       {items.map((item) => (
-        <li key={item} className="rounded-xl border border-white/8 bg-white/[0.025] px-4 py-3">
+        <li key={item} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
           {item}
         </li>
       ))}
@@ -39,8 +39,8 @@ export default function PopiaPage() {
         </>
       }
     >
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-        <h2 className="text-lg font-semibold text-white">How we process information</h2>
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+        <h2 className="text-lg font-semibold text-slate-900">How we process information</h2>
         <div className="mt-4">
           <BulletList
             items={[
@@ -55,8 +55,10 @@ export default function PopiaPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-        <h2 className="text-lg font-semibold text-white">POPIA conditions we use as a checklist</h2>
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+        <h2 className="text-lg font-semibold text-slate-900">
+          POPIA conditions we use as a checklist
+        </h2>
         <div className="mt-4">
           <BulletList
             items={[
@@ -70,8 +72,8 @@ export default function PopiaPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-        <h2 className="text-lg font-semibold text-white">Your rights</h2>
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+        <h2 className="text-lg font-semibold text-slate-900">Your rights</h2>
         <div className="mt-4">
           <BulletList
             items={[
@@ -85,9 +87,9 @@ export default function PopiaPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-        <h2 className="text-lg font-semibold text-white">Privacy contact</h2>
-        <div className="mt-3 space-y-3 text-sm leading-7 text-white/72">
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+        <h2 className="text-lg font-semibold text-slate-900">Privacy contact</h2>
+        <div className="mt-3 space-y-3 text-sm leading-7 text-slate-600">
           <p>Information Officer / privacy contact: {LEGAL_INFO_OFFICER_NAME}</p>
           {LEGAL_SUPPORT_EMAIL ? (
             <p>

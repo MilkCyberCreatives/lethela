@@ -63,16 +63,16 @@ const pageSchema = {
 
 export default function RestaurantsPage() {
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={pageSchema} />
       <MainHeader />
 
-      <section className="border-b border-white/10 bg-[#080B27]">
+      <section className="border-b border-slate-200 bg-slate-50">
         <div className="container py-12 md:py-16">
           <h1 className="max-w-4xl text-3xl font-bold leading-tight md:text-5xl">
             Delivery infrastructure for restaurants that want to reach township customers.
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-white/74 md:text-base">
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">
             {SITE_NAME} supports local restaurants, multi-branch food outlets and established brands
             that want to reach township customers through direct listings or API-ready integrations.
             Larger restaurant groups can use Lethela for store-level setup, menu availability and
@@ -87,7 +87,7 @@ export default function RestaurantsPage() {
             </Link>
             <Link
               href="/about"
-              className="rounded-md border border-white/20 px-5 py-3 text-sm font-semibold hover:border-lethela-primary hover:text-lethela-primary"
+              className="rounded-md border border-slate-200 px-5 py-3 text-sm font-semibold hover:border-lethela-primary hover:text-lethela-primary"
             >
               Learn about Lethela
             </Link>
@@ -98,15 +98,15 @@ export default function RestaurantsPage() {
       <section className="container py-10">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {capabilities.map(([label, Icon]) => (
-            <article key={label} className="rounded-lg border border-white/10 bg-white/[0.04] p-4">
+            <article key={label} className="rounded-lg border border-slate-200 bg-slate-50 p-4">
               <Icon className="h-5 w-5 text-lethela-primary" />
               <h2 className="mt-3 text-base font-semibold">{label}</h2>
             </article>
           ))}
         </div>
-        <div className="mt-8 rounded-xl border border-white/10 bg-white/[0.04] p-6">
+        <div className="mt-8 rounded-xl border border-slate-200 bg-slate-50 p-6">
           <h2 className="text-2xl font-semibold">Built for growth, without overpromising</h2>
-          <p className="mt-3 max-w-4xl text-sm leading-7 text-white/70">
+          <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600">
             Lethela can support established restaurant types such as national fast-food brands,
             franchise outlets and multi-branch kitchens where there is official participation or a
             confirmed integration path. Public listings only appear after approval, store setup and

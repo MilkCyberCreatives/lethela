@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 function PolicyItem({ title, body }: { title: string; body: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
-      <h2 className="text-lg font-semibold text-white">{title}</h2>
-      <p className="mt-3 text-sm leading-7 text-white/72">{body}</p>
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      <p className="mt-3 text-sm leading-7 text-slate-600">{body}</p>
     </div>
   );
 }
@@ -60,7 +60,7 @@ export default function RefundPolicyPage() {
         title="How to get help"
         body="For order issues, send the order reference, phone number used at checkout, photos where useful, and a short explanation through the available support channels as soon as possible after delivery or failed checkout."
       />
-      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm leading-7 text-white/72">
+      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm leading-7 text-slate-600">
         Need help now?{" "}
         <a href={LEGAL_WHATSAPP_LINK} target="_blank" rel="noreferrer" className="underline">
           Message Lethela on WhatsApp

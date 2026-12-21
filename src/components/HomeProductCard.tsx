@@ -71,10 +71,10 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
   const area = vendor?.township || vendor?.suburb || vendor?.city || "Nearby";
 
   return (
-    <article className="lift-card group snap-start overflow-hidden rounded-xl border border-white/10 bg-white/[0.045] hover:border-lethela-primary/50">
+    <article className="lift-card group snap-start overflow-hidden rounded-xl border border-slate-200 bg-slate-50 hover:border-lethela-primary/50">
       <Link
         href={`/products/${encodeURIComponent(product.id)}`}
-        className={`photo-link relative block aspect-square w-full overflow-hidden ${product.image ? "bg-white" : "bg-white/10"}`}
+        className={`photo-link relative block aspect-square w-full overflow-hidden ${product.image ? "bg-white" : "bg-slate-100"}`}
       >
         {product.image ? (
           <Image
@@ -98,12 +98,12 @@ export default function HomeProductCard({ product }: { product: ProductLite }) {
               {product.name}
             </Link>
           </h3>
-          <p className="mt-1 text-sm font-semibold text-white">
+          <p className="mt-1 text-sm font-semibold text-slate-900">
             <PriceTag priceCents={product.priceCents} wasPriceCents={product.wasPriceCents} />
           </p>
-          <p className="mt-2 truncate text-xs text-white/65">
+          <p className="mt-2 truncate text-xs text-slate-600">
             {vendor?.name || "Lethela vendor"}
-            <span className="text-white/45"> · {area}</span>
+            <span className="text-slate-500"> · {area}</span>
           </p>
         </div>
 

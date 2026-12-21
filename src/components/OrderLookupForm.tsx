@@ -37,19 +37,19 @@ export default function OrderLookupForm() {
   return (
     <form className="mt-6 grid gap-3" onSubmit={submit}>
       <div>
-        <label className="mb-1 block text-xs font-semibold text-white/65">Order reference</label>
+        <label className="mb-1 block text-xs font-semibold text-slate-600">Order reference</label>
         <input
           required
           value={ref}
           onChange={(event) => setRef(event.target.value)}
           placeholder="LET-12345"
-          className="w-full rounded border border-white/20 bg-white px-3 py-2 text-black"
+          className="w-full rounded border border-slate-200 bg-white px-3 py-2 text-black"
           autoComplete="off"
           maxLength={80}
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-semibold text-white/65">
+        <label className="mb-1 block text-xs font-semibold text-slate-600">
           Phone number used for the order
         </label>
         <input
@@ -57,7 +57,7 @@ export default function OrderLookupForm() {
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
           placeholder="072..."
-          className="w-full rounded border border-white/20 bg-white px-3 py-2 text-black"
+          className="w-full rounded border border-slate-200 bg-white px-3 py-2 text-black"
           inputMode="tel"
           autoComplete="tel"
           maxLength={40}
@@ -71,11 +71,11 @@ export default function OrderLookupForm() {
         {loading ? "Verifying..." : "Open secure tracking"}
       </button>
       {error ? (
-        <p className="rounded-lg border border-red-300/30 bg-red-300/10 p-3 text-sm text-red-100">
+        <p className="rounded-lg border border-red-300/30 bg-red-300/10 p-3 text-sm text-red-700">
           {error}
         </p>
       ) : null}
-      <p className="text-xs leading-5 text-white/55">
+      <p className="text-xs leading-5 text-slate-500">
         This check protects your order details, delivery location and rider information.
       </p>
     </form>

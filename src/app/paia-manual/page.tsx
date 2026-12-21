@@ -28,8 +28,8 @@ export default function PaiaManualPage() {
         </>
       }
     >
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm leading-7 text-white/72">
-        <h2 className="text-lg font-semibold text-white">How to make a request</h2>
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm leading-7 text-slate-600">
+        <h2 className="text-lg font-semibold text-slate-900">How to make a request</h2>
         <div className="mt-3 space-y-3">
           <p>
             Send a written request describing the record you need, why you need it, and how we can
@@ -59,8 +59,8 @@ export default function PaiaManualPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm leading-7 text-white/72">
-        <h2 className="text-lg font-semibold text-white">Records that may exist</h2>
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm leading-7 text-slate-600">
+        <h2 className="text-lg font-semibold text-slate-900">Records that may exist</h2>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {[
             "Customer account, support and order records",
@@ -70,15 +70,15 @@ export default function PaiaManualPage() {
             "Website, security, incident and system logs",
             "Company, tax, contract and supplier administration records",
           ].map((item) => (
-            <div key={item} className="rounded-xl border border-white/10 bg-white/[0.025] p-3">
+            <div key={item} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
               {item}
             </div>
           ))}
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm leading-7 text-white/72">
-        <h2 className="text-lg font-semibold text-white">Important notes</h2>
+      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-sm leading-7 text-slate-600">
+        <h2 className="text-lg font-semibold text-slate-900">Important notes</h2>
         <div className="mt-3 space-y-3">
           <p>
             Access may be granted, partially granted, refused, or delayed where the law allows or

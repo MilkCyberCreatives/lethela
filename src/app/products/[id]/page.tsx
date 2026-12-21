@@ -227,13 +227,13 @@ export default async function ProductDetailPage({ params }: PageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={schema} />
       {product.isAlcohol ? <AgeGate /> : null}
       <MainHeader />
       <section className="container grid gap-8 py-10 md:grid-cols-[minmax(0,1fr),minmax(320px,0.8fr)] md:py-14">
         <div
-          className={`relative min-h-72 overflow-hidden rounded-2xl border border-white/10 md:min-h-[480px] ${product.image ? "bg-white" : "bg-white/5"}`}
+          className={`relative min-h-72 overflow-hidden rounded-2xl border border-slate-200 md:min-h-[480px] ${product.image ? "bg-white" : "bg-slate-50"}`}
         >
           {product.image ? (
             <Image
@@ -248,7 +248,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           {product.image ? <PackBadge count={facts.packCount} large /> : null}
           {product.image ? null : (
             <div aria-hidden="true" className="grid h-full min-h-72 place-items-center">
-              <span className="grid h-24 w-24 place-items-center rounded-full bg-white/10 text-4xl font-bold text-white/50">
+              <span className="grid h-24 w-24 place-items-center rounded-full bg-slate-100 text-4xl font-bold text-slate-500">
                 {product.name.trim().charAt(0).toUpperCase()}
               </span>
             </div>
@@ -266,30 +266,30 @@ export default async function ProductDetailPage({ params }: PageProps) {
         </div>
         <div className="self-center">
           {product.isAlcohol ? (
-            <p className="mb-2 text-sm font-semibold text-white/70">Liquor · 18+</p>
+            <p className="mb-2 text-sm font-semibold text-slate-600">Liquor · 18+</p>
           ) : null}
           <h1 className="text-3xl font-bold md:text-4xl">{product.name}</h1>
           <p className="mt-3 text-2xl font-semibold">
             <PriceTag priceCents={product.priceCents} wasPriceCents={product.wasPriceCents} />
           </p>
-          <p className="mt-4 leading-7 text-white/70">
+          <p className="mt-4 leading-7 text-slate-600">
             {productBlurb(product.description, product.vendor.name) ||
               facts.summary ||
               "Available now for delivery in your area."}
           </p>
           {factRows.length > 0 ? (
-            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-4">
-              <h2 className="text-sm font-semibold text-white">What you get</h2>
+            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <h2 className="text-sm font-semibold text-slate-900">What you get</h2>
               <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
                 {factRows.map((row) => (
                   <div key={row.label} className="contents">
-                    <dt className="text-white/55">{row.label}</dt>
-                    <dd className="font-medium text-white/90">{row.value}</dd>
+                    <dt className="text-slate-500">{row.label}</dt>
+                    <dd className="font-medium text-slate-700">{row.value}</dd>
                   </div>
                 ))}
               </dl>
               {facts.packCount ? (
-                <p className="mt-3 text-xs text-white/60">
+                <p className="mt-3 text-xs text-slate-500">
                   The price shown is for the whole pack, not one item.
                 </p>
               ) : null}
@@ -297,7 +297,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
           ) : null}
           <Link
             href={`/vendors/${product.vendor.slug}`}
-            className="mt-5 inline-flex text-sm font-semibold text-lethela-primary-bright hover:underline"
+            className="mt-5 inline-flex text-sm font-semibold text-lethela-primary hover:underline"
           >
             Sold by {product.vendor.name}
           </Link>
@@ -320,7 +320,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             </h2>
             <Link
               href={`/vendors/${product.vendor.slug}`}
-              className="text-sm font-semibold text-lethela-primary-bright hover:underline"
+              className="text-sm font-semibold text-lethela-primary hover:underline"
             >
               View store
             </Link>

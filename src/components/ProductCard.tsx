@@ -108,7 +108,7 @@ export default function ProductCard({
 
   if (variant === "store") {
     return (
-      <div className="lift-card group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1035]">
+      <div className="lift-card group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <Link
           href={`/products/${encodeURIComponent(p.id)}`}
           className="photo-link relative block aspect-square w-full overflow-hidden bg-white"
@@ -129,7 +129,7 @@ export default function ProductCard({
             </span>
           )}
           {p.isAlcohol ? (
-            <span className="absolute left-2 top-2 rounded-full bg-lethela-secondary/85 px-2 py-0.5 text-[10px] font-semibold text-white">
+            <span className="absolute left-2 top-2 rounded-full bg-slate-900/85 px-2 py-0.5 text-[10px] font-semibold text-white">
               18+
             </span>
           ) : null}
@@ -140,12 +140,12 @@ export default function ProductCard({
           <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-5 sm:text-[15px]">
             <Link
               href={`/products/${encodeURIComponent(p.id)}`}
-              className="hover:text-lethela-primary-bright"
+              className="hover:text-lethela-primary"
             >
               {p.name}
             </Link>
           </h3>
-          {blurb ? <p className="mt-1 line-clamp-1 text-xs text-white/55">{blurb}</p> : null}
+          {blurb ? <p className="mt-1 line-clamp-1 text-xs text-slate-500">{blurb}</p> : null}
           <div className="mt-auto flex items-center justify-between gap-2 pt-3">
             <PriceTag
               priceCents={p.priceCents}
@@ -166,7 +166,7 @@ export default function ProductCard({
   }
 
   return (
-    <div className="lift-card group overflow-hidden rounded-2xl border border-white/10 bg-lethela-secondary">
+    <div className="lift-card group overflow-hidden rounded-2xl border border-slate-200 bg-white">
       {p.image ? (
         <Link
           href={`/products/${encodeURIComponent(p.id)}`}
@@ -182,7 +182,7 @@ export default function ProductCard({
           <PackBadge count={facts.packCount} />
         </Link>
       ) : (
-        <div className="h-40 w-full bg-white/10" />
+        <div className="h-40 w-full bg-slate-100" />
       )}
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
@@ -195,21 +195,21 @@ export default function ProductCard({
                 {p.name}
               </Link>
             </h3>
-            <p className="truncate text-xs text-white/70">
+            <p className="truncate text-xs text-slate-600">
               {p.vendor?.name ? `${p.vendor.name} • ` : ""}
               <PriceTag priceCents={p.priceCents} wasPriceCents={p.wasPriceCents} />
             </p>
           </div>
           {p.isAlcohol ? (
-            <span className="rounded bg-white/10 px-2 py-1 text-[10px]">Liquor 18+</span>
+            <span className="rounded bg-slate-100 px-2 py-1 text-[10px]">Liquor 18+</span>
           ) : null}
         </div>
 
-        {blurb ? <p className="mt-2 line-clamp-2 text-xs text-white/70">{blurb}</p> : null}
+        {blurb ? <p className="mt-2 line-clamp-2 text-xs text-slate-600">{blurb}</p> : null}
 
         {showMealPreference ? (
           <div className="mt-3 flex flex-col items-start gap-2">
-            <span className="text-[11px] text-white/55">Save or rate this meal</span>
+            <span className="text-[11px] text-slate-500">Save or rate this meal</span>
             <MealPreferenceControls itemId={p.id} compact />
           </div>
         ) : null}

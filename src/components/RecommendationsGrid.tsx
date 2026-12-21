@@ -82,12 +82,12 @@ export default function RecommendationsGrid({
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="h-52 animate-pulse rounded-2xl border border-white/10 bg-lethela-secondary"
+              className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white"
             />
           ))}
         </div>
       ) : visibleCards.length === 0 ? (
-        <div className="rounded-lg border border-white/15 bg-white/5 p-5 text-sm leading-6 text-white/72">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-600">
           We are still onboarding approved vendors in this area. Recommendations will appear after
           approved vendors have live products and trading hours.
         </div>
@@ -108,16 +108,16 @@ export default function RecommendationsGrid({
                     />
                   </div>
                 ) : (
-                  <div className="h-40 w-full bg-white/10" />
+                  <div className="h-40 w-full bg-slate-100" />
                 )}
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <h3 className="truncate font-semibold">{card.title}</h3>
-                      <p className="truncate text-xs text-white/70">{card.subtitle}</p>
+                      <p className="truncate text-xs text-slate-600">{card.subtitle}</p>
                     </div>
                     {card.isAlcohol ? (
-                      <span className="rounded bg-white/10 px-2 py-1 text-[10px]">18+</span>
+                      <span className="rounded bg-slate-100 px-2 py-1 text-[10px]">18+</span>
                     ) : null}
                   </div>
                 </div>
@@ -128,7 +128,7 @@ export default function RecommendationsGrid({
               <Link
                 key={`${card.title}-${i}`}
                 href={href}
-                className="overflow-hidden rounded-2xl border border-white/10 bg-lethela-secondary"
+                className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
                 onClick={() => {
                   void trackVisitorEvent({
                     type: "recommendation_click",

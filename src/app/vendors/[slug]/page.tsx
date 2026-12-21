@@ -252,13 +252,13 @@ export default async function VendorProfilePage({ params }: PageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={vendorSchema} />
       <StructuredData data={menuSchema} />
       <MainHeader />
       {isAlcoholVendor ? <AgeGate /> : null}
 
-      <section className="border-b border-white/10">
+      <section className="border-b border-slate-200">
         <div className="store-panel relative h-32 md:h-44">
           {coverImage ? (
             <Image src={coverImage} alt="" fill sizes="100vw" className="object-cover" priority />
@@ -288,7 +288,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
                   {vendor.name}
                 </h1>
                 {storeSubtitle ? (
-                  <p className="mt-1 text-sm text-white/65 md:text-base">{storeSubtitle}</p>
+                  <p className="mt-1 text-sm text-slate-600 md:text-base">{storeSubtitle}</p>
                 ) : null}
               </div>
             </div>
@@ -296,7 +296,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
               {vendor.phone ? (
                 <a
                   href={`tel:${vendor.phone.replace(/\s+/g, "")}`}
-                  className="press inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium transition-colors hover:bg-white/10"
+                  className="press inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200 px-4 text-sm font-medium transition-colors hover:bg-slate-100"
                 >
                   <Phone aria-hidden className="h-4 w-4" />
                   Call store
@@ -304,7 +304,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
               ) : null}
               <Link
                 href="/track"
-                className="press inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium transition-colors hover:bg-white/10"
+                className="press inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200 px-4 text-sm font-medium transition-colors hover:bg-slate-100"
               >
                 <PackageSearch aria-hidden className="h-4 w-4" />
                 Track order
@@ -312,53 +312,53 @@ export default async function VendorProfilePage({ params }: PageProps) {
             </div>
           </div>
 
-          <dl className="mt-7 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3">
-            <div className="bg-lethela-secondary p-4">
-              <dt className="text-xs font-medium text-white/50">Today</dt>
+          <dl className="mt-7 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 sm:grid-cols-3">
+            <div className="bg-white p-4">
+              <dt className="text-xs font-medium text-slate-500">Today</dt>
               <dd className="mt-1.5 flex items-center gap-2 text-sm">
                 <span
                   aria-hidden
-                  className={`h-2 w-2 rounded-full ${hoursState.isOpenNow ? "bg-emerald-400" : "bg-white/35"}`}
+                  className={`h-2 w-2 rounded-full ${hoursState.isOpenNow ? "bg-emerald-500" : "bg-slate-300"}`}
                 />
                 <span className="font-semibold">
                   {hoursState.isOpenNow ? "Open now" : "Closed"}
                 </span>
-                <span className="text-white/60">· {hoursState.todayLabel}</span>
+                <span className="text-slate-500">· {hoursState.todayLabel}</span>
               </dd>
             </div>
-            <div className="bg-lethela-secondary p-4">
-              <dt className="text-xs font-medium text-white/50">Delivery</dt>
+            <div className="bg-white p-4">
+              <dt className="text-xs font-medium text-slate-500">Delivery</dt>
               <dd className="mt-1.5 text-sm">
                 <span className="font-semibold">Lethela riders</span>
-                <span className="text-white/60">
+                <span className="text-slate-500">
                   {" "}
                   · {vendor.etaMins}–{vendor.etaMins + 10} min
                 </span>
               </dd>
             </div>
-            <div className="bg-lethela-secondary p-4">
-              <dt className="text-xs font-medium text-white/50">Rating</dt>
+            <div className="bg-white p-4">
+              <dt className="text-xs font-medium text-slate-500">Rating</dt>
               <dd className="mt-1.5 text-sm">
                 {hasReviews ? (
                   <>
                     <span className="font-semibold">{trust.averageRating!.toFixed(1)} / 5</span>
-                    <span className="text-white/60"> · {trust.reviewCount} reviews</span>
+                    <span className="text-slate-500"> · {trust.reviewCount} reviews</span>
                   </>
                 ) : (
                   <span className="font-semibold">New on Lethela</span>
                 )}
-                {vendor.halaal ? <span className="text-white/60"> · Halaal</span> : null}
+                {vendor.halaal ? <span className="text-slate-500"> · Halaal</span> : null}
               </dd>
             </div>
           </dl>
 
-          <div className="mt-4 flex flex-col gap-3 text-xs text-white/55 md:flex-row md:items-start md:justify-between">
+          <div className="mt-4 flex flex-col gap-3 text-xs text-slate-500 md:flex-row md:items-start md:justify-between">
             <p className="max-w-2xl leading-5">
               {PUBLIC_PRICE_WORDING} {PUBLIC_DELIVERY_WORDING}
             </p>
             {vendorHours.length > 0 ? (
               <details className="group shrink-0 md:min-w-72">
-                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-white/80 hover:text-white [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-slate-900 [&::-webkit-details-marker]:hidden">
                   <Clock aria-hidden className="h-4 w-4" />
                   Opening hours
                   <ChevronDown
@@ -366,11 +366,11 @@ export default async function VendorProfilePage({ params }: PageProps) {
                     className="h-4 w-4 transition-transform group-open:rotate-180"
                   />
                 </summary>
-                <ul className="mt-3 grid gap-1.5 rounded-xl border border-white/10 bg-white/5 p-3 text-sm">
+                <ul className="mt-3 grid gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
                   {vendorHours.map((entry) => (
                     <li key={entry.day} className="flex items-center justify-between gap-6">
-                      <span className="text-white/70">{DAY_LABELS[entry.day]}</span>
-                      <span className="tabular-nums text-white/90">
+                      <span className="text-slate-600">{DAY_LABELS[entry.day]}</span>
+                      <span className="tabular-nums text-slate-700">
                         {entry.closed
                           ? "Closed"
                           : `${formatMinutes(entry.openMin)} – ${formatMinutes(entry.closeMin)}`}
@@ -384,8 +384,8 @@ export default async function VendorProfilePage({ params }: PageProps) {
 
           {vendor.specials.length > 0 ? (
             <div className="mt-5 rounded-2xl border border-lethela-primary/40 bg-lethela-primary/10 p-4">
-              <div className="text-xs text-white/70">Live specials</div>
-              <ul className="mt-2 space-y-1 text-sm text-white">
+              <div className="text-xs text-slate-600">Live specials</div>
+              <ul className="mt-2 space-y-1 text-sm text-slate-900">
                 {vendor.specials.map((special) => (
                   <li key={special.id}>
                     {special.title} ({special.discountPct}% off)
@@ -447,7 +447,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
       <section className="container py-8 md:py-10">
         <div className="mb-5 flex items-end justify-between gap-4">
           <h2 className="text-2xl font-bold tracking-tight">Menu</h2>
-          <span className="text-sm text-white/55">{visibleMenuCount} items</span>
+          <span className="text-sm text-slate-500">{visibleMenuCount} items</span>
         </div>
 
         {vendor.sections.length > 0 ? (
@@ -457,7 +457,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className="rounded-full border border-white/15 px-3 py-2 text-xs text-white/75 transition-colors hover:border-white/30 hover:text-white"
+                  className="rounded-full border border-slate-200 px-3 py-2 text-xs text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
                 >
                   {section.title}
                 </a>
@@ -471,7 +471,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
             />
           </>
         ) : vendor.products.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white/70">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
             No products listed yet.
           </div>
         ) : null}
@@ -482,15 +482,15 @@ export default async function VendorProfilePage({ params }: PageProps) {
         {aisles.length > 1 ? (
           <nav
             aria-label="Aisles"
-            className="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-white/10 bg-[#050a1f]/95 px-4 py-3 sm:top-20"
+            className="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 bg-white/95 px-4 py-3 sm:top-20"
           >
             {aisles.map((aisle) => (
               <a
                 key={aisle.id}
                 href={`#aisle-${aisle.id}`}
-                className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-sm text-white/80 transition-colors hover:border-lethela-primary hover:text-white"
+                className="shrink-0 rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-700 transition-colors hover:border-lethela-primary hover:text-slate-900"
               >
-                {aisle.title} <span className="text-white/45">{aisle.items.length}</span>
+                {aisle.title} <span className="text-slate-500">{aisle.items.length}</span>
               </a>
             ))}
           </nav>
@@ -505,7 +505,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
                 {aisle.title ? (
                   <h3 className="mb-4 text-xl font-bold tracking-tight">
                     {aisle.title}{" "}
-                    <span className="text-sm font-normal text-white/50">{aisle.items.length}</span>
+                    <span className="text-sm font-normal text-slate-500">{aisle.items.length}</span>
                   </h3>
                 ) : null}
                 <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
@@ -541,22 +541,22 @@ export default async function VendorProfilePage({ params }: PageProps) {
         <section className="container pb-10">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-2xl font-semibold">Customer reviews</h2>
-            <span className="text-xs text-white/65">{trust.reviewCount} verified ratings</span>
+            <span className="text-xs text-slate-600">{trust.reviewCount} verified ratings</span>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {trust.recentReviews.map((review, index) => (
               <article
                 key={`${review.userName}-${index}`}
-                className="rounded-xl border border-white/10 bg-white/5 p-4"
+                className="rounded-xl border border-slate-200 bg-slate-50 p-4"
               >
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-sm font-medium text-white">{review.userName}</div>
-                    <div className="text-xs text-white/60">{review.productName}</div>
+                    <div className="text-sm font-medium text-slate-900">{review.userName}</div>
+                    <div className="text-xs text-slate-500">{review.productName}</div>
                   </div>
-                  <div className="text-sm text-white/80">{review.rating}/5</div>
+                  <div className="text-sm text-slate-700">{review.rating}/5</div>
                 </div>
-                <p className="mt-3 text-sm text-white/75">{review.comment}</p>
+                <p className="mt-3 text-sm text-slate-600">{review.comment}</p>
               </article>
             ))}
           </div>

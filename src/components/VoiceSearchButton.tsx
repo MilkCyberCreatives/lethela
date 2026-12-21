@@ -80,14 +80,14 @@ export default function VoiceSearchButton({ inputName = "q" }: { inputName?: str
         onClick={startVoiceSearch}
         disabled={listening}
         aria-label="Search by voice"
-        className="min-h-12 rounded-md border border-white/20 px-4 text-white transition hover:border-lethela-primary hover:text-lethela-primary disabled:opacity-55"
+        className="min-h-12 rounded-md border border-slate-200 px-4 text-slate-900 transition hover:border-lethela-primary hover:text-lethela-primary disabled:opacity-55"
       >
         <Mic className={listening ? "h-4 w-4 animate-pulse" : "h-4 w-4"} />
       </button>
       <span className="sr-only" aria-live="polite">
         {message}
       </span>
-      {message && !listening ? <span className="text-xs text-white/60">{message}</span> : null}
+      {message && !listening ? <span className="text-xs text-slate-500">{message}</span> : null}
     </div>
   );
 }

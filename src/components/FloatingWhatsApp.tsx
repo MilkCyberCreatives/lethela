@@ -13,7 +13,7 @@ export default function FloatingWhatsApp() {
       rel="noreferrer"
       aria-label="Message Lethela on WhatsApp"
       onClick={() => trackWhatsAppClick("floating_widget")}
-      className="fixed bottom-5 left-4 z-[80] flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-lethela-primary hover:opacity-95 md:left-auto md:right-5 md:h-14 md:w-14"
+      className="fixed bottom-5 left-4 z-[80] flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-lethela-primary hover:opacity-95 md:left-auto md:right-5 md:h-14 md:w-14"
     >
       {/* WhatsApp icon — white for contrast */}
       <svg viewBox="0 0 24 24" className="w-7 h-7 text-white" fill="currentColor" aria-hidden>

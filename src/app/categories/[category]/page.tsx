@@ -246,7 +246,7 @@ export default async function CategoryPage({ params }: PageProps) {
   };
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={categorySchema} />
       {isLiquorCategory ? <AgeGate /> : null}
       <MainHeader />
@@ -260,7 +260,7 @@ export default async function CategoryPage({ params }: PageProps) {
             </span>
           ) : null}
         </div>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">{content.intro}</p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{content.intro}</p>
         {isLiquorCategory ? (
           <p className="mt-3 rounded-lg border border-amber-200/20 bg-amber-300/10 p-4 text-sm leading-6 text-amber-50">
             You must be 18 years or older to view liquor products. Liquor is sold by licensed
@@ -270,14 +270,14 @@ export default async function CategoryPage({ params }: PageProps) {
         ) : null}
 
         {items.length === 0 ? (
-          <p className="mt-6 rounded-lg border border-white/15 bg-white/5 p-4 text-sm leading-6 text-white/75">
+          <p className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
             {isLiquorCategory
               ? "No approved licensed liquor vendors are live in this area yet."
               : "No approved live listings are available in this category yet."}
           </p>
         ) : null}
 
-        <h2 className="mt-8 text-sm font-normal text-white/65">
+        <h2 className="mt-8 text-sm font-normal text-slate-600">
           {optionsLabel(resolvedCategory, items.length)}
         </h2>
 

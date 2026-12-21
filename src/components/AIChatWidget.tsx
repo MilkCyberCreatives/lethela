@@ -195,7 +195,7 @@ export default function AIChatWidget() {
         ref={launcherRef}
         onClick={() => setOpen((value) => !value)}
         aria-label={open ? "Close AI assistant" : "Open AI assistant"}
-        className="fixed bottom-5 right-4 z-[81] flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-lethela-primary hover:opacity-95 md:bottom-24 md:right-5 md:h-14 md:w-14"
+        className="fixed bottom-5 right-4 z-[81] flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-lethela-primary hover:opacity-95 md:bottom-24 md:right-5 md:h-14 md:w-14"
       >
         <svg viewBox="0 0 24 24" className="h-7 w-7 text-white" fill="currentColor" aria-hidden>
           <path d="M12 2a5 5 0 0 1 5 5h3a1 1 0 1 1 0 2h-1.06A8 8 0 1 1 5 17H3a1 1 0 1 1 0-2h3a5 5 0 0 1 6-13Z" />
@@ -205,9 +205,9 @@ export default function AIChatWidget() {
       {open ? (
         <div
           ref={widgetRef}
-          className="fixed inset-x-3 bottom-20 z-[82] rounded-2xl border border-white/10 bg-lethela-secondary md:inset-x-auto md:bottom-24 md:right-5 md:w-[90vw] md:max-w-sm"
+          className="fixed inset-x-3 bottom-20 z-[82] rounded-2xl border border-slate-200 bg-white md:inset-x-auto md:bottom-24 md:right-5 md:w-[90vw] md:max-w-sm"
         >
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
             <div className="font-semibold">Lethela Assistant</div>
             <div className="flex items-center gap-3">
               <button type="button" onClick={resetThread} className="text-xs underline">
@@ -220,21 +220,21 @@ export default function AIChatWidget() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close Lethela Assistant"
-                className="rounded-md p-1 text-white/80 transition hover:text-white"
+                className="rounded-md p-1 text-slate-700 transition hover:text-slate-900"
               >
                 <X className="h-4 w-4" aria-hidden />
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 border-b border-white/10 px-3 py-3">
+          <div className="flex flex-wrap gap-2 border-b border-slate-200 px-3 py-3">
             {QUICK_PROMPTS.map((query) => (
               <button
                 key={query}
                 type="button"
                 onClick={() => void send(query)}
                 disabled={busy}
-                className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs hover:bg-white/15 disabled:opacity-60"
+                className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs hover:bg-slate-100 disabled:opacity-60"
               >
                 {query}
               </button>
@@ -246,7 +246,9 @@ export default function AIChatWidget() {
               <div key={index} className={msg.role === "user" ? "text-right" : ""}>
                 <div
                   className={`inline-block max-w-full whitespace-pre-wrap rounded-lg px-3 py-2 text-sm ${
-                    msg.role === "user" ? "bg-white text-black" : "bg-white/10 text-white"
+                    msg.role === "user"
+                      ? "bg-lethela-primary text-white"
+                      : "bg-slate-100 text-slate-900"
                   }`}
                 >
                   {msg.content}
@@ -256,7 +258,7 @@ export default function AIChatWidget() {
             ))}
             {busy ? (
               <div>
-                <div className="inline-block whitespace-pre-wrap rounded-lg bg-white/10 px-3 py-2 text-sm text-white">
+                <div className="inline-block whitespace-pre-wrap rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-900">
                   Lethela is thinking...
                 </div>
               </div>
@@ -264,7 +266,7 @@ export default function AIChatWidget() {
           </div>
 
           {followUps.length > 0 ? (
-            <div className="border-t border-white/10 px-3 py-3">
+            <div className="border-t border-slate-200 px-3 py-3">
               <div className="flex flex-wrap gap-2">
                 {followUps.map((item) => (
                   <button
@@ -272,7 +274,7 @@ export default function AIChatWidget() {
                     type="button"
                     onClick={() => void send(item)}
                     disabled={busy}
-                    className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs hover:bg-white/15 disabled:opacity-60"
+                    className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs hover:bg-slate-100 disabled:opacity-60"
                   >
                     {item}
                   </button>
@@ -286,7 +288,7 @@ export default function AIChatWidget() {
               event.preventDefault();
               void send();
             }}
-            className="flex items-center gap-2 border-t border-white/10 p-3"
+            className="flex items-center gap-2 border-t border-slate-200 p-3"
           >
             <input
               ref={inputRef}
@@ -313,9 +315,9 @@ function AssistantMeta({ meta }: { meta: AssistantReply }) {
   return (
     <div className="mt-2 space-y-2 text-left">
       {meta.order ? (
-        <div className="rounded border border-white/10 bg-white/5 p-2 text-xs">
+        <div className="rounded border border-slate-200 bg-slate-50 p-2 text-xs">
           <div className="font-medium">{meta.order.id}</div>
-          <div className="mt-1 text-white/70">
+          <div className="mt-1 text-slate-600">
             {meta.order.status.replaceAll("_", " ")} | ETA {meta.order.eta} | {meta.order.vendor}
           </div>
           <div className="mt-2">
@@ -334,10 +336,10 @@ function AssistantMeta({ meta }: { meta: AssistantReply }) {
               <Link
                 key={`${item.kind}-${item.id}`}
                 href={href}
-                className="block rounded border border-white/10 bg-white/5 p-2 text-xs hover:border-white/30"
+                className="block rounded border border-slate-200 bg-slate-50 p-2 text-xs hover:border-slate-300"
               >
                 <div className="font-medium">{item.title}</div>
-                <div className="text-white/70">
+                <div className="text-slate-600">
                   {item.subtitle || item.vendor || item.kind}
                   {formatPrice(item.priceCents) ? ` | ${formatPrice(item.priceCents)}` : ""}
                 </div>
@@ -349,14 +351,14 @@ function AssistantMeta({ meta }: { meta: AssistantReply }) {
 
       {Array.isArray(meta.sources) && meta.sources.length > 0 ? (
         <div className="space-y-1">
-          <div className="text-xs text-white/60">Sources</div>
+          <div className="text-xs text-slate-500">Sources</div>
           {meta.sources.map((source, index) => (
             <div
               key={`${source.q}-${index}`}
-              className="rounded border border-white/10 bg-white/5 p-2 text-xs"
+              className="rounded border border-slate-200 bg-slate-50 p-2 text-xs"
             >
               <div className="font-medium">{source.q}</div>
-              {source.snippet ? <div className="mt-1 text-white/80">{source.snippet}</div> : null}
+              {source.snippet ? <div className="mt-1 text-slate-700">{source.snippet}</div> : null}
             </div>
           ))}
         </div>

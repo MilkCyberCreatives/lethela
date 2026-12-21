@@ -24,7 +24,7 @@ export default function VendorCard({ v }: { v: Vendor }) {
           cuisines: v.cuisines,
         })
       }
-      className="lift-card group flex snap-start flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0c1035]"
+      className="lift-card group flex snap-start flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white"
     >
       <div className="relative">
         <div className="relative aspect-[16/7] overflow-hidden">
@@ -43,7 +43,7 @@ export default function VendorCard({ v }: { v: Vendor }) {
             />
           )}
           {v.badge ? (
-            <div className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-lethela-secondary">
+            <div className="absolute right-3 top-3 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-lethela-secondary">
               {v.badge}
             </div>
           ) : null}
@@ -57,41 +57,41 @@ export default function VendorCard({ v }: { v: Vendor }) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="truncate text-lg font-semibold leading-tight">{v.name}</h3>
-            {subtitle ? <p className="mt-1 truncate text-sm text-white/60">{subtitle}</p> : null}
+            {subtitle ? <p className="mt-1 truncate text-sm text-slate-500">{subtitle}</p> : null}
           </div>
           {hasRating ? (
-            <div className="flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-sm font-semibold">
-              <Star className="h-3.5 w-3.5 text-amber-300" />
+            <div className="flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-sm font-semibold">
+              <Star className="h-3.5 w-3.5 text-amber-500" />
               <span>{v.rating!.toFixed(1)}</span>
             </div>
           ) : null}
         </div>
 
-        <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-white/75">
+        <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-slate-600">
           <li className="flex items-center gap-1.5">
             <span
               aria-hidden
-              className={`h-2 w-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-white/35"}`}
+              className={`h-2 w-2 rounded-full ${isOpen ? "bg-emerald-400" : "bg-slate-100"}`}
             />
-            <span className={isOpen ? "font-medium text-emerald-200" : "text-white/60"}>
+            <span className={isOpen ? "font-medium text-emerald-700" : "text-slate-500"}>
               {isOpen ? "Open now" : "Closed"}
             </span>
           </li>
           {v.eta ? (
             <li className="flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-white/45" />
+              <Clock className="h-3.5 w-3.5 text-slate-500" />
               {v.eta}
             </li>
           ) : null}
           <li className="flex items-center gap-1.5">
-            <Bike className="h-3.5 w-3.5 text-white/45" />
+            <Bike className="h-3.5 w-3.5 text-slate-500" />
             Lethela delivery
           </li>
         </ul>
 
-        <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-sm font-semibold">
+        <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4 text-sm font-semibold">
           <span>View store</span>
-          <ArrowRight className="h-4 w-4 text-lethela-primary-bright transition-transform duration-200 group-hover:translate-x-1" />
+          <ArrowRight className="h-4 w-4 text-lethela-primary transition-transform duration-200 group-hover:translate-x-1" />
         </div>
       </div>
     </Link>

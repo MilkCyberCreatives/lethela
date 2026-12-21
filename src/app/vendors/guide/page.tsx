@@ -31,16 +31,16 @@ export default function VendorGuidePage() {
   };
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={schema} />
       <MainHeader />
 
-      <section className="border-b border-white/10">
+      <section className="border-b border-slate-200">
         <div className="container py-10 md:py-16">
           <h1 className="max-w-3xl text-3xl font-bold md:text-5xl">
             Welcome to Lethela. Let&apos;s get your store online.
           </h1>
-          <p className="mt-4 max-w-2xl leading-7 text-white/70">{vendorGuide.intro}</p>
+          <p className="mt-4 max-w-2xl leading-7 text-slate-600">{vendorGuide.intro}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link
               href="/vendors/register"
@@ -51,7 +51,7 @@ export default function VendorGuidePage() {
             <a
               href={VENDOR_GUIDE_PDF}
               download
-              className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10"
+              className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 px-5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
             >
               <Download className="h-4 w-4" aria-hidden />
               Download the guide (PDF, 2 pages)
@@ -64,13 +64,13 @@ export default function VendorGuidePage() {
         <h2 className="text-2xl font-bold">How you earn with Lethela</h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {vendorGuide.terms.map((term) => (
-            <div key={term.title} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-              <p className="text-xl font-bold text-lethela-primary-bright">{term.title}</p>
-              <p className="mt-2 text-sm leading-6 text-white/70">{term.text}</p>
+            <div key={term.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="text-xl font-bold text-lethela-primary">{term.title}</p>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{term.text}</p>
             </div>
           ))}
         </div>
-        <p className="mt-4 rounded-xl border-l-4 border-lethela-primary bg-white/5 p-4 text-sm text-white/75">
+        <p className="mt-4 rounded-xl border-l-4 border-lethela-primary bg-slate-50 p-4 text-sm text-slate-600">
           {vendorGuide.serviceFeeNote}
         </p>
       </section>
@@ -82,14 +82,14 @@ export default function VendorGuidePage() {
             <li
               key={step.title}
               id={`step-${index + 1}`}
-              className="flex gap-4 rounded-2xl border border-white/10 bg-white/5 p-5"
+              className="flex gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5"
             >
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lethela-primary font-bold">
                 {index + 1}
               </span>
               <div>
                 <h3 className="font-semibold">{step.title}</h3>
-                <p className="mt-1 text-sm leading-6 text-white/70">{step.text}</p>
+                <p className="mt-1 text-sm leading-6 text-slate-600">{step.text}</p>
               </div>
             </li>
           ))}
@@ -98,9 +98,9 @@ export default function VendorGuidePage() {
 
       <section className="container pb-10 md:pb-14">
         <h2 className="text-2xl font-bold">What to have ready</h2>
-        <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">
+        <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
           <table className="w-full text-left text-sm">
-            <thead className="bg-white/10 text-xs uppercase tracking-wide text-white/70">
+            <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="px-4 py-3">Item</th>
                 <th className="px-4 py-3">Who needs it</th>
@@ -109,21 +109,21 @@ export default function VendorGuidePage() {
             </thead>
             <tbody>
               {vendorGuide.checklist.map((row) => (
-                <tr key={row.item} className="border-t border-white/10 align-top">
+                <tr key={row.item} className="border-t border-slate-200 align-top">
                   <td className="px-4 py-3 font-semibold">
                     {row.item}
-                    <span className="mt-1 block font-normal text-white/60 md:hidden">
+                    <span className="mt-1 block font-normal text-slate-500 md:hidden">
                       {row.why}
                     </span>
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${row.everyone ? "bg-white/10 text-white" : "bg-lethela-primary/25 text-lethela-primary-bright"}`}
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${row.everyone ? "bg-slate-100 text-white" : "bg-lethela-primary/25 text-lethela-primary"}`}
                     >
                       {row.who}
                     </span>
                   </td>
-                  <td className="hidden px-4 py-3 text-white/70 md:table-cell">{row.why}</td>
+                  <td className="hidden px-4 py-3 text-slate-600 md:table-cell">{row.why}</td>
                 </tr>
               ))}
             </tbody>
@@ -135,16 +135,16 @@ export default function VendorGuidePage() {
         <h2 className="text-2xl font-bold">How every order works</h2>
         <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {vendorGuide.orderFlow.map((step, index) => (
-            <li key={step.title} className="rounded-2xl border border-white/10 bg-white/5 p-5">
-              <p className="text-xs font-bold text-lethela-primary-bright">
+            <li key={step.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="text-xs font-bold text-lethela-primary">
                 {String(index + 1).padStart(2, "0")}
               </p>
               <h3 className="mt-1 font-semibold">{step.title}</h3>
-              <p className="mt-1 text-sm leading-6 text-white/70">{step.text}</p>
+              <p className="mt-1 text-sm leading-6 text-slate-600">{step.text}</p>
             </li>
           ))}
         </ol>
-        <p className="mt-4 rounded-xl border-l-4 border-lethela-primary bg-white/5 p-4 text-sm text-white/75">
+        <p className="mt-4 rounded-xl border-l-4 border-lethela-primary bg-slate-50 p-4 text-sm text-slate-600">
           {vendorGuide.payouts}
         </p>
       </section>
@@ -154,7 +154,7 @@ export default function VendorGuidePage() {
           (block) => (
             <div key={block.title}>
               <h2 className="text-xl font-bold">{block.title}</h2>
-              <ul className="mt-3 grid gap-2 text-sm text-white/75">
+              <ul className="mt-3 grid gap-2 text-sm text-slate-600">
                 {block.points.map((point) => (
                   <li key={point} className="flex gap-3">
                     <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-lethela-primary" />
@@ -168,10 +168,10 @@ export default function VendorGuidePage() {
       </section>
 
       <section className="container pb-14">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-6 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 md:flex-row md:items-center">
           <div>
             <h2 className="text-xl font-bold">Ready to start?</h2>
-            <p className="mt-1 text-sm text-white/70">
+            <p className="mt-1 text-sm text-slate-600">
               Questions? WhatsApp us on {vendorGuide.whatsapp} or email {vendorGuide.email}.
             </p>
           </div>

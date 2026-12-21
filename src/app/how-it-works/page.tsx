@@ -54,7 +54,7 @@ export default function HowItWorksPage() {
   };
 
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={schema} />
       <MainHeader />
       <section className="container py-10 md:py-16">
@@ -62,7 +62,7 @@ export default function HowItWorksPage() {
           <h1 className="text-4xl font-bold tracking-tight md:text-6xl">
             From local shop to your door.
           </h1>
-          <p className="mt-5 text-base leading-7 text-white/70 md:text-lg">
+          <p className="mt-5 text-base leading-7 text-slate-600 md:text-lg">
             Lethela keeps ordering short, supports local businesses and creates work for community
             riders.
           </p>
@@ -75,16 +75,16 @@ export default function HowItWorksPage() {
               <article
                 id={`step-${index + 1}`}
                 key={step.title}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] p-6"
+                className="rounded-2xl border border-slate-200 bg-slate-50 p-6"
               >
                 <div className="flex items-start gap-4">
                   <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-lethela-primary text-white">
                     <Icon className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="text-xs font-semibold text-white/60">Step {index + 1}</p>
+                    <p className="text-xs font-semibold text-slate-500">Step {index + 1}</p>
                     <h2 className="mt-1 text-xl font-semibold">{step.title}</h2>
-                    <p className="mt-2 text-sm leading-6 text-white/65">{step.text}</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{step.text}</p>
                   </div>
                 </div>
               </article>
@@ -115,15 +115,15 @@ export default function HowItWorksPage() {
               Become a vendor
             </Link>
           </section>
-          <section className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 md:p-8">
+          <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6 md:p-8">
             <Truck className="h-7 w-7 text-lethela-primary" />
             <h2 className="mt-4 text-2xl font-bold">Earn by delivering locally</h2>
-            <p className="mt-3 text-sm leading-7 text-white/65">
+            <p className="mt-3 text-sm leading-7 text-slate-600">
               Approved riders see assigned deliveries, update progress and keep every customer tip.
             </p>
             <Link
               href="/rider"
-              className="mt-6 inline-flex rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white"
+              className="mt-6 inline-flex rounded-lg border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-900"
             >
               Become a rider
             </Link>

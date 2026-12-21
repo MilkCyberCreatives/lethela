@@ -66,7 +66,7 @@ export default function VendorCarousel() {
         type="button"
         aria-label="Scroll left"
         onClick={() => scrollByAmount(-360)}
-        className="absolute -left-3 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20 md:flex"
+        className="absolute -left-3 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-900 hover:bg-slate-100 md:flex"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -75,7 +75,7 @@ export default function VendorCarousel() {
         type="button"
         aria-label="Scroll right"
         onClick={() => scrollByAmount(360)}
-        className="absolute -right-3 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20 md:flex"
+        className="absolute -right-3 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-900 hover:bg-slate-100 md:flex"
       >
         <ChevronRight className="h-5 w-5" />
       </button>
@@ -88,7 +88,7 @@ export default function VendorCarousel() {
           <Link
             key={vendor.slug}
             href={`/vendors/${vendor.slug}`}
-            className="w-[320px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#0E1236] text-white transition-transform duration-200 hover:border-lethela-primary/60 md:w-[360px]"
+            className="w-[320px] shrink-0 snap-start overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 transition-transform duration-200 hover:border-lethela-primary/60 md:w-[360px]"
           >
             <div className="relative h-[160px] w-full overflow-hidden bg-black/30">
               <Image
@@ -102,7 +102,7 @@ export default function VendorCarousel() {
 
             <div className="flex flex-col gap-3 p-4">
               <div className="text-base font-semibold leading-tight">{vendor.name}</div>
-              <div className="text-xs text-white/70">{vendor.tagline}</div>
+              <div className="text-xs text-slate-600">{vendor.tagline}</div>
 
               <div className="flex justify-end">
                 <span className="rounded-md bg-lethela-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90">
@@ -119,7 +119,7 @@ export default function VendorCarousel() {
           type="button"
           aria-label="Scroll left"
           onClick={() => scrollByAmount(-320)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-900"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -127,7 +127,7 @@ export default function VendorCarousel() {
           type="button"
           aria-label="Scroll right"
           onClick={() => scrollByAmount(320)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-900"
         >
           <ChevronRight className="h-5 w-5" />
         </button>

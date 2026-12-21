@@ -166,7 +166,7 @@ export default function CartDrawer() {
   return (
     <>
       {mounted && hasItems && !open && !onCheckout ? (
-        <div className="mobile-cart-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[70] rounded-2xl border border-white/10 bg-slate-950/95 p-3 text-white shadow-2xl md:hidden">
+        <div className="mobile-cart-bar fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[70] rounded-2xl border border-slate-200 bg-slate-950/95 p-3 text-white shadow-2xl md:hidden">
           <div className="flex items-center justify-between gap-3">
             <button
               type="button"
@@ -181,7 +181,7 @@ export default function CartDrawer() {
                   View cart · {visibleItems.length} item{visibleItems.length === 1 ? "" : "s"} · R
                   {(total / 100).toFixed(2)}
                 </span>
-                <span className="block text-xs text-white/65">
+                <span className="block text-xs text-slate-600">
                   {orderingPaused ? "Review your items" : "Checkout or send via WhatsApp"}
                 </span>
               </span>
@@ -203,19 +203,19 @@ export default function CartDrawer() {
       ) : null}
 
       <div
-        className={`fixed right-0 top-0 z-[99] flex h-dvh w-full max-w-md transform flex-col overflow-hidden border-l border-white/10 bg-lethela-secondary text-white transition-transform ${
+        className={`fixed right-0 top-0 z-[99] flex h-dvh w-full max-w-md transform flex-col overflow-hidden border-l border-slate-200 bg-white text-slate-900 transition-transform ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"
         aria-label="Shopping cart"
         aria-modal="true"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-white/10 p-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 p-4">
           <h2 className="text-lg font-semibold">Your cart</h2>
           <button
             type="button"
             aria-label="Close cart"
-            className="grid h-11 w-11 place-items-center rounded-md p-0 hover:bg-white/10"
+            className="grid h-11 w-11 place-items-center rounded-md p-0 hover:bg-slate-100"
             onClick={closeCart}
           >
             <X className="h-5 w-5" />
@@ -224,14 +224,14 @@ export default function CartDrawer() {
 
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
           {!hasItems ? (
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm text-white/75">
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
               No items in cart yet. Add an item from an approved vendor to start an order.
             </div>
           ) : (
             visibleItems.map((item) => (
               <div
                 key={item.itemId}
-                className="flex items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-3"
+                className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3"
               >
                 {item.image ? (
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded bg-white">
@@ -244,14 +244,14 @@ export default function CartDrawer() {
                     />
                   </div>
                 ) : (
-                  <div className="h-16 w-16 shrink-0 rounded bg-white/10" />
+                  <div className="h-16 w-16 shrink-0 rounded bg-slate-100" />
                 )}
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="break-words font-medium">{item.name}</div>
-                      <div className="text-xs text-white/70">
+                      <div className="text-xs text-slate-600">
                         R {(item.priceCents / 100).toFixed(2)}
                         {packLine(item) ? ` · ${packLine(item)}` : ""}
                       </div>
@@ -268,7 +268,7 @@ export default function CartDrawer() {
                   <div className="mt-2 inline-flex items-center gap-2">
                     <button
                       type="button"
-                      className="h-10 w-10 rounded border border-white/20"
+                      className="h-10 w-10 rounded border border-slate-200"
                       onClick={() => dec(item.itemId)}
                       aria-label="Decrease quantity"
                     >
@@ -277,7 +277,7 @@ export default function CartDrawer() {
                     <span className="min-w-5 text-center text-sm">{item.qty}</span>
                     <button
                       type="button"
-                      className="h-10 w-10 rounded border border-white/20"
+                      className="h-10 w-10 rounded border border-slate-200"
                       onClick={() => inc(item.itemId)}
                       aria-label="Increase quantity"
                     >
@@ -290,15 +290,15 @@ export default function CartDrawer() {
           )}
         </div>
 
-        <div className="max-h-[48dvh] shrink-0 overflow-y-auto border-t border-white/10 bg-lethela-secondary p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="max-h-[48dvh] shrink-0 overflow-y-auto border-t border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="space-y-1 text-sm">
-            <div className="flex items-center justify-between text-white/80">
+            <div className="flex items-center justify-between text-slate-700">
               <span>Subtotal</span>
               <span>R {(subtotal / 100).toFixed(2)}</span>
             </div>
             {hasItems ? (
               <>
-                <div className="flex items-center justify-between text-white/80">
+                <div className="flex items-center justify-between text-slate-700">
                   <span>
                     Delivery
                     {deliveryQuote.distanceKm != null && deliveryQuote.distanceKm >= 0.1
@@ -307,7 +307,7 @@ export default function CartDrawer() {
                   </span>
                   <span>R {(delivery / 100).toFixed(2)}</span>
                 </div>
-                <div className="text-xs text-white/55">
+                <div className="text-xs text-slate-500">
                   {quoteLoading
                     ? "Refreshing delivery quote..."
                     : deliveryQuote.manualQuoteRequired
@@ -316,13 +316,13 @@ export default function CartDrawer() {
                 </div>
               </>
             ) : (
-              <div className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/65">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
                 Delivery will be calculated once you add items and enter your address.
               </div>
             )}
             {hasItems ? (
               <>
-                <div className="text-xs text-white/55">{PUBLIC_PRICE_WORDING}</div>
+                <div className="text-xs text-slate-500">{PUBLIC_PRICE_WORDING}</div>
                 {shortfall > 0 ? (
                   <p className="rounded-lg border border-amber-200/25 bg-amber-300/10 px-3 py-2 text-xs text-amber-50">
                     Add R {(shortfall / 100).toFixed(2)} more to reach the minimum order.
@@ -350,12 +350,16 @@ export default function CartDrawer() {
                 </Link>
               </Button>
             ) : (
-              <Button className="min-h-11 bg-white/15 text-white" disabled>
+              <Button className="min-h-11 bg-slate-100 text-slate-900" disabled>
                 Checkout
               </Button>
             )}
             {hasItems && !orderingPaused ? (
-              <Button asChild variant="outline" className="min-h-11 border-white/20 text-white">
+              <Button
+                asChild
+                variant="outline"
+                className="min-h-11 border-slate-200 text-slate-900"
+              >
                 <a
                   href={whatsappLink}
                   target="_blank"
@@ -369,13 +373,17 @@ export default function CartDrawer() {
                 </a>
               </Button>
             ) : (
-              <Button variant="outline" className="min-h-11 border-white/20 text-white" disabled>
+              <Button
+                variant="outline"
+                className="min-h-11 border-slate-200 text-slate-900"
+                disabled
+              >
                 WhatsApp order
               </Button>
             )}
             <Button
               variant="outline"
-              className="min-h-11 border-white/20 text-white"
+              className="min-h-11 border-slate-200 text-slate-900"
               onClick={clear}
               disabled={visibleItems.length === 0}
             >

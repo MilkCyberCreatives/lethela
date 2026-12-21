@@ -64,21 +64,21 @@ const schema = {
 
 export default function KlipfonteinViewAreaPage() {
   return (
-    <main className="min-h-screen bg-lethela-secondary text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <StructuredData data={schema} />
       <MainHeader />
 
-      <section className="border-b border-white/10 bg-black/20">
+      <section className="border-b border-slate-200 bg-black/20">
         <div className="container py-10 sm:py-12 md:py-16">
           <h1 className="max-w-4xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
             Local delivery for Klipfontein View
           </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-white/75 sm:text-base">
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
             Lethela connects residents with approved local food businesses, grocery stores, spaza
             shops and community riders. Listings only appear after operational and safety checks are
             complete.
           </p>
-          <div className="mt-6 rounded-xl border border-white/12 bg-white/[0.045] p-4 text-sm leading-6 text-white/75">
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
             {isOrderingOpen
               ? "Ordering is open for approved listings currently available in the area."
               : "The Klipfontein View marketplace is being prepared. Vendor and rider onboarding is open while approved listings are added."}
@@ -92,13 +92,13 @@ export default function KlipfonteinViewAreaPage() {
             </Link>
             <Link
               href="/vendors/register"
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/25 px-5 py-3 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 px-5 py-3 text-sm font-semibold"
             >
               Register a local business
             </Link>
             <Link
               href="/rider"
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/25 px-5 py-3 text-sm font-semibold"
+              className="inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 px-5 py-3 text-sm font-semibold"
             >
               Apply as a rider
             </Link>
@@ -122,9 +122,9 @@ export default function KlipfonteinViewAreaPage() {
               "Delivery fees and customer tips are allocated to the assigned rider.",
             ],
           ].map(([title, copy]) => (
-            <article key={title} className="rounded-xl border border-white/10 bg-white/[0.04] p-5">
+            <article key={title} className="rounded-xl border border-slate-200 bg-slate-50 p-5">
               <h2 className="text-lg font-semibold">{title}</h2>
-              <p className="mt-2 text-sm leading-6 text-white/68">{copy}</p>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{copy}</p>
             </article>
           ))}
         </div>

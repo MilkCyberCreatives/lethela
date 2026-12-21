@@ -62,7 +62,7 @@ export default function CartSuggestions({
 
   return (
     <section aria-label="Suggested add-ons" className="mt-3">
-      <h3 className={`text-sm font-semibold ${light ? "text-slate-900" : "text-white"}`}>
+      <h3 className={`text-sm font-semibold ${light ? "text-slate-900" : "text-slate-900"}`}>
         {heading}
       </h3>
       <ul className="-mx-1 mt-2 flex snap-x gap-2 overflow-x-auto px-1 pb-1">
@@ -70,7 +70,7 @@ export default function CartSuggestions({
           <li
             key={item.id}
             className={`flex w-[8.5rem] shrink-0 snap-start flex-col rounded-xl border p-2 ${
-              light ? "border-slate-200 bg-white" : "border-white/10 bg-white/[0.05]"
+              light ? "border-slate-200 bg-white" : "border-slate-200 bg-slate-50"
             }`}
           >
             <div className="relative h-16 w-full overflow-hidden rounded-lg bg-white">
@@ -84,7 +84,7 @@ export default function CartSuggestions({
             </div>
             <p
               className={`mt-1.5 line-clamp-2 min-h-[2rem] text-xs leading-4 ${
-                light ? "text-slate-700" : "text-white/85"
+                light ? "text-slate-700" : "text-slate-700"
               }`}
             >
               {item.name}

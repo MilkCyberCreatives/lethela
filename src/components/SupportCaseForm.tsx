@@ -51,11 +51,11 @@ export default function SupportCaseForm() {
   return (
     <form
       onSubmit={submit}
-      className="mt-8 grid gap-4 rounded-2xl border border-white/12 bg-white/[0.04] p-5"
+      className="mt-8 grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-5"
     >
       <div>
         <h2 className="text-lg font-semibold">Open a support case</h2>
-        <p className="mt-1 text-xs leading-5 text-white/58">
+        <p className="mt-1 text-xs leading-5 text-slate-500">
           Active delivery issues are prioritised. Do not include passwords, PINs, OTPs or full ID
           numbers.
         </p>
@@ -137,7 +137,7 @@ export default function SupportCaseForm() {
         </div>
       ) : null}
       {error ? (
-        <div className="rounded-lg border border-red-300/30 bg-red-300/10 p-3 text-sm text-red-100">
+        <div className="rounded-lg border border-red-300/30 bg-red-300/10 p-3 text-sm text-red-700">
           {error}
         </div>
       ) : null}
@@ -146,11 +146,11 @@ export default function SupportCaseForm() {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-white/15 bg-white px-3 py-2 text-sm text-black outline-none focus:border-lethela-primary focus:ring-2 focus:ring-lethela-primary/30";
+  "w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-black outline-none focus:border-lethela-primary focus:ring-2 focus:ring-lethela-primary/30";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="grid gap-1.5 text-xs font-semibold text-white/65">
+    <label className="grid gap-1.5 text-xs font-semibold text-slate-600">
       {label}
       {children}
     </label>
