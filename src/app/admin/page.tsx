@@ -46,6 +46,8 @@ import {
 import NotificationBell from "@/components/dashboard/NotificationBell";
 import AdminLiveMap from "@/components/admin/AdminLiveMap";
 import AdminPublicRequests from "@/components/admin/AdminPublicRequests";
+import { formatSaDate, formatSaDateTime } from "@/lib/sa-date";
+import { isAbandonedOrder } from "@/lib/abandoned-orders";
 import FollowUpLinks from "@/components/admin/FollowUpLinks";
 import AddStorePanel from "@/components/admin/AddStorePanel";
 import OwnerSetupLink from "@/components/admin/OwnerSetupLink";
@@ -562,7 +564,7 @@ const SCALE_READINESS_PLAYBOOK = [
 ];
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleString();
+  return formatSaDateTime(value);
 }
 
 function money(cents: number) {
@@ -1763,6 +1765,7 @@ export default function AdminPage() {
     const rows: AttentionRow[] = [];
 
     operationsOrders
+      .filter((order) => !isAbandonedOrder(order))
       .filter((order) =>
         [
           "NEW",
@@ -2310,8 +2313,9 @@ export default function AdminPage() {
                 {vendor.ownerCanSignIn === false && vendor.ownerId ? (
                   <OwnerSetupLink vendorId={vendor.id} />
                 ) : null}
-                {readiness && !approved && readiness.missing.length > 0 ? (
+                {readiness && readiness.missing.length > 0 ? (
                   <FollowUpLinks
+                    approved={approved}
                     kind="store"
                     name={vendor.name}
                     phone={vendor.phone}
@@ -2377,9 +2381,7 @@ export default function AdminPage() {
                   </div>
                   <div className="flex justify-between gap-3 border-t border-slate-100 py-2">
                     <dt className="text-slate-500">Signed up</dt>
-                    <dd className="font-medium text-slate-900">
-                      {new Date(vendor.createdAt).toLocaleDateString()}
-                    </dd>
+                    <dd className="font-medium text-slate-900">{formatSaDate(vendor.createdAt)}</dd>
                   </div>
                 </dl>
 
@@ -2791,14 +2793,15 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {readiness && !approved && readiness.missing.length > 0 ? (
+                {readiness && readiness.missing.length > 0 ? (
                   <p className="mx-4 mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 sm:mx-5">
                     Still needs: {readiness.missing.join(", ").toLowerCase()}.
                   </p>
                 ) : null}
 
-                {readiness && !approved && readiness.missing.length > 0 ? (
+                {readiness && readiness.missing.length > 0 ? (
                   <FollowUpLinks
+                    approved={approved}
                     kind="rider"
                     name={rider.fullName}
                     phone={rider.phone}
@@ -3504,7 +3507,7 @@ export default function AdminPage() {
                         <p className="font-semibold text-slate-900">{message.subject}</p>
                         <p className="mt-0.5 text-xs text-slate-500">
                           To {messageRecipientLabel(message)} ·{" "}
-                          {new Date(message.createdAt).toLocaleString()}
+                          {formatSaDateTime(message.createdAt)}
                         </p>
                       </div>
                       <StatusBadge tone="neutral" dot={false}>
@@ -3936,7 +3939,7 @@ export default function AdminPage() {
                   id: event.id,
                   title: `${event.publicId} · ${statusText(event.type)}`,
                   body: event.note || event.actor || "No note added.",
-                  meta: new Date(event.createdAt).toLocaleString(),
+                  meta: formatSaDateTime(event.createdAt),
                 }))}
               />
               <OperationsFeed
@@ -3947,7 +3950,7 @@ export default function AdminPage() {
                   id: refund.id,
                   title: `${refund.publicId} · ${money(refund.amountCents)} · ${statusText(refund.status)}`,
                   body: `${refund.reason}${refund.note ? ` · ${refund.note}` : ""}`,
-                  meta: new Date(refund.createdAt).toLocaleString(),
+                  meta: formatSaDateTime(refund.createdAt),
                 }))}
               />
               <OperationsFeed
@@ -3959,7 +3962,7 @@ export default function AdminPage() {
                   body: `${statusText(dispatch.status)} · ${dispatch.riderPhone}${
                     dispatch.note ? ` · ${dispatch.note}` : ""
                   }`,
-                  meta: new Date(dispatch.createdAt).toLocaleString(),
+                  meta: formatSaDateTime(dispatch.createdAt),
                 }))}
               />
             </div>
@@ -4166,7 +4169,7 @@ export default function AdminPage() {
                         <span className="text-xs text-slate-500">
                           {campaign.sentCount} sent
                           {campaign.failedCount ? `, ${campaign.failedCount} failed` : ""} ·{" "}
-                          {new Date(campaign.createdAt).toLocaleString()}
+                          {formatSaDateTime(campaign.createdAt)}
                         </span>
                       </li>
                     ))}
@@ -4207,7 +4210,7 @@ export default function AdminPage() {
                       {statusText(log.targetType)} · {log.actor}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-400">
-                      {new Date(log.createdAt).toLocaleString()}
+                      {formatSaDateTime(log.createdAt)}
                     </p>
                   </li>
                 ))}
@@ -4236,7 +4239,7 @@ export default function AdminPage() {
                         </td>
                         <td className="px-3 py-3 text-slate-600">{log.actor}</td>
                         <td className="whitespace-nowrap px-5 py-3 text-slate-500">
-                          {new Date(log.createdAt).toLocaleString()}
+                          {formatSaDateTime(log.createdAt)}
                         </td>
                       </tr>
                     ))}

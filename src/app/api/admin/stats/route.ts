@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdminRequest } from "@/lib/admin-auth";
 import { withQueryTimeout } from "@/lib/query-timeout";
+import { abandonedOrderWhere } from "@/lib/abandoned-orders";
 import { CONFIRMED_PAYMENT_STATUSES } from "@/lib/payment-status";
 
 function startOfToday() {
@@ -131,6 +132,7 @@ export async function GET(req: NextRequest) {
               "OUT_FOR_DELIVERY",
             ],
           },
+          NOT: abandonedOrderWhere(),
         },
       }),
       0,

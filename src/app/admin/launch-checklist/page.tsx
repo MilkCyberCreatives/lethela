@@ -5,8 +5,12 @@ import { auth } from "@/auth";
 import { ADMIN_ACCESS_COOKIE_NAME, readAdminAccessToken } from "@/lib/admin-access";
 import { getCatalogMode } from "@/lib/catalog-runtime";
 import { hasWhatsAppChannel } from "@/lib/notification-channels";
+import { isGoogleAuthEnabled } from "@/lib/google-auth";
+import { isOrderingPaused } from "@/lib/ordering";
+import { getOperatingSummary } from "@/lib/profile-nudges";
 import { withQueryTimeout } from "@/lib/query-timeout";
 import { getVisitorReportChannelStatus } from "@/lib/visitor-report-data";
+import { formatSaDateTime } from "@/lib/sa-date";
 import { hasStorageConfig, storageProvider } from "@/server/supabase";
 import { hasWebPushConfig } from "@/lib/web-push";
 import { prisma, prismaRuntimeInfo } from "@/server/db";
@@ -77,8 +81,9 @@ export default async function LaunchChecklistPage() {
 
   // Approving a store sets it to APPROVED; older stores may still say ACTIVE.
   const approvedStore = { isActive: true, status: { in: ["ACTIVE", "APPROVED"] } };
-  const [activeVendors, activeProducts, menuItems, approvedRiders, paidOrders] = await Promise.all([
-    withQueryTimeout(prisma.vendor.count({ where: approvedStore }), 0),
+  const [operating, activeProducts, menuItems, paidOrders] = await Promise.all([
+    // Counts only finished stores and riders: many approved accounts still miss the basics.
+    getOperatingSummary().catch(() => null),
     withQueryTimeout(
       prisma.product.count({
         where: { inStock: true, status: "APPROVED", vendor: approvedStore },
@@ -90,7 +95,6 @@ export default async function LaunchChecklistPage() {
       prisma.item.count({ where: { draft: false, isAlcohol: false, vendor: approvedStore } }),
       0,
     ),
-    withQueryTimeout(prisma.riderApplication.count({ where: { status: "APPROVED" } }), 0),
     withQueryTimeout(
       prisma.order.count({ where: { paymentStatus: { in: CONFIRMED_PAYMENT_STATUSES } } }),
       0,
@@ -98,6 +102,16 @@ export default async function LaunchChecklistPage() {
   ]);
 
   const activeItems = activeProducts + menuItems;
+  const readyStores = operating?.stores.orderable ?? 0;
+  const readyRiders = operating?.riders.ready ?? 0;
+  const missingText = (missing: Record<string, number> | undefined) =>
+    Object.entries(missing ?? {})
+      .sort((a, b) => b[1] - a[1])
+      .map(([label, count]) => `${label.toLowerCase()} (${count})`)
+      .join(", ");
+  const storesMissing = missingText(operating?.stores.missing);
+  const ridersMissing = missingText(operating?.riders.missing);
+  const emailError = operating?.reminders.lastError;
 
   const pilotMinimums = {
     vendors: numberSetting("MIN_PILOT_VENDORS", 1),
@@ -113,6 +127,13 @@ export default async function LaunchChecklistPage() {
   };
 
   const checks = [
+    {
+      label: "Customers can order",
+      ok: !isOrderingPaused(),
+      detail: isOrderingPaused()
+        ? "Ordering is closed by the owner. Only the owner account can pay, for a real test payment."
+        : "Ordering is open.",
+    },
     {
       label: "Production database",
       ok: productionDatabaseReady(),
@@ -134,26 +155,49 @@ export default async function LaunchChecklistPage() {
       detail: `${paidOrders}/${pilotMinimums.paidOrders} paid proof order(s) recorded. Run low-value live payments before scaling traffic.`,
     },
     {
-      label: "Active catalog",
+      label: "Stores ready to take orders",
       ok:
         getCatalogMode() === "live" &&
-        activeVendors >= pilotMinimums.vendors &&
+        readyStores >= pilotMinimums.vendors &&
         activeItems >= pilotMinimums.products,
-      detail: `${activeVendors}/${pilotMinimums.vendors} active vendor(s), ${activeItems}/${pilotMinimums.products} products or menu items. Public marketing target: ${publicMinimums.vendors} vendor(s), ${publicMinimums.products} items.`,
+      detail: `${readyStores} of ${operating?.stores.registered ?? 0} stores have everything an order needs, with ${activeItems} products or menu items on sale.${storesMissing ? ` Still missing: ${storesMissing}.` : ""}`,
     },
     {
-      label: "Approved riders",
-      ok: approvedRiders >= pilotMinimums.riders,
-      detail: `${approvedRiders}/${pilotMinimums.riders} approved rider(s) available for pilot operations. Public marketing target: ${publicMinimums.riders}.`,
+      label: "Riders ready to deliver",
+      ok: readyRiders >= pilotMinimums.riders,
+      detail: `${readyRiders} of ${operating?.riders.registered ?? 0} riders have finished their profile.${ridersMissing ? ` Still missing: ${ridersMissing}.` : ""}`,
+    },
+    {
+      label: "Email sending",
+      ok: Boolean(operating?.reminders.emailSetUp) && !emailError,
+      detail: !operating?.reminders.emailSetUp
+        ? "Set RESEND_API_KEY and the sender address in Vercel, so password resets and order emails go out."
+        : emailError
+          ? `The last reminder email was refused on ${formatSaDateTime(emailError.at)}: ${emailError.reason}`
+          : "Email is set up and no reminder has been refused.",
+    },
+    {
+      label: "Order alerts to the owner",
+      ok: Boolean(operating?.reminders.adminWhatsAppSet),
+      detail: operating?.reminders.adminWhatsAppSet
+        ? "Order alerts go to the owner's WhatsApp number."
+        : "Set ADMIN_NOTIFICATION_WHATSAPP_TO in Vercel to get order alerts on WhatsApp.",
+    },
+    {
+      label: "Google sign-in",
+      ok: isGoogleAuthEnabled(),
+      detail: isGoogleAuthEnabled()
+        ? "The Google button shows on the sign-in and sign-up pages."
+        : "The Google button is hidden until GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set in Vercel.",
     },
     {
       label: "Public marketing gate",
       ok:
-        activeVendors >= publicMinimums.vendors &&
+        readyStores >= publicMinimums.vendors &&
         activeItems >= publicMinimums.products &&
-        approvedRiders >= publicMinimums.riders &&
+        readyRiders >= publicMinimums.riders &&
         paidOrders >= publicMinimums.paidOrders,
-      detail: `${activeVendors}/${publicMinimums.vendors} vendor(s), ${activeItems}/${publicMinimums.products} item(s), ${approvedRiders}/${publicMinimums.riders} rider(s), ${paidOrders}/${publicMinimums.paidOrders} paid proof order(s).`,
+      detail: `${readyStores}/${publicMinimums.vendors} vendor(s), ${activeItems}/${publicMinimums.products} item(s), ${readyRiders}/${publicMinimums.riders} rider(s), ${paidOrders}/${publicMinimums.paidOrders} paid proof order(s).`,
     },
     {
       label: "Durable uploads",

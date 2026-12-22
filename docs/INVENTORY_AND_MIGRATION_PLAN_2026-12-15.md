@@ -318,3 +318,15 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   site are served as they are. The two heaviest category photos were made smaller.
 - The live site check now also loads the homepage photos, and fails when one is refused.
 - Provider effects: none. No production data changed.
+
+### 22 Dec 2026 (evening): owner dashboard checked in the owner's browser (read only)
+
+- The readiness page called 10 stores and 2 riders "Ready" while 1 store could take orders and no
+  rider had finished their profile. It now counts finished ones, says what is missing, and shows
+  email, owner alerts, Google sign-in and whether ordering is open.
+- Approved stores and riders that miss basics now show what is missing with the reminder buttons.
+- An order unpaid for more than a day no longer counts as live or asks for attention.
+- Dates in admin, feedback and order tracking are South African ("22 Dec 2026, 20:38").
+- Google sign-in: the button is hidden because `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are not
+  set in production (owner action). The owner confirmed that ordering stays closed on purpose.
+- Provider effects: none. No production data changed.

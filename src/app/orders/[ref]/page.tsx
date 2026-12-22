@@ -1,5 +1,6 @@
 "use client";
 
+import { formatSaDateTime } from "@/lib/sa-date";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -91,7 +92,7 @@ function formatDateTime(value?: string | null) {
   if (!value) return "Just now";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Just now";
-  return date.toLocaleString();
+  return formatSaDateTime(date);
 }
 
 function formatLocation(vendor?: OrderPayload["vendor"]) {
