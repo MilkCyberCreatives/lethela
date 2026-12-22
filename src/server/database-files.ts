@@ -80,6 +80,15 @@ export async function readDatabaseFile(path: string) {
   return { data: Buffer.from(row.data), mime: row.mime };
 }
 
+/** A smaller WebP copy of a stored photo. Photos are never enlarged. */
+export async function resizeStoredPhoto(photo: { data: Buffer; mime: string }, width: number) {
+  const data = await sharp(photo.data)
+    .resize({ width, withoutEnlargement: true })
+    .webp({ quality: 75 })
+    .toBuffer();
+  return { data, mime: "image/webp" };
+}
+
 /** Where a public file stored in the database is served from. */
 export function databasePublicUrl(path: string) {
   return `/media/${path.replace(/^public\//, "")}`;
