@@ -47,6 +47,8 @@ import NotificationBell from "@/components/dashboard/NotificationBell";
 import AdminLiveMap from "@/components/admin/AdminLiveMap";
 import AdminPublicRequests from "@/components/admin/AdminPublicRequests";
 import FollowUpLinks from "@/components/admin/FollowUpLinks";
+import AddStorePanel from "@/components/admin/AddStorePanel";
+import OwnerSetupLink from "@/components/admin/OwnerSetupLink";
 
 type DashboardView =
   | "overview"
@@ -2215,6 +2217,7 @@ export default function AdminPage() {
 
       {view === "vendors" ? (
         <section className="space-y-4">
+          <AddStorePanel onCreated={() => void loadVendorApprovals(vendorStatus)} />
           <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
             <FilterTabs
               label="Vendor status"
@@ -2303,6 +2306,9 @@ export default function AdminPage() {
                   <p className="mx-4 mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 sm:mx-5">
                     Still needs: {readiness.missing.join(", ").toLowerCase()}.
                   </p>
+                ) : null}
+                {vendor.ownerCanSignIn === false && vendor.ownerId ? (
+                  <OwnerSetupLink vendorId={vendor.id} />
                 ) : null}
                 {readiness && !approved && readiness.missing.length > 0 ? (
                   <FollowUpLinks
