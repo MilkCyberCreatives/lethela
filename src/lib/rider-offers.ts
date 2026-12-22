@@ -13,6 +13,7 @@ import {
   notifyRiderOfOffer,
 } from "@/lib/order-notifications";
 import { settleWithin } from "@/lib/notification-channels";
+import { getOrderRealtimeChannel } from "@/lib/order-tracking-access";
 import { pusherServer } from "@/lib/pusher-server";
 import { CONFIRMED_PAYMENT_STATUSES, isCashOnDelivery } from "@/lib/payment-status";
 
@@ -444,10 +445,11 @@ export async function acceptOffer(riderId: string, orderRef: string): Promise<Ac
     meta: { riderId: rider.id, riderName: rider.fullName },
   });
   try {
-    await pusherServer.trigger(`order-${order.ozowReference || order.publicId}`, "status", {
-      status: "RIDER_ASSIGNED",
-      at: now,
-    });
+    await pusherServer.trigger(
+      getOrderRealtimeChannel(order.ozowReference || order.publicId),
+      "status",
+      { status: "RIDER_ASSIGNED", at: now },
+    );
   } catch {
     // realtime may be disabled
   }

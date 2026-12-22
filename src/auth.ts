@@ -15,6 +15,7 @@ import {
   OAUTH_INTENT_COOKIE,
   roleForOAuthIntent,
 } from "@/lib/google-auth";
+import { prepareGoogleSignIn } from "@/lib/google-account";
 import { VENDOR_STATUS } from "@/lib/vendor-readiness";
 import {
   ACCOUNT_LOCK_ATTEMPTS,
@@ -300,12 +301,10 @@ export const authOptions: NextAuthOptions = {
       }
       if (account?.provider === "google" && user.id) {
         const nextRole = isConfiguredOwner(user.email) ? "OWNER" : undefined;
-        await prisma.user.update({
-          where: { id: user.id },
-          data: {
-            emailVerifiedAt: new Date(),
-            ...(nextRole ? { role: nextRole } : {}),
-          },
+        await prepareGoogleSignIn(prisma, {
+          userId: user.id,
+          email: user.email,
+          isOwner: Boolean(nextRole),
         });
         if (nextRole) user.role = nextRole;
       }

@@ -8,6 +8,7 @@ import {
   locateDevice,
 } from "@/lib/device-location";
 import { ORDERING_PAUSED_MESSAGE, isOrderingPausedFor } from "@/lib/ordering";
+import { checkoutKeyFor, type CheckoutKey } from "@/lib/checkout-key";
 import { useCart } from "@/store/cart";
 import { formatZAR } from "@/lib/format";
 import {
@@ -46,7 +47,7 @@ export default function CheckoutPage() {
   const items = useCart((s) => s.items);
   const subtotal = useCart((s) => s.subtotal());
   const checkoutTrackedRef = useRef("");
-  const checkoutKeyRef = useRef<string | null>(null);
+  const checkoutKeyRef = useRef<CheckoutKey | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
@@ -309,7 +310,6 @@ export default function CheckoutPage() {
     setLoading(true);
     setError(null);
     try {
-      checkoutKeyRef.current ||= crypto.randomUUID();
       rememberCheckoutDetails();
       persistPreferredLocation({
         label: destination,
@@ -324,38 +324,39 @@ export default function CheckoutPage() {
         setError("Cart has invalid vendor info. Please remove and add items again.");
         return;
       }
+      const order = {
+        vendorId,
+        vendorSlug,
+        destinationSuburb: destination,
+        destinationLat: destinationPoint?.lat,
+        destinationLng: destinationPoint?.lng,
+        customerName,
+        customerPhone,
+        whatsappNumber,
+        standNumber,
+        streetSection,
+        landmark,
+        deliveryNotes,
+        ageConfirmed,
+        items: items.map((i) => ({
+          itemId: i.itemId,
+          name: i.name,
+          priceCents: i.priceCents,
+          qty: i.qty,
+          image: i.image ?? null,
+          isAlcohol: Boolean(i.isAlcohol),
+        })),
+        subtotalCents: subtotal,
+        deliveryCents: deliveryFee,
+        riderTipCents: tipCents,
+        totalCents: total,
+        paymentMethod: "OZOW",
+      };
+      checkoutKeyRef.current = checkoutKeyFor(checkoutKeyRef.current, order);
       const res = await fetch("/api/payments/ozow/create", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          vendorId,
-          vendorSlug,
-          destinationSuburb: destination,
-          destinationLat: destinationPoint?.lat,
-          destinationLng: destinationPoint?.lng,
-          customerName,
-          customerPhone,
-          whatsappNumber,
-          standNumber,
-          streetSection,
-          landmark,
-          deliveryNotes,
-          ageConfirmed,
-          checkoutKey: checkoutKeyRef.current,
-          items: items.map((i) => ({
-            itemId: i.itemId,
-            name: i.name,
-            priceCents: i.priceCents,
-            qty: i.qty,
-            image: i.image ?? null,
-            isAlcohol: Boolean(i.isAlcohol),
-          })),
-          subtotalCents: subtotal,
-          deliveryCents: deliveryFee,
-          riderTipCents: tipCents,
-          totalCents: total,
-          paymentMethod: "OZOW",
-        }),
+        body: JSON.stringify({ ...order, checkoutKey: checkoutKeyRef.current.key }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -439,7 +440,7 @@ export default function CheckoutPage() {
           </div>
         ) : (
           <>
-            <div className="mt-5 rounded-2xl border border-emerald-200/20 bg-emerald-300/10 p-4 text-sm text-emerald-50">
+            <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
               You can order as a guest. We only need your name, phone number and delivery details,
               and we keep them with your order so we can deliver it and help with future orders. You
               can create an account later if you like.
@@ -483,7 +484,7 @@ export default function CheckoutPage() {
                   <input
                     id="checkout-customer-name"
                     maxLength={120}
-                    className="w-full rounded bg-white px-3 py-2 text-sm text-black"
+                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
                     value={customerName}
                     onChange={(event) => setCustomerName(event.target.value)}
                     placeholder="Your full name"
@@ -497,7 +498,7 @@ export default function CheckoutPage() {
                   <input
                     id="checkout-phone"
                     maxLength={40}
-                    className="w-full rounded bg-white px-3 py-2 text-sm text-black"
+                    className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
                     value={customerPhone}
                     onChange={(event) => setCustomerPhone(event.target.value)}
                     placeholder="072..."
@@ -514,7 +515,7 @@ export default function CheckoutPage() {
                   <input
                     id="checkout-area"
                     maxLength={140}
-                    className="min-h-11 w-full rounded bg-white px-3 py-2 text-sm text-black"
+                    className="min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
                     value={destinationSuburb}
                     onChange={(event) => {
                       setDestinationSuburb(event.target.value);
@@ -546,7 +547,7 @@ export default function CheckoutPage() {
                   <input
                     aria-label="WhatsApp number"
                     maxLength={40}
-                    className="min-h-11 rounded bg-white px-3 py-2 text-sm text-black"
+                    className="min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
                     value={whatsappNumber}
                     onChange={(event) => setWhatsappNumber(event.target.value)}
                     placeholder="WhatsApp number (if different)"
@@ -555,7 +556,7 @@ export default function CheckoutPage() {
                   <input
                     aria-label="Stand or house number"
                     maxLength={120}
-                    className="min-h-11 rounded bg-white px-3 py-2 text-sm text-black"
+                    className="min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
                     value={standNumber}
                     onChange={(event) => setStandNumber(event.target.value)}
                     placeholder="Stand / house number"
@@ -564,7 +565,7 @@ export default function CheckoutPage() {
                   <input
                     aria-label="Street, extension or section"
                     maxLength={120}
-                    className="min-h-11 rounded bg-white px-3 py-2 text-sm text-black"
+                    className="min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
                     value={streetSection}
                     onChange={(event) => setStreetSection(event.target.value)}
                     placeholder="Street / extension / section"
@@ -573,7 +574,7 @@ export default function CheckoutPage() {
                   <input
                     aria-label="Nearby landmark"
                     maxLength={180}
-                    className="min-h-11 rounded bg-white px-3 py-2 text-sm text-black"
+                    className="min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
                     value={landmark}
                     onChange={(event) => setLandmark(event.target.value)}
                     placeholder="Nearby landmark"
@@ -581,7 +582,7 @@ export default function CheckoutPage() {
                   <textarea
                     aria-label="Delivery notes"
                     maxLength={500}
-                    className="min-h-20 rounded bg-white px-3 py-2 text-sm text-black md:col-span-2"
+                    className="min-h-20 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black md:col-span-2"
                     value={deliveryNotes}
                     onChange={(event) => setDeliveryNotes(event.target.value)}
                     placeholder="Gate colour, directions, or requests for the shop (e.g. no onions)"
@@ -607,7 +608,7 @@ export default function CheckoutPage() {
               <div className="flex justify-between gap-4">
                 <span>
                   Delivery
-                  {deliveryQuote.distanceKm != null
+                  {deliveryQuote.distanceKm != null && deliveryQuote.distanceKm >= 0.1
                     ? ` (${deliveryQuote.distanceKm.toFixed(2)} ${deliveryQuote.distanceSource === "ROAD" ? "road km" : "estimated km"} from store)`
                     : ""}
                 </span>
@@ -622,7 +623,7 @@ export default function CheckoutPage() {
                     </p>
                   </div>
                   <input
-                    className="w-24 rounded bg-white px-3 py-2 text-right text-sm text-black"
+                    className="w-24 rounded border border-slate-300 bg-white px-3 py-2 text-right text-sm text-black"
                     inputMode="decimal"
                     aria-label="Rider tip amount in rand"
                     value={(tipCents / 100).toFixed(2)}
@@ -638,7 +639,7 @@ export default function CheckoutPage() {
                       className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                         tipCents === amount
                           ? "border-lethela-primary bg-lethela-primary text-white"
-                          : "border-slate-200 text-white/75 hover:border-lethela-primary"
+                          : "border-slate-300 text-slate-700 hover:border-lethela-primary"
                       }`}
                     >
                       {amount === 0 ? "No tip" : formatZAR(amount)}
@@ -659,7 +660,7 @@ export default function CheckoutPage() {
                 <div className="space-y-1">
                   <p className="text-xs text-slate-500">{PUBLIC_PRICE_WORDING}</p>
                   {shortfall > 0 ? (
-                    <p className="rounded-lg border border-amber-200/25 bg-amber-300/10 px-3 py-2 text-xs text-amber-50">
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                       Add {formatZAR(shortfall)} more to reach the minimum order.
                     </p>
                   ) : null}
@@ -681,7 +682,7 @@ export default function CheckoutPage() {
             </p>
 
             {hasAlcohol ? (
-              <div className="mt-4 rounded-lg border border-amber-200/25 bg-amber-300/10 p-4 text-sm text-amber-50">
+              <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <p>
                   Liquor is sold by licensed vendors only. Lethela provides marketplace and delivery
                   support. Valid ID may be required on delivery.

@@ -42,7 +42,7 @@ export default function InsightsCard() {
           <div className="h-4 w-1/2 rounded bg-slate-100" />
         </div>
       ) : text === EMPTY_TEXT ? (
-        <p className="flex items-center gap-3 text-sm text-slate-500">
+        <p className="flex items-center gap-3 text-sm text-slate-600">
           <span
             className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500"
             aria-hidden="true"

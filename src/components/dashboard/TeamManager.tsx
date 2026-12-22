@@ -125,7 +125,7 @@ export default function TeamManager() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           {firstLoad
             ? "Loading your team…"
             : members.length === 0

@@ -289,3 +289,22 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   image server refuses, the original photo is taken from its public file store and the library's
   rotation and crop are applied. If neither works, the save is refused with "Please upload the
   photo instead". The 13 Klipfontein photos were re-uploaded as Lethela's own copies.
+
+### 22 Dec 2026: full platform inspection
+
+- Owner ask: "Please do full inspection". Live site, both domains, code, order journey, public pages
+  and dashboards were checked against main `5e24052`.
+- Money and privacy: a paid order can no longer be sent to Ozow a second time; changing the address or
+  other details at checkout starts a fresh order key (before, the old details were kept or the
+  checkout stayed refused); the customer tracking API no longer returns store prices, markup or
+  payout fields; rider location updates are refused once a delivery is not active.
+- Ordering stays online-only: the WhatsApp order button left in the cart was removed.
+- Live updates for store order changes and rider offers now use the order's real channel. First-time
+  Google sign-in code fixed (Google sign-in is still not configured in production).
+- Look: text that became unreadable on the white redesign fixed on checkout, cart, about, categories,
+  pricing, product, rider and error pages; the cart is no longer covered by the phone bottom bar.
+- Dependencies: papaparse updated for a high security advisory; `npm audit` reports 0.
+- Provider effects: none. No production data changed, no messages, orders or payments made.
+- Blockers, owner actions: verify lethela.co.za in Resend (every email is refused until then); set
+  `ADMIN_NOTIFICATION_WHATSAPP_TO`; stores able to take orders 1 of 7; riders able to deliver 0 of 3;
+  one real Ozow payment and refund; then decide when to reopen ordering (paused by the owner, 17 Dec).

@@ -152,7 +152,7 @@ export default function RiderOrderPage({ params }: { params: Promise<{ ref: stri
           ))}
         </div>
 
-        <label className="mt-5 flex items-start gap-3 rounded-lg border border-amber-200/20 bg-amber-300/10 p-4 text-sm text-amber-50">
+        <label className="mt-5 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <input
             type="checkbox"
             checked={liquorIdVerified}

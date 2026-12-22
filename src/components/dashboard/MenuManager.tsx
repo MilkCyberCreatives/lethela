@@ -644,7 +644,7 @@ export default function MenuManager() {
                   </div>
 
                   {section.items.length === 0 ? (
-                    <p className="mt-2 rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-500">
+                    <p className="mt-2 rounded-lg bg-slate-50 px-3 py-3 text-sm text-slate-600">
                       No items in this section yet.
                     </p>
                   ) : (

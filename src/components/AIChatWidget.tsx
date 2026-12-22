@@ -292,7 +292,7 @@ export default function AIChatWidget() {
           >
             <input
               ref={inputRef}
-              className="flex-1 rounded-md bg-white px-3 py-2 text-sm text-black outline-none"
+              className="flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-black outline-none"
               placeholder="Ask about orders, vendors, riders, dashboard, or support..."
               value={input}
               onChange={(event) => setInput(event.target.value)}
@@ -300,7 +300,7 @@ export default function AIChatWidget() {
             <button
               type="submit"
               disabled={busy || !input.trim()}
-              className="rounded-md bg-lethela-primary px-3 py-2 text-sm disabled:opacity-60"
+              className="rounded-md bg-lethela-primary px-3 py-2 text-sm text-white disabled:opacity-60"
             >
               Send
             </button>

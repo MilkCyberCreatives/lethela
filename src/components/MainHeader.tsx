@@ -241,9 +241,10 @@ export default function MainHeader() {
           </div>
         </div>
 
-        {!hideCart ? <CartDrawer /> : null}
         {!hideCart ? <CartVendorNotice /> : null}
       </header>
+      {/* Outside the header: its stacking level would keep the drawer under the phone bottom bar. */}
+      {!hideCart ? <CartDrawer /> : null}
       <MobileBottomNav cartDrawerAvailable={!hideCart} />
     </>
   );

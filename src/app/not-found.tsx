@@ -12,7 +12,10 @@ export default function NotFound() {
           The link may be old, or the store or product may no longer be available.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="/" className="rounded-lg bg-lethela-primary px-5 py-3 text-sm font-semibold">
+          <Link
+            href="/"
+            className="rounded-lg bg-lethela-primary px-5 py-3 text-sm font-semibold text-white"
+          >
             Go to marketplace
           </Link>
           <Link href="/search" className="rounded-lg border border-slate-200 px-5 py-3 text-sm">

@@ -221,7 +221,7 @@ export default function OperatingHours() {
                         )
                       }
                     />
-                    <span className="shrink-0 text-sm text-slate-500">to</span>
+                    <span className="shrink-0 text-sm text-slate-600">to</span>
                     <input
                       type="time"
                       aria-label={`${DAY_NAMES[hour.day]} closing time`}
@@ -239,7 +239,7 @@ export default function OperatingHours() {
                     />
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-500">Closed all day</p>
+                  <p className="text-sm text-slate-600">Closed all day</p>
                 )}
               </div>
             </li>

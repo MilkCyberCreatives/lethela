@@ -410,7 +410,7 @@ export default async function VendorProfilePage({ params }: PageProps) {
               Specials
             </h2>
             {vendor.storeWideSpecial ? (
-              <p className="rounded-full bg-lethela-primary px-3 py-1 text-sm font-semibold">
+              <p className="rounded-full bg-lethela-primary px-3 py-1 text-sm font-semibold text-white">
                 {vendor.storeWideSpecial.title}: {vendor.storeWideSpecial.discountPct}% off
                 everything until{" "}
                 {new Date(vendor.storeWideSpecial.endsAt).toLocaleDateString("en-ZA", {

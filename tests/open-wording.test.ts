@@ -38,13 +38,17 @@ test("the homepage never says launching or coming soon, with online ordering onl
   assert.doesNotMatch(home, /Order on WhatsApp|buildStoreOrderWhatsAppLink|cash on delivery/i);
 });
 
-test("orders are online only: no cash or WhatsApp ordering at checkout or on store pages", async () => {
-  const [checkout, store] = await Promise.all([
+test("orders are online only: no cash or WhatsApp ordering in the cart, at checkout or on store pages", async () => {
+  const [checkout, store, cart] = await Promise.all([
     source("src/app/checkout/page.tsx"),
     source("src/app/vendors/[slug]/page.tsx"),
+    source("src/components/CartDrawer.tsx"),
   ]);
-  for (const text of [checkout, store]) {
-    assert.doesNotMatch(text, /Order via WhatsApp|Cash on delivery|buildWhatsAppOrderLink/);
+  for (const text of [checkout, store, cart]) {
+    assert.doesNotMatch(
+      text,
+      /Order via WhatsApp|WhatsApp order|Cash on delivery|buildWhatsAppOrderLink/,
+    );
   }
   assert.match(checkout, /paymentMethod: "OZOW"/);
 });

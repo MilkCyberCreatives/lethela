@@ -29,6 +29,10 @@ test("the order route, checkout and cart all respect the pause", async () => {
   );
   const checkout = await readFile("src/app/checkout/page.tsx", "utf8");
   assert.match(checkout, /const canPlaceOrder = onlineCheckoutAvailable && !orderingPaused;/);
+  // The WhatsApp order button is gone (orders are online only), so Checkout is the only way to order.
   const cart = await readFile("src/components/CartDrawer.tsx", "utf8");
-  assert.match(cart, /hasItems && !orderingPaused \? \(\s*<Button\s+asChild\s+variant="outline"/);
+  assert.match(
+    cart,
+    /hasItems && !orderingPaused && shortfall === 0 \? \(\s*<Button asChild[^>]*>\s*<Link href="\/checkout"/,
+  );
 });

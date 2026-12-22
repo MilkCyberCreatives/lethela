@@ -314,7 +314,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             Sold by {product.vendor.name}
           </Link>
           {product.isAlcohol ? (
-            <p className="mt-4 rounded-lg border border-amber-200/20 bg-amber-300/10 p-4 text-sm text-amber-50">
+            <p className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               For adults 18 and older. Valid ID may be required at delivery.
             </p>
           ) : null}

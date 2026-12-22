@@ -71,7 +71,7 @@ export default function FeedbackPanel() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">Last 30 days</p>
+        <p className="text-sm text-slate-600">Last 30 days</p>
         <button type="button" onClick={load} disabled={loading} className={dashButton.secondary}>
           <RefreshCw aria-hidden="true" className={loading ? "animate-spin" : undefined} />
           {loading ? "Refreshing…" : "Refresh"}

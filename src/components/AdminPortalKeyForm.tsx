@@ -89,7 +89,7 @@ export default function AdminPortalKeyForm({ requireKey = true }: AdminPortalKey
           </div>
         ) : null}
         {notice ? (
-          <div className="grid gap-2 rounded-lg border border-emerald-300/30 bg-emerald-300/10 px-3 py-2 text-sm text-emerald-50">
+          <div className="grid gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
             <span>{notice}</span>
             <Button
               type="button"
