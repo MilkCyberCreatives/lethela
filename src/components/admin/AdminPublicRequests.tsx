@@ -1,5 +1,6 @@
 "use client";
 
+import { formatSaDateTime } from "@/lib/sa-date";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MessageCircle, Phone, RefreshCw } from "lucide-react";
 import { dashButton, EmptyState, Notice, Panel, StatusBadge } from "@/components/dashboard/kit/ui";
@@ -147,7 +148,7 @@ export default function AdminPublicRequests() {
                       </p>
                       <p className="mt-0.5 text-xs text-slate-500">
                         {details.caseId ? `${details.caseId} · ` : ""}
-                        {new Date(item.createdAt).toLocaleString()}
+                        {formatSaDateTime(item.createdAt)}
                         {details.orderRef ? ` · Order ${details.orderRef}` : ""}
                         {details.preferredContact
                           ? ` · Prefers ${details.preferredContact.toLowerCase()}`
@@ -207,7 +208,7 @@ export default function AdminPublicRequests() {
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       Wants to {String(role || "order").toLowerCase()} ·{" "}
-                      {new Date(item.createdAt).toLocaleString()}
+                      {formatSaDateTime(item.createdAt)}
                     </p>
                     <div className="mt-1.5 text-sm">
                       <ContactLinks phone={details.phone} />
@@ -252,7 +253,7 @@ export default function AdminPublicRequests() {
                       ) : null}
                     </div>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {feedback!.customerName} · {new Date(item.createdAt).toLocaleString()}
+                      {feedback!.customerName} · {formatSaDateTime(item.createdAt)}
                     </p>
                     {feedback!.comment ? (
                       <p className="mt-1.5 text-sm leading-6 text-slate-600">{feedback!.comment}</p>
