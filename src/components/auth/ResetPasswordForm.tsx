@@ -18,6 +18,8 @@ export default function ResetPasswordForm() {
   const router = useRouter();
   const params = useSearchParams();
   const token = useMemo(() => params?.get("token")?.trim() || "", [params]);
+  // Set on the link Lethela sends an owner whose store it set up: this is their first password.
+  const welcome = params?.get("welcome") === "1";
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -94,6 +96,19 @@ export default function ResetPasswordForm() {
             required
           />
         </AuthField>
+        {welcome ? (
+          <p className="text-sm leading-6 text-slate-600">
+            By choosing a password you accept the store Lethela set up for you, and agree to the{" "}
+            <Link href="/terms" className={authLinkClass}>
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy-policy" className={authLinkClass}>
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        ) : null}
         {message ? <AuthAlert tone="success">{message}</AuthAlert> : null}
         {error ? <AuthAlert tone="error">{error}</AuthAlert> : null}
         <Button
