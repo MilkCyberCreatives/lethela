@@ -123,13 +123,38 @@ for (const page of pages) {
   );
 }
 
-// 4. The sitemap's first lastmod shows when the live build ran
+// 4. Photos on the homepage really load (on 22 Dec 2026 every page answered 200 while every
+// product photo was refused with 402).
+const home = await get(`${primary}/?check=${Date.now()}`);
+const photos = [
+  ...new Set(
+    [...(home.body || "").matchAll(/<img[^>]*?\ssrc="([^"]+)"/g)]
+      .map((match) => match[1].replaceAll("&amp;", "&"))
+      .filter((src) => !src.startsWith("data:")),
+  ),
+].slice(0, 12);
+const brokenPhotos = [];
+for (const src of photos) {
+  const { response, error } = await get(new URL(src, primary).href);
+  const isImage = response?.headers.get("content-type")?.startsWith("image/");
+  if (!response?.ok || !isImage) brokenPhotos.push(response?.status ?? error?.message);
+}
+const photosOk = photos.length > 0 && brokenPhotos.length === 0;
+const photoText = `homepage photos: ${photos.length - brokenPhotos.length} of ${photos.length} load${brokenPhotos.length ? ` (answers: ${[...new Set(brokenPhotos)].join(", ")})` : ""}`;
+if (!photosOk && process.env.LIVE_CHECK_PULL_REQUEST === "true") {
+  lines.push(`NOTE ${photoText} on today's live site`);
+  console.log(lines.at(-1));
+} else {
+  log(photosOk, photoText);
+}
+
+// 5. The sitemap's first lastmod shows when the live build ran
 const sitemap = await get(`${primary}/sitemap.xml?check=${Date.now()}`);
 const lastmod = sitemap.body?.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
 lines.push(`INFO sitemap lastmod ${lastmod || "unknown"}`);
 console.log(lines.at(-1));
 
-// 5. Online payment: orders are paid online only, so Ozow must be set up and cash must be off
+// 6. Online payment: orders are paid online only, so Ozow must be set up and cash must be off
 const payment = await get(`${primary}/api/checkout/payment-options?check=${Date.now()}`);
 let options = null;
 try {
@@ -147,7 +172,7 @@ if (options?.ok) {
   console.log(lines.at(-1));
 }
 
-// 6. How close Lethela is to real orders: counts only, no names or contact details
+// 7. How close Lethela is to real orders: counts only, no names or contact details
 const readiness = await get(`${primary}/api/ops/readiness?check=${Date.now()}`);
 let summary = null;
 try {

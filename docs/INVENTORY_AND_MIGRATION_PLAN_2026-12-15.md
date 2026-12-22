@@ -308,3 +308,13 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - Blockers, owner actions: verify lethela.co.za in Resend (every email is refused until then); set
   `ADMIN_NOTIFICATION_WHATSAPP_TO`; stores able to take orders 1 of 7; riders able to deliver 0 of 3;
   one real Ozow payment and refund; then decide when to reopen ordering (paused by the owner, 17 Dec).
+
+### 22 Dec 2026 (evening): product photos broken on the live site
+
+- Found in the owner's browser: every product photo and store logo answered "402 Payment required".
+  Vercel's free monthly image-resizing allowance was used up; the stored photos themselves were fine.
+- Fix, at no cost: `next/image` now uses `src/lib/image-loader.ts`. Stored photos are resized by
+  Lethela on `/media/...?w=` (fixed widths, cached for a year by the CDN); photos shipped with the
+  site are served as they are. The two heaviest category photos were made smaller.
+- The live site check now also loads the homepage photos, and fails when one is refused.
+- Provider effects: none. No production data changed.

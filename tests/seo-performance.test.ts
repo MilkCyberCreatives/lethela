@@ -97,13 +97,16 @@ test("the sitemap is cached and omits private or utility routes", async () => {
 });
 
 test("image optimisation and session polling safeguards remain enabled", async () => {
-  const [nextConfig, providers] = await Promise.all([
+  const [nextConfig, media, providers] = await Promise.all([
     source("next.config.mjs"),
+    source("src/app/media/[...path]/route.ts"),
     source("src/components/Providers.tsx"),
   ]);
-  assert.match(nextConfig, /image\/avif/);
-  // A substantial optimizer cache TTL (>= 1 day) must stay configured.
-  assert.match(nextConfig, /minimumCacheTTL:\s*(?:86400|\d{6,})/);
+  // Lethela resizes its own photos; Vercel's resizer stops when its free allowance runs out.
+  assert.match(nextConfig, /loaderFile: "\.\/src\/lib\/image-loader\.ts"/);
+  assert.match(media, /resizeStoredPhoto\(stored, width\)/);
+  // A substantial CDN cache (>= 1 day) must stay configured for the resized photos.
+  assert.match(media, /s-maxage=(?:86400|\d{6,})/);
   assert.match(providers, /refetchOnWindowFocus=\{false\}/);
   assert.match(providers, /refetchInterval=\{0\}/);
 });

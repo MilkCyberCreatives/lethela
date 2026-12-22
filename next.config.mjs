@@ -183,10 +183,10 @@ const nextConfig = {
     },
   },
   images: {
+    // Not Vercel's resizer: its free monthly allowance runs out and then every photo breaks.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
     remotePatterns: configuredRemotePatterns,
-    formats: ["image/avif", "image/webp"],
-    qualities: [72, 75],
-    minimumCacheTTL: 2592000,
   },
   webpack: (config) => {
     config.ignoreWarnings = [
