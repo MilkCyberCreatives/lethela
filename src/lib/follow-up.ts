@@ -21,6 +21,7 @@ export function followUpMessage(input: {
   kind: FollowUpKind;
   name?: string | null;
   missing: string[];
+  approved?: boolean;
 }) {
   const name = String(input.name || "").trim();
   const greeting = name && name.toLowerCase() !== "new vendor" ? `Hi ${name}` : "Hi there";
@@ -29,8 +30,11 @@ export function followUpMessage(input: {
     input.kind === "store"
       ? "Your store is almost ready to take orders on Lethela."
       : "Your rider profile is almost ready, so you can start getting delivery requests on Lethela.";
-  const after =
-    input.kind === "store"
+  const after = input.approved
+    ? input.kind === "store"
+      ? "Once these are saved, customers can see your store."
+      : "Once these are saved, you are ready to take deliveries."
+    : input.kind === "store"
       ? "Once these are saved, your store is approved automatically and customers can order."
       : "Once these are saved, you are approved automatically and can go online.";
   return [
@@ -51,6 +55,7 @@ export function followUpLinks(input: {
   phone?: string | null;
   email?: string | null;
   missing: string[];
+  approved?: boolean;
 }) {
   const text = followUpMessage(input);
   const number = whatsAppNumber(input.phone);

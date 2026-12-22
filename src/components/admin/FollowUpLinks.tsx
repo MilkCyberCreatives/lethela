@@ -9,14 +9,16 @@ export default function FollowUpLinks({
   phone,
   email,
   missing,
+  approved = false,
 }: {
   kind: FollowUpKind;
   name?: string | null;
   phone?: string | null;
   email?: string | null;
   missing: string[];
+  approved?: boolean;
 }) {
-  const links = followUpLinks({ kind, name, phone, email, missing });
+  const links = followUpLinks({ kind, name, phone, email, missing, approved });
   if (!links.whatsapp && !links.email) return null;
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatSaDate } from "@/lib/sa-date";
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
@@ -143,8 +144,7 @@ export default function FeedbackPanel() {
                     {"★".repeat(item.storeRating)}
                     <span className="text-slate-300">{"★".repeat(5 - item.storeRating)}</span>{" "}
                     <span className="font-normal text-slate-500">
-                      {item.customerName} · Order {item.orderRef} ·{" "}
-                      {new Date(item.createdAt).toLocaleDateString()}
+                      {item.customerName} · Order {item.orderRef} · {formatSaDate(item.createdAt)}
                     </span>
                   </p>
                   {item.comment ? (
