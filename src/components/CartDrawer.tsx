@@ -17,8 +17,6 @@ import {
   PUBLIC_PRICE_WORDING,
 } from "@/lib/pricing";
 import { useUIStore } from "@/store/ui";
-import { trackWhatsAppClick } from "@/lib/visitor";
-import { buildWhatsAppOrderLink } from "@/lib/whatsapp-order";
 import { ORDERING_PAUSED_MESSAGE, isOrderingPaused } from "@/lib/ordering";
 import CartSuggestions from "@/components/cart/CartSuggestions";
 import { useCartPriceSync } from "@/components/cart/useCartPriceSync";
@@ -147,21 +145,6 @@ export default function CartDrawer() {
   const shortfall = minimumOrderShortfallCents(hasItems ? subtotal : 0);
   useCartPriceSync(mounted);
   const total = subtotal + delivery;
-  const whatsappLink = hasItems
-    ? buildWhatsAppOrderLink({
-        items: visibleItems.map((item) => ({
-          name: item.name,
-          qty: item.qty,
-          priceCents: item.priceCents,
-        })),
-        subtotalCents: subtotal,
-        deliveryCents: delivery,
-        totalCents: total,
-        destinationSuburb,
-        deliveryAddress: destinationSuburb,
-        vendorSlug: visibleItems[0]?.vendorSlug || null,
-      })
-    : "#";
 
   return (
     <>
@@ -181,8 +164,8 @@ export default function CartDrawer() {
                   View cart · {visibleItems.length} item{visibleItems.length === 1 ? "" : "s"} · R
                   {(total / 100).toFixed(2)}
                 </span>
-                <span className="block text-xs text-slate-600">
-                  {orderingPaused ? "Review your items" : "Checkout or send via WhatsApp"}
+                <span className="block text-xs text-slate-300">
+                  {orderingPaused ? "Review your items" : "Review and check out"}
                 </span>
               </span>
             </button>
@@ -311,7 +294,7 @@ export default function CartDrawer() {
                   {quoteLoading
                     ? "Refreshing delivery quote..."
                     : deliveryQuote.manualQuoteRequired
-                      ? "This address is outside the current delivery zone. Use WhatsApp for a manual quote."
+                      ? "Lethela does not deliver to this address yet."
                       : PUBLIC_DELIVERY_WORDING}
                 </div>
               </>
@@ -324,7 +307,7 @@ export default function CartDrawer() {
               <>
                 <div className="text-xs text-slate-500">{PUBLIC_PRICE_WORDING}</div>
                 {shortfall > 0 ? (
-                  <p className="rounded-lg border border-amber-200/25 bg-amber-300/10 px-3 py-2 text-xs text-amber-50">
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
                     Add R {(shortfall / 100).toFixed(2)} more to reach the minimum order.
                   </p>
                 ) : null}
@@ -338,11 +321,11 @@ export default function CartDrawer() {
           </div>
 
           {orderingPaused ? (
-            <p className="mt-3 rounded-lg border border-amber-200/25 bg-amber-300/10 px-3 py-2 text-sm text-amber-50">
+            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               {ORDERING_PAUSED_MESSAGE}
             </p>
           ) : null}
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {hasItems && !orderingPaused && shortfall === 0 ? (
               <Button asChild className="min-h-11 bg-lethela-primary">
                 <Link href="/checkout" onClick={closeCart}>
@@ -352,33 +335,6 @@ export default function CartDrawer() {
             ) : (
               <Button className="min-h-11 bg-slate-100 text-slate-900" disabled>
                 Checkout
-              </Button>
-            )}
-            {hasItems && !orderingPaused ? (
-              <Button
-                asChild
-                variant="outline"
-                className="min-h-11 border-slate-200 text-slate-900"
-              >
-                <a
-                  href={whatsappLink}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => {
-                    trackWhatsAppClick("cart_drawer", { item_count: visibleItems.length });
-                    closeCart();
-                  }}
-                >
-                  WhatsApp order
-                </a>
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                className="min-h-11 border-slate-200 text-slate-900"
-                disabled
-              >
-                WhatsApp order
               </Button>
             )}
             <Button

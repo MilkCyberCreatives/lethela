@@ -621,7 +621,7 @@ function AdminSectionHeader({
     <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
       <div className="min-w-0">
         <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
-        {description ? <p className="mt-0.5 text-sm text-slate-500">{description}</p> : null}
+        {description ? <p className="mt-0.5 text-sm text-slate-600">{description}</p> : null}
       </div>
       {action}
     </div>
@@ -2270,7 +2270,7 @@ export default function AdminPage() {
                 <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5">
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold text-slate-900">{vendor.name}</h3>
-                    <p className="mt-0.5 text-sm text-slate-500">{location || "No address yet"}</p>
+                    <p className="mt-0.5 text-sm text-slate-600">{location || "No address yet"}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge tone={toneForStatus(vendor.status)}>
@@ -2543,7 +2543,7 @@ export default function AdminPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-5">
                   <div className="min-w-0">
                     <h3 className="text-base font-semibold text-slate-900">{group.vendor.name}</h3>
-                    <p className="mt-0.5 text-sm text-slate-500">
+                    <p className="mt-0.5 text-sm text-slate-600">
                       {group.products.length} item{group.products.length === 1 ? "" : "s"}
                       {storeApproved ? "" : " · store not approved yet"}
                     </p>
@@ -2769,7 +2769,7 @@ export default function AdminPage() {
                     <h3 className="text-base font-semibold text-slate-900">
                       {rider.fullName || "Name not added"}
                     </h3>
-                    <p className="mt-0.5 text-sm text-slate-500">{area || "No area yet"}</p>
+                    <p className="mt-0.5 text-sm text-slate-600">{area || "No area yet"}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge tone={toneForStatus(rider.status)}>
@@ -4197,7 +4197,7 @@ export default function AdminPage() {
                 {auditLogs.map((log) => (
                   <li key={log.id} className="px-4 py-3">
                     <p className="font-medium text-slate-900">{statusText(log.action)}</p>
-                    <p className="mt-0.5 text-sm text-slate-500">
+                    <p className="mt-0.5 text-sm text-slate-600">
                       {statusText(log.targetType)} · {log.actor}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-400">

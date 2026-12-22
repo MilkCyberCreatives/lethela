@@ -132,7 +132,7 @@ export default function SupportCaseForm() {
         {loading ? "Submitting..." : "Submit support case"}
       </button>
       {caseId ? (
-        <div className="rounded-lg border border-emerald-300/30 bg-emerald-300/10 p-3 text-sm text-emerald-50">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
           Support case created. Reference: <span className="font-mono font-semibold">{caseId}</span>
         </div>
       ) : null}

@@ -288,7 +288,7 @@ function HowItWorksStrip() {
           <div key={label} className="flex items-center gap-3">
             <span
               aria-hidden="true"
-              className="w-6 shrink-0 text-sm font-bold tabular-nums text-slate-400"
+              className="w-6 shrink-0 text-sm font-bold tabular-nums text-slate-500"
             >
               {String(index + 1).padStart(2, "0")}
             </span>

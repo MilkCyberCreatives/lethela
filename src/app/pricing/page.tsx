@@ -57,7 +57,7 @@ export default async function PricingPage() {
                 </span>
               </div>
             ))}
-            <div className="rounded-lg border border-amber-200/25 bg-amber-300/10 px-3 py-2 text-sm text-amber-50">
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
               Over 10 road km: manual quote or unavailable during the current pilot zone.
             </div>
           </div>
@@ -83,7 +83,7 @@ export default async function PricingPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/vendors/register"
-              className="rounded-full bg-lethela-primary px-4 py-2 text-sm font-medium"
+              className="rounded-full bg-lethela-primary px-4 py-2 text-sm font-medium text-white"
             >
               Apply as vendor
             </Link>
@@ -115,7 +115,7 @@ export default async function PricingPage() {
           <div className="mt-5 flex flex-wrap gap-3">
             <Link
               href="/vendors/register"
-              className="rounded-full bg-lethela-primary px-4 py-2 text-sm font-medium"
+              className="rounded-full bg-lethela-primary px-4 py-2 text-sm font-medium text-white"
             >
               Apply as vendor
             </Link>

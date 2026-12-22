@@ -369,8 +369,7 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
     return NextResponse.json(
       {
         ok: false,
-        error:
-          "This address is outside the current delivery zone. Please use WhatsApp for a manual quote.",
+        error: "Lethela does not deliver to this address yet.",
       },
       { status: 422 },
     );
@@ -473,13 +472,24 @@ export const POST = withSentryRoute(async (req: NextRequest) => {
     }
     const reference = existingOrder.ozowReference || existingOrder.publicId;
     const trackingToken = createOrderTrackingToken(reference);
+    const successUrl = `${baseUrl}/checkout/success?ref=${encodeURIComponent(reference)}&t=${encodeURIComponent(trackingToken)}`;
+    // Pressing Pay again after paying (for example with the Back button) must never charge twice.
+    if (existingOrder.paymentStatus === "PAID") {
+      return NextResponse.json({
+        ok: true,
+        redirectUrl: successUrl,
+        ref: reference,
+        idempotent: true,
+        alreadyPaid: true,
+      });
+    }
     const redirectUrl = buildOzowRedirectUrl({
       siteCode,
       privateKey,
       amountCents: totalCents,
       transactionReference: reference,
       bankReference: `Lethela ${vendor.slug}`,
-      successUrl: `${baseUrl}/checkout/success?ref=${encodeURIComponent(reference)}&t=${encodeURIComponent(trackingToken)}`,
+      successUrl,
       cancelUrl: `${baseUrl}/checkout/cancel?ref=${encodeURIComponent(reference)}`,
       notifyUrl: `${baseUrl}/api/payments/ozow/notify`,
       isTest: process.env.OZOW_IS_TEST === "true",

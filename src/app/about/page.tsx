@@ -53,7 +53,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="surface-section border-t border-slate-200">
+      <section className="border-t border-slate-200 bg-slate-50">
         <div className="container max-w-3xl space-y-4 py-10 text-sm text-slate-600">
           <div>
             <div className="mb-1 text-base font-semibold text-slate-900">Vendors</div>

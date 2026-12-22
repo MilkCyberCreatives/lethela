@@ -53,7 +53,7 @@ export default function CategoriesPage() {
                     {category}
                     <ArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
                   </span>
-                  <span className="mt-2 line-clamp-2 block text-sm leading-6 text-slate-500">
+                  <span className="mt-2 line-clamp-2 block text-sm leading-6 text-slate-600">
                     {CATEGORY_CONTENT[category].intro}
                   </span>
                 </span>

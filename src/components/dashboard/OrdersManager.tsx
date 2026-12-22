@@ -575,7 +575,7 @@ export default function OrdersManager() {
                               <p className="text-[15px] font-semibold text-slate-900">
                                 {workflowGuidance(selectedOrder.status).title}
                               </p>
-                              <p className="mt-0.5 text-sm text-slate-500">
+                              <p className="mt-0.5 text-sm text-slate-600">
                                 {workflowGuidance(selectedOrder.status).note}
                               </p>
                             </div>

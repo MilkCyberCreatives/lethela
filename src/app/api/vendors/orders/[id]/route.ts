@@ -4,6 +4,7 @@ import { optionalReason } from "@/lib/review-reason";
 import { prisma } from "@/lib/db";
 import { requireVendor } from "@/lib/authz";
 import { vendorApiErrorMessage, vendorApiErrorStatus } from "@/lib/vendor-api-error";
+import { getOrderRealtimeChannel } from "@/lib/order-tracking-access";
 import { pusherServer } from "@/lib/pusher-server";
 import { notifyOrderStatusPush } from "@/lib/order-notifications";
 import { settleWithin } from "@/lib/notification-channels";
@@ -97,7 +98,7 @@ export async function PATCH(req: Request, { params }: Params) {
     });
 
     try {
-      const channel = `order-${order.ozowReference || order.publicId}`;
+      const channel = getOrderRealtimeChannel(order.ozowReference || order.publicId);
       await pusherServer.trigger(channel, "status", {
         status: parsed.data.status,
         at: new Date().toISOString(),

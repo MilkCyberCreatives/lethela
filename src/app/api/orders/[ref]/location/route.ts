@@ -5,6 +5,7 @@ import { DEMO_ORDER_REF, isDemoOrderRef } from "@/lib/demo-order";
 import { getOrderRealtimeChannel } from "@/lib/order-tracking-access";
 import { pusherServer } from "@/lib/pusher-server";
 import { runBoundedDbQuery } from "@/lib/query-timeout";
+import { RIDER_ON_DELIVERY_STATUSES } from "@/lib/rider-tracking";
 import { readRiderConsoleToken } from "@/lib/rider-console";
 
 const BodySchema = z.object({
@@ -74,6 +75,7 @@ export async function POST(req: NextRequest, { params }: Params) {
         ozowReference: true,
         publicId: true,
         assignedRiderId: true,
+        status: true,
       },
     }),
   ).catch(() => null);
@@ -99,6 +101,14 @@ export async function POST(req: NextRequest, { params }: Params) {
     return NextResponse.json(
       { ok: false, error: "Authorized rider or vendor access required." },
       { status: 401 },
+    );
+  }
+
+  // Once the order is delivered or cancelled the rider is no longer followed.
+  if (!RIDER_ON_DELIVERY_STATUSES.includes(order.status)) {
+    return NextResponse.json(
+      { ok: false, error: "This delivery is no longer active." },
+      { status: 409 },
     );
   }
 

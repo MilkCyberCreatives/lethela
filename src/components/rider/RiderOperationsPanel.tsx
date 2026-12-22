@@ -204,7 +204,7 @@ export default function RiderOperationsPanel() {
             <h2 className="text-[17px] font-semibold text-slate-900">
               {loading ? "Checking your shift…" : online ? "You are online" : "You are offline"}
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <p className="mt-0.5 text-sm text-slate-600">
               {loading
                 ? "One moment."
                 : availability?.approved
@@ -239,7 +239,7 @@ export default function RiderOperationsPanel() {
       <article className="rounded-xl border border-slate-200 bg-white">
         <header className="border-b border-slate-100 px-4 py-3.5 sm:px-5">
           <h2 className="text-[15px] font-semibold text-slate-900">Your earnings</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="mt-0.5 text-sm text-slate-600">
             Delivery fees and tips from completed deliveries
           </p>
         </header>

@@ -326,7 +326,7 @@ export default function RiderDashboardClient() {
                         <BellRing className="h-4 w-4 text-slate-400" aria-hidden="true" />
                         {offer.vendor}
                       </p>
-                      <p className="mt-0.5 text-sm text-slate-500">{offer.ref}</p>
+                      <p className="mt-0.5 text-sm text-slate-600">{offer.ref}</p>
                     </div>
                     <p className="text-sm font-semibold text-slate-900">
                       You earn {money(offer.earnCents)}
@@ -410,7 +410,7 @@ export default function RiderDashboardClient() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-slate-900">{order.ref}</p>
-                    <p className="mt-0.5 text-sm text-slate-500">{order.vendor}</p>
+                    <p className="mt-0.5 text-sm text-slate-600">{order.vendor}</p>
                   </div>
                   <StatusBadge tone={toneForStatus(order.status)}>
                     {statusText(order.status)}

@@ -262,7 +262,7 @@ export default async function CategoryPage({ params }: PageProps) {
         </div>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">{content.intro}</p>
         {isLiquorCategory ? (
-          <p className="mt-3 rounded-lg border border-amber-200/20 bg-amber-300/10 p-4 text-sm leading-6 text-amber-50">
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
             You must be 18 years or older to view liquor products. Liquor is sold by licensed
             vendors only. Lethela provides marketplace and delivery support. Valid ID may be
             required on delivery.

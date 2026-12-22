@@ -607,7 +607,7 @@ export default function ProfileManager() {
       <div className="space-y-3">
         <div className="px-1">
           <h2 className="text-[15px] font-semibold text-slate-900">Add later</h2>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="mt-0.5 text-sm text-slate-600">
             None of these are needed for approval. Open a section when you are ready.
           </p>
         </div>
