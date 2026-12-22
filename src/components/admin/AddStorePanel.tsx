@@ -44,8 +44,8 @@ function minutes(time: string) {
 async function uploadPhoto(file: File) {
   const form = new FormData();
   form.set("file", file);
-  form.set("path", "admin-uploads/menu/photo");
-  const response = await fetch("/api/storage/upload", { method: "POST", body: form });
+  form.set("kind", "product");
+  const response = await fetch("/api/upload", { method: "POST", body: form });
   const json = await response.json().catch(() => ({}));
   if (!response.ok || !json.ok) throw new Error(json.error || "A photo could not be uploaded.");
   return String(json.url);
