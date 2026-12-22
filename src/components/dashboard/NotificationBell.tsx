@@ -171,9 +171,9 @@ export default function NotificationBell({ operationsCount = 0, onOpenOperations
 
           <div className="max-h-[60vh] overflow-y-auto">
             {loading && items.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-slate-500">Loading…</p>
+              <p className="px-4 py-6 text-center text-sm text-slate-600">Loading…</p>
             ) : items.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-slate-500">You are all caught up.</p>
+              <p className="px-4 py-6 text-center text-sm text-slate-600">You are all caught up.</p>
             ) : (
               <ul>
                 {items.map((row) => {

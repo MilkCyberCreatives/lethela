@@ -172,7 +172,7 @@ export default function BulkImportProducts() {
             <Upload aria-hidden="true" />
             {busy ? "Importing..." : "Import"}
           </button>
-          <span className="text-sm text-slate-500">
+          <span className="text-sm text-slate-600">
             {previewCount} row{previewCount === 1 ? "" : "s"} ready
           </span>
         </div>

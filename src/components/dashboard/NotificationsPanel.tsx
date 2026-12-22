@@ -65,7 +65,7 @@ export default function NotificationsPanel() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">{summary}</p>
+        <p className="text-sm text-slate-600">{summary}</p>
         <button type="button" onClick={load} disabled={loading} className={dashButton.secondary}>
           <RefreshCw aria-hidden="true" className={loading ? "animate-spin" : undefined} />
           {loading ? "Refreshing…" : "Refresh"}

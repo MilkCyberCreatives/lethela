@@ -63,7 +63,7 @@ export default function AdvancedAutomationsPanel() {
       </p>
       <div aria-live="polite">
         {!log ? null : busy ? (
-          <p className="mt-4 text-sm text-slate-500">Working on it. This can take a minute.</p>
+          <p className="mt-4 text-sm text-slate-600">Working on it. This can take a minute.</p>
         ) : log.startsWith("Error:") ? (
           <Notice tone="danger" className="mt-4">
             {log.replace(/^Error:\s*/, "")}

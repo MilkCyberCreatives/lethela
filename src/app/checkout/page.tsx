@@ -608,7 +608,7 @@ export default function CheckoutPage() {
               <div className="flex justify-between gap-4">
                 <span>
                   Delivery
-                  {deliveryQuote.distanceKm != null
+                  {deliveryQuote.distanceKm != null && deliveryQuote.distanceKm >= 0.1
                     ? ` (${deliveryQuote.distanceKm.toFixed(2)} ${deliveryQuote.distanceSource === "ROAD" ? "road km" : "estimated km"} from store)`
                     : ""}
                 </span>

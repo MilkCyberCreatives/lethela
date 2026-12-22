@@ -55,7 +55,7 @@ export default function AutomationsPanel() {
       </button>
       <div aria-live="polite">
         {!out ? null : running ? (
-          <p className="mt-4 text-sm text-slate-500">Working on it. This can take a minute.</p>
+          <p className="mt-4 text-sm text-slate-600">Working on it. This can take a minute.</p>
         ) : out.startsWith("Error:") ? (
           <Notice tone="danger" className="mt-4">
             {out.replace(/^Error:\s*/, "")}
