@@ -1,4 +1,5 @@
 import dynamic from "next/dynamic";
+import { isOrderingPaused } from "@/lib/ordering";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -561,8 +562,12 @@ export default async function VendorDashboardPage({
           <>
             {statusBadge(vendor?.status)}
             {approved ? (
-              <StatusBadge tone={vendor?.isActive ? "success" : "neutral"}>
-                {vendor?.isActive ? "Taking orders" : "Store paused"}
+              <StatusBadge tone={vendor?.isActive && !isOrderingPaused() ? "success" : "neutral"}>
+                {!vendor?.isActive
+                  ? "Store paused"
+                  : isOrderingPaused()
+                    ? "Lethela checkout closed for now"
+                    : "Taking orders"}
               </StatusBadge>
             ) : null}
           </>

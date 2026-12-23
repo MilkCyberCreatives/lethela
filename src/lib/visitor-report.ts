@@ -106,13 +106,20 @@ export function storeSlugFromPath(path: string) {
   return decodeURIComponent(match[1]);
 }
 
+export function productIdFromPath(path: string) {
+  const match = /^\/products\/([^/]+)$/.exec(path);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 export function isCheckoutPath(path: string) {
   return path === "/checkout";
 }
 
-export function pageLabel(path: string) {
+export function pageLabel(path: string, names: ReportNames = {}) {
   const store = storeSlugFromPath(path);
-  if (store) return `Store: ${store}`;
+  if (store) return `Store: ${names.stores?.get(store) || store}`;
+  const product = productIdFromPath(path);
+  if (product) return `Product: ${names.products?.get(product) || "no longer listed"}`;
   const labels: Record<string, string> = {
     "/": "Homepage",
     "/rider": "Rider sign-up page",
@@ -139,6 +146,12 @@ export function pageLabel(path: string) {
   return path;
 }
 
+/** Store names by slug and product names by id, so the report reads in words. */
+export type ReportNames = {
+  stores?: ReadonlyMap<string, string>;
+  products?: ReadonlyMap<string, string>;
+};
+
 export type ReportEvent = {
   visitorId: string;
   userId: string | null;
@@ -160,6 +173,7 @@ export type VisitorDayInput = {
   orders: { placed: number; paid: number; customers: number };
   signups: { customers: number; stores: number; riders: number };
   liveStores: number;
+  names?: ReportNames;
 };
 
 export type Count = { label: string; count: number };
@@ -238,6 +252,7 @@ export function summariseVisitorDay(input: VisitorDayInput): VisitorDaySummary {
   const addedToCart = new Set<string>();
   const reachedCheckout = new Set<string>();
   const whatsapp = new Set<string>();
+  const storeName = (slug: string) => input.names?.stores?.get(slug) || slug;
   const signupPages = {
     customers: new Set<string>(),
     stores: new Set<string>(),
@@ -255,19 +270,21 @@ export function summariseVisitorDay(input: VisitorDayInput): VisitorDaySummary {
       seen.add(id);
       const entry = parseEntry(event.metaJson);
       if (entry && !sourceByVisitor.has(id)) sourceByVisitor.set(id, classifySource(entry));
-      addTo(pages, pageLabel(path), id);
+      addTo(pages, pageLabel(path, input.names), id);
       const slug = storeSlugFromPath(path);
       if (slug) {
         openedStore.add(id);
-        addTo(stores, slug, id);
+        addTo(stores, storeName(slug), id);
       }
+      // Many people arrive straight on a product, from Google or a shared link.
+      if (productIdFromPath(path)) openedStore.add(id);
       if (isCheckoutPath(path)) reachedCheckout.add(id);
       if (path === "/signup") signupPages.customers.add(id);
       if (path === "/vendors/register") signupPages.stores.add(id);
       if (path === "/rider") signupPages.riders.add(id);
     } else if (event.type === "vendor_click") {
       openedStore.add(id);
-      if (event.vendorSlug) addTo(stores, event.vendorSlug, id);
+      if (event.vendorSlug) addTo(stores, storeName(event.vendorSlug), id);
     } else if (event.type === "product_add") {
       addedToCart.add(id);
     } else if (event.type === "search" && event.searchQuery?.trim()) {
@@ -340,7 +357,8 @@ export function findDropOff(
     {
       from: funnel.visited,
       to: funnel.openedStore,
-      headline: (a: number, b: number) => `${a} people visited, but only ${b} opened a store.`,
+      headline: (a: number, b: number) =>
+        `${a} people visited, but only ${b} opened a store or product.`,
       advice:
         "Most people left before looking at a store. Share links straight to a store or a popular item in posts, and check the store list is easy to see on a phone.",
     },
@@ -348,7 +366,7 @@ export function findDropOff(
       from: funnel.openedStore,
       to: funnel.addedToCart,
       headline: (a: number, b: number) =>
-        `${a} people opened a store, but only ${b} added something to the cart.`,
+        `${a} people opened a store or product, but only ${b} added something to the cart.`,
       advice:
         "People looked but did not pick anything. Check that stores are open, items have clear photos and names, and popular items are near the top.",
     },
@@ -420,7 +438,7 @@ export function formatVisitorReportText(
     lines.push(
       "",
       "How far they got:",
-      `- Opened a store: ${f.openedStore}`,
+      `- Opened a store or product: ${f.openedStore}`,
       `- Added to cart: ${f.addedToCart}`,
       `- Reached checkout: ${f.reachedCheckout}`,
       `- Placed an order: ${f.placedOrder} (${f.paid} paid)`,

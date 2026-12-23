@@ -13,12 +13,15 @@ import {
 import { claimOrderNotification, releaseOrderNotification } from "@/lib/order-notifications";
 import { absoluteUrl } from "@/lib/site";
 import {
+  cleanPath,
   formatSaDay,
   formatVisitorReportText,
+  productIdFromPath,
   saDayKey,
   saDayWindow,
   saHour,
   shiftSaDay,
+  storeSlugFromPath,
   summariseVisitorDay,
   type ReportEvent,
   type ReportVisitor,
@@ -37,6 +40,36 @@ function chunk<T>(items: T[], size: number) {
   for (let index = 0; index < items.length; index += size)
     out.push(items.slice(index, index + size));
   return out;
+}
+
+async function loadReportNames(events: ReportEvent[]) {
+  const slugs = new Set<string>();
+  const productIds = new Set<string>();
+  for (const event of events) {
+    const path = cleanPath(event.path);
+    const slug = event.vendorSlug || storeSlugFromPath(path);
+    const productId = productIdFromPath(path);
+    if (slug) slugs.add(slug);
+    if (productId) productIds.add(productId);
+  }
+
+  const stores = new Map<string, string>();
+  for (const batch of chunk([...slugs], 5_000)) {
+    const rows = await prisma.vendor.findMany({
+      where: { slug: { in: batch } },
+      select: { slug: true, name: true },
+    });
+    for (const row of rows) stores.set(row.slug, row.name);
+  }
+  const products = new Map<string, string>();
+  for (const batch of chunk([...productIds], 5_000)) {
+    const rows = await prisma.product.findMany({
+      where: { id: { in: batch } },
+      select: { id: true, name: true },
+    });
+    for (const row of rows) products.set(row.id, row.name);
+  }
+  return { stores, products };
 }
 
 export async function loadVisitorDay(window: ReportWindow): Promise<VisitorDaySummary> {
@@ -90,6 +123,7 @@ export async function loadVisitorDay(window: ReportWindow): Promise<VisitorDaySu
     prisma.vendor.count({ where: { isActive: true, status: { in: ["ACTIVE", "APPROVED"] } } }),
   ]);
 
+  const names = await loadReportNames(events);
   const signedInCustomers = new Set(orders.map((order) => order.userId).filter(Boolean));
   return summariseVisitorDay({
     window,
@@ -104,6 +138,7 @@ export async function loadVisitorDay(window: ReportWindow): Promise<VisitorDaySu
     },
     signups: { customers, stores, riders },
     liveStores,
+    names,
   });
 }
 

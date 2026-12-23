@@ -71,6 +71,11 @@ async function signIn(page, account) {
     const session = await response.json();
     return Boolean(session?.user?.id);
   });
+  // The sign-in page moves on by itself; opening the next page before that aborts one of the two.
+  await page.waitForURL((url) => url.pathname !== "/signin", {
+    waitUntil: "domcontentloaded",
+    timeout: 30000,
+  });
 }
 
 for (const dashboard of dashboards) {
