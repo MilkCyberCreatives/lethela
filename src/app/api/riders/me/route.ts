@@ -88,7 +88,7 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: "User not found." }, { status: 404 });
   }
 
-  const approved = application?.status === "APPROVED" || session.user.role === "ADMIN";
+  const approved = application?.status === "APPROVED";
   const activeOrders = approved
     ? await prisma.order.findMany({
         where: {

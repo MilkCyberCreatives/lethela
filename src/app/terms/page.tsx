@@ -67,9 +67,9 @@ export default function TermsPage() {
 
       <Section title="Payments">
         <p>
-          Online checkout is currently processed through Ozow. WhatsApp-assisted and manual order
-          flows may be available for some transactions. Payment must be authorised before order
-          release unless another arrangement is clearly confirmed.
+          Orders are placed and paid online only, and payments are processed through Ozow. Payment
+          must be confirmed before a store prepares an order. Lethela uses WhatsApp for support, not
+          for taking orders.
         </p>
       </Section>
 

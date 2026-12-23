@@ -108,6 +108,6 @@ export async function GET() {
       deliveredAt: order.updatedAt,
     })),
     settlementNote:
-      "These totals show completed rider earnings. Lethela operations must still reconcile the actual bank settlement.",
+      "Totals from completed deliveries. Lethela still checks them before paying out.",
   });
 }

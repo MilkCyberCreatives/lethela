@@ -72,7 +72,7 @@ export default async function AdminVisitorsPage({
   const funnelSteps = f
     ? [
         { label: "Visited the website", count: f.visited },
-        { label: "Opened a store", count: f.openedStore },
+        { label: "Opened a store or product", count: f.openedStore },
         { label: "Added to cart", count: f.addedToCart },
         { label: "Reached checkout", count: f.reachedCheckout },
         { label: "Placed an order", count: f.placedOrder },

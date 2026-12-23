@@ -190,3 +190,43 @@ test("every visit is counted anonymously; ad tools wait for cookie consent", asy
   assert.doesNotMatch(capi, /userData\.(em|ph|fn|ln)\b/);
   assert.match(config, /script-src[^\n]*https:\/\/connect\.facebook\.net/);
 });
+
+test("the visitor report names stores and products, and counts a product page as shopping", async () => {
+  const { summariseVisitorDay, saDayWindow } = await import("../src/lib/visitor-report");
+  const window = saDayWindow("2026-10-15");
+  const at = new Date(window.start.getTime() + 60_000);
+  const view = (visitorId: string, path: string) => ({
+    visitorId,
+    userId: null,
+    type: "page_view",
+    path,
+    vendorSlug: null,
+    searchQuery: null,
+    metaJson: null,
+    createdAt: at,
+  });
+  const summary = summariseVisitorDay({
+    window,
+    events: [
+      view("a", "/products/p1"),
+      view("b", "/vendors/vendor-123"),
+      view("c", "/products/gone"),
+    ],
+    visitors: [],
+    staffUserIds: new Set(),
+    orders: { placed: 0, paid: 0, customers: 0 },
+    signups: { customers: 0, stores: 0, riders: 0 },
+    liveStores: 1,
+    names: {
+      stores: new Map([["vendor-123", "Mama Kota"]]),
+      products: new Map([["p1", "Full house kota"]]),
+    },
+  });
+  assert.deepEqual(summary.pages.map((row) => row.label).sort(), [
+    "Product: Full house kota",
+    "Product: no longer listed",
+    "Store: Mama Kota",
+  ]);
+  assert.deepEqual(summary.stores, [{ label: "Mama Kota", count: 1 }]);
+  assert.equal(summary.funnel.openedStore, 3);
+});

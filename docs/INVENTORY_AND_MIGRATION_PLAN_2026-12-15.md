@@ -330,3 +330,18 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - Google sign-in: the button is hidden because `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are not
   set in production (owner action). The owner confirmed that ordering stays closed on purpose.
 - Provider effects: none. No production data changed.
+
+### 23 Dec 2026: signed-in pages checked again, small fixes
+
+- Owner ask: "Do whatever it takes to make things perfect ... Investigate everything". Full order test
+  56 of 56 on a throwaway copy; signed-in pages looked at in the owner's Lethela browser (read only).
+- Fixed: notification switches drawn as blobs on the account page; unpaid old orders say "Not paid";
+  the visitor report names products and stores and counts a product page as shopping; an account
+  without a rider application no longer reads "Approved by Lethela"; the store dashboard says when
+  Lethela checkout is closed; terms and account text no longer mention WhatsApp orders.
+- The dashboard end-to-end check failed on main for #145 because it left the sign-in page before the
+  page had moved on by itself; it now waits for that.
+- Email: lethela.co.za is verified in the Lethela Resend account, but production still gets "not
+  verified", so its `RESEND_API_KEY` appears to belong to another account (owner action).
+- Provider effects: none. No production data changed, no messages, orders or payments made. Ordering
+  stays closed by the owner.

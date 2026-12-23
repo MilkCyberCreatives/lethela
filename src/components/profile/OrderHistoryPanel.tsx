@@ -5,12 +5,14 @@ import { useCallback, useEffect, useState } from "react";
 import {
   CalendarDays,
   LifeBuoy,
-  LoaderCircle,
+  MapPin,
   PackageOpen,
   RefreshCcw,
   Search,
   Truck,
 } from "lucide-react";
+import { isAbandonedOrder } from "@/lib/abandoned-orders";
+import { formatSaDateTime } from "@/lib/sa-date";
 import { buildWhatsAppSupportLink } from "@/lib/support";
 
 type OrderHistoryItem = {
@@ -127,8 +129,8 @@ export default function OrderHistoryPanel() {
             </span>
             <h3 className="mt-4 text-base font-semibold text-slate-950">No account orders yet</h3>
             <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-slate-600">
-              Orders placed while signed in will appear here. Guest and WhatsApp-assisted orders can
-              still be tracked with their order reference and checkout phone number.
+              Orders placed while signed in will appear here. Guest orders can still be tracked with
+              their order reference and checkout phone number.
             </p>
             <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
               <Link
@@ -158,16 +160,24 @@ export default function OrderHistoryPanel() {
                       <h3 className="break-all text-base font-semibold text-slate-950">
                         {order.publicId}
                       </h3>
-                      <span
-                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClasses(order.status)}`}
-                      >
-                        {statusLabel(order.status)}
-                      </span>
-                      <span
-                        className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClasses(order.paymentStatus)}`}
-                      >
-                        {statusLabel(order.paymentStatus)}
-                      </span>
+                      {isAbandonedOrder(order) ? (
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700">
+                          Not paid
+                        </span>
+                      ) : (
+                        <>
+                          <span
+                            className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClasses(order.status)}`}
+                          >
+                            {statusLabel(order.status)}
+                          </span>
+                          <span
+                            className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusClasses(order.paymentStatus)}`}
+                          >
+                            {statusLabel(order.paymentStatus)}
+                          </span>
+                        </>
+                      )}
                     </div>
 
                     <div className="mt-3 flex flex-col gap-2 text-sm text-slate-600 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
@@ -177,13 +187,7 @@ export default function OrderHistoryPanel() {
                       </span>
                       <span className="inline-flex items-center gap-2">
                         <CalendarDays className="h-4 w-4 text-slate-400" />
-                        {new Date(order.createdAt).toLocaleString("en-ZA", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {formatSaDateTime(order.createdAt)}
                       </span>
                     </div>
 
@@ -205,7 +209,7 @@ export default function OrderHistoryPanel() {
                     href={`/orders/${encodeURIComponent(order.trackingRef)}`}
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-lethela-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
                   >
-                    <LoaderCircle className="h-4 w-4" />
+                    <MapPin className="h-4 w-4" />
                     Open secure tracking
                   </Link>
                   <a
