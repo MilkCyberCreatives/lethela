@@ -373,3 +373,12 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   "Lethela Web" client, and sign-in opened to all Google users. Still needed: `GOOGLE_CLIENT_SECRET`.
 - An old refused email no longer counts as a current fault once a later one has gone out.
 - Vercel requires an authenticator app on the owner's account by 20 January 2027.
+
+### 26 Dec 2026: Klipfontein Tavern leaves Lethela
+
+- Owner instruction: the store gets no email at all; its owner no longer wants to work with Lethela.
+- `src/lib/departed-stores.ts` lists stores that left. Every email and WhatsApp passes one check in
+  `src/lib/notification-channels.ts` that drops the store's, its owner's and its team's contacts, read
+  from the database. If that check cannot run, the message is held back.
+- The store is suspended once, without a message, by `src/lib/departed-store-retirement.ts`. Nothing is
+  deleted. To bring it back: remove it from the list, then approve it in Admin > Vendors.

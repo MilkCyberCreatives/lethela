@@ -1,4 +1,5 @@
 import { describeResendFailure, senderDomain } from "@/lib/email-health";
+import { withoutDepartedEmails, withoutDepartedPhones } from "@/lib/departed-stores";
 import { logError } from "@/lib/logger";
 
 export type EmailMessage = {
@@ -100,13 +101,18 @@ export function hasWhatsAppChannel() {
 export async function sendEmail(message: EmailMessage) {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = message.from?.trim() || notificationEmailFrom();
-  const to = Array.isArray(message.to)
-    ? message.to.map((item) => item.trim()).filter(Boolean)
-    : message.to.trim();
+  const requested = (Array.isArray(message.to) ? message.to : [message.to])
+    .map((item) => item.trim())
+    .filter(Boolean);
 
-  if (!apiKey || !from || (Array.isArray(to) && to.length === 0) || (!Array.isArray(to) && !to)) {
+  if (!apiKey || !from || requested.length === 0) {
     return { delivered: false as const };
   }
+
+  // Every Lethela email passes here, so a store that left Lethela can never get one.
+  const allowed = await withoutDepartedEmails(requested);
+  if (allowed.length === 0) return { delivered: false as const };
+  const to = Array.isArray(message.to) ? allowed : allowed[0];
 
   // Log failures here, once, because many callers deliberately swallow them so a broken email
   // channel never blocks sign-up, checkout or order updates. Recipients are counted, not logged.
@@ -160,13 +166,22 @@ export async function sendTwilioWhatsApp(message: WhatsAppMessage) {
   const accountSid = process.env.TWILIO_ACCOUNT_SID?.trim();
   const authToken = process.env.TWILIO_AUTH_TOKEN?.trim();
   const from = normalizeWhatsAppSender(process.env.TWILIO_WHATSAPP_FROM);
-  const recipients = (Array.isArray(message.to) ? message.to : [message.to])
+  const requested = (Array.isArray(message.to) ? message.to : [message.to])
     .map(normalizeWhatsAppRecipient)
     .filter(Boolean);
 
-  if (!accountSid || !authToken || !from || recipients.length === 0) {
+  if (!accountSid || !authToken || !from || requested.length === 0) {
     return { delivered: false as const };
   }
+
+  // Stores that left Lethela get no messages. The owner's own alert number always works.
+  const adminNumbers = adminWhatsAppNumbers();
+  const others = requested.filter((number) => !adminNumbers.includes(number));
+  const recipients = [
+    ...requested.filter((number) => adminNumbers.includes(number)),
+    ...(others.length ? await withoutDepartedPhones(others) : []),
+  ];
+  if (recipients.length === 0) return { delivered: false as const };
 
   const auth = Buffer.from(`${accountSid}:${authToken}`).toString("base64");
   await Promise.all(

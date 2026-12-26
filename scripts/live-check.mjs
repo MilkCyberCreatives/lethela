@@ -204,6 +204,12 @@ if (summary?.ok) {
     );
     console.log(lines.at(-1));
   }
+  if (summary.doNotContact) {
+    lines.push(
+      `INFO do not contact: ${summary.doNotContact.stores} store(s) that left Lethela, ${summary.doNotContact.emails} email address(es) blocked`,
+    );
+    console.log(lines.at(-1));
+  }
   const printedLines = lines.length;
   const reminders = summary.reminders;
   if (reminders) {
