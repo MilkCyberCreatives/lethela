@@ -10,6 +10,7 @@ import {
   sendResendEmail,
   sendTwilioWhatsApp,
 } from "@/lib/notification-channels";
+import { loadDepartedContacts } from "@/lib/departed-stores";
 import { loadLastWhatsAppError } from "@/lib/whatsapp-errors";
 import { loadLastUploadError } from "@/lib/upload-errors";
 import { storageProvider } from "@/server/supabase";
@@ -183,6 +184,7 @@ export async function getOperatingSummary() {
       loadLastWhatsAppError(),
       loadLastUploadError(),
     ]);
+  const departed = await loadDepartedContacts();
   const reminders = [...history.values()];
   const lastSentAt = reminders.reduce<Date | null>(
     (latest, entry) =>
@@ -225,6 +227,8 @@ export async function getOperatingSummary() {
       // A refusal from before the last email that went out is old news.
       lastError: currentEmailError(lastError, lastSentAt),
     },
+    // Counts only: stores that left Lethela and how many of their addresses never get an email.
+    doNotContact: { stores: departed.stores, emails: departed.emails.size },
     // Yes/no only: what the owner still has to switch on.
     orderingOpen: !isOrderingPaused(),
     googleSignIn: isGoogleAuthEnabled(),

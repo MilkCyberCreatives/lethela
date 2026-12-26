@@ -65,6 +65,10 @@ test("the approval broadcast can be turned off and ends on its own", () => {
 
 test("the logo is sent inside the email as an inline image", async () => {
   const { sendResendEmail } = await import("../src/lib/notification-channels");
+  const { prisma } = await import("../src/lib/db");
+  // No store has left Lethela here, so nobody is on the do-not-contact list.
+  const realFindMany = prisma.vendor.findMany;
+  prisma.vendor.findMany = (async () => []) as unknown as typeof prisma.vendor.findMany;
   const previous = {
     key: process.env.RESEND_API_KEY,
     from: process.env.ADMIN_NOTIFICATION_EMAIL_FROM,
@@ -89,6 +93,7 @@ test("the logo is sent inside the email as an inline image", async () => {
     assert.deepEqual(body.attachments, email.attachments);
   } finally {
     globalThis.fetch = realFetch;
+    prisma.vendor.findMany = realFindMany;
     process.env.RESEND_API_KEY = previous.key;
     process.env.ADMIN_NOTIFICATION_EMAIL_FROM = previous.from;
     if (previous.key === undefined) delete process.env.RESEND_API_KEY;

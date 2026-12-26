@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { retireDepartedStores } from "@/lib/departed-store-retirement";
 import { getOperatingSummary } from "@/lib/profile-nudges";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,11 @@ export const dynamic = "force-dynamic";
 // prints it so progress towards real orders is visible without signing in to /admin.
 export async function GET() {
   try {
+    // The live site check calls this after every deploy, so a store that left Lethela is hidden
+    // straight away instead of at the next sweep. Runs once per store and sends nothing.
+    await retireDepartedStores().catch((error) =>
+      console.error("A departed store could not be hidden.", error),
+    );
     const summary = await getOperatingSummary();
     return NextResponse.json(
       { ok: true, ...summary },
