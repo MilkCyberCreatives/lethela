@@ -359,3 +359,17 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   until a store lists something there (`src/lib/stocked-categories.ts`).
 - Shorter footer and a tidier search form on phones; plainer wording on checkout, tracking and sign-up.
 - Provider effects: none. No production data changed. Ordering stays closed by the owner.
+
+### 26 Dec 2026 (afternoon): getting ready to open ordering
+
+- Owner decision: open ordering once it is ready, which means a rider is ready, emails and order alerts
+  work, and the owner has done one real test order and refund. Until then `ORDERING_PAUSED_BY_OWNER`
+  stays `true`. The live site check now prints what is still missing.
+- Email cause proven: the live `RESEND_API_KEY` belongs to the Milk Cyber Creatives Resend account
+  (its log shows the refused sends), which does not hold lethela.co.za. The domain is verified in the
+  Lethela Resend account, so the owner has to put that account's key in Vercel.
+- Vercel: `ADMIN_NOTIFICATION_WHATSAPP_TO` set to Lethela's public WhatsApp number and
+  `GOOGLE_CLIENT_ID` added. Google Cloud project `lethela`: live address and callback added to the
+  "Lethela Web" client, and sign-in opened to all Google users. Still needed: `GOOGLE_CLIENT_SECRET`.
+- An old refused email no longer counts as a current fault once a later one has gone out.
+- Vercel requires an authenticator app on the owner's account by 20 January 2027.

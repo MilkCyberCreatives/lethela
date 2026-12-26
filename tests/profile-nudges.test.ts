@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildApprovalEmail } from "../src/lib/approval-email";
 import {
+  currentEmailError,
   describeNudgeError,
   dueNudgeNumber,
   isDaytimeInSouthAfrica,
@@ -76,4 +77,12 @@ test("email errors are kept short and without addresses", () => {
     '{"message":"The lethela.co.za domain is not verified for [address]"}',
   );
   assert.ok(describeNudgeError(new Error("x".repeat(500))).length <= 160);
+});
+
+test("a refused email is old news once a later one went out", () => {
+  const refused = { at: "2026-12-26T08:00:00.000Z", reason: "not verified" };
+  assert.equal(currentEmailError(refused, null), refused);
+  assert.equal(currentEmailError(refused, new Date("2026-12-25T08:00:00Z")), refused);
+  assert.equal(currentEmailError(refused, new Date("2026-12-26T09:00:00Z")), null);
+  assert.equal(currentEmailError(null, null), null);
 });
