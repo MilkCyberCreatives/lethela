@@ -349,7 +349,10 @@ export default async function VendorProfilePage({ params }: PageProps) {
                 {hasReviews ? (
                   <>
                     <span className="font-semibold">{trust.averageRating!.toFixed(1)} / 5</span>
-                    <span className="text-slate-500"> · {trust.reviewCount} reviews</span>
+                    <span className="text-slate-500">
+                      {" "}
+                      · {trust.reviewCount} {trust.reviewCount === 1 ? "review" : "reviews"}
+                    </span>
                   </>
                 ) : (
                   <span className="font-semibold">New on Lethela</span>
@@ -515,7 +518,9 @@ export default async function VendorProfilePage({ params }: PageProps) {
         <section className="container pb-10">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-2xl font-semibold">Customer reviews</h2>
-            <span className="text-xs text-slate-600">{trust.reviewCount} verified ratings</span>
+            <span className="text-xs text-slate-600">
+              {trust.reviewCount} verified {trust.reviewCount === 1 ? "rating" : "ratings"}
+            </span>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {trust.recentReviews.map((review, index) => (
