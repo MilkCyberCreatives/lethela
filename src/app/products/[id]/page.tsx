@@ -25,7 +25,7 @@ import PriceTag, { PackBadge } from "@/components/PriceTag";
 type PageProps = { params: Promise<{ id: string }> };
 
 // Serve product pages from the ISR cache and refresh them in the background.
-export const revalidate = 300;
+export const revalidate = 3600;
 
 const getStoreProduct = async (id: string) => {
   const fallback = getFallbackProducts().find((item) => item.id === id) ?? null;

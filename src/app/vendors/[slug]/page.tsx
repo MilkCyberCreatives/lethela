@@ -28,7 +28,7 @@ type PageProps = {
 // Storefront pages are cache-first with a short revalidation window instead of
 // re-rendering on every request. Menu, pricing and open/closed status can lag by
 // up to two minutes, which is imperceptible for buyers and far faster to serve.
-export const revalidate = 120;
+export const revalidate = 300;
 
 // Customers see Lethela's prices everywhere on this page: the store's price, less any running
 // special, plus the markup. Payment charges exactly the same.

@@ -382,3 +382,12 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   from the database. If that check cannot run, the message is held back.
 - The store is suspended once, without a message, by `src/lib/departed-store-retirement.ts`. Nothing is
   deleted. To bring it back: remove it from the list, then approve it in Admin > Vendors.
+
+### 26 Dec 2026: the live database reached its free limit
+
+- Neon paused `lethela-postgres` (production) after 100 compute hours in December. Everything that
+  reads the database failed; nothing was lost. The free allowance resets on 1 January; the paid Launch
+  plan resumes it at once and covers every database in that Neon account. The owner is deciding.
+- To use less: open dashboards ask every 15 minutes while ordering is closed (`src/lib/live-refresh.ts`;
+  normal speed returns by itself when ordering opens). The homepage is rebuilt at most
+  every 15 minutes, store pages every 5 (they show "Open now"), product and category pages every hour. Checkout still reads live prices and stock.
