@@ -54,7 +54,7 @@ test("the hero does not fetch hidden nearby-vendor content", async () => {
   assert.match(showcase, /sizes="\(min-width:1024px\) 62vw, 100vw"/);
   assert.match(hero, /bg-white text-slate-900/);
   assert.match(hero, /dynamic\(\(\) => import\("@\/components\/LocationPicker"\)/);
-  assert.match(homePage, /export const revalidate = 180/);
+  assert.match(homePage, /export const revalidate = 900/);
   assert.doesNotMatch(homePage, /getDisplaySuburb|next\/headers|cookies\(/);
 });
 

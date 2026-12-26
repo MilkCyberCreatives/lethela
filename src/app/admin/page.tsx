@@ -52,6 +52,7 @@ import { isAbandonedOrder } from "@/lib/abandoned-orders";
 import FollowUpLinks from "@/components/admin/FollowUpLinks";
 import AddStorePanel from "@/components/admin/AddStorePanel";
 import OwnerSetupLink from "@/components/admin/OwnerSetupLink";
+import { liveRefreshMs } from "@/lib/live-refresh";
 
 type DashboardView =
   | "overview"
@@ -1352,7 +1353,7 @@ export default function AdminPage() {
         // Manual refresh exposes a detailed error without interrupting the operator every 30 seconds.
       });
     };
-    const timer = window.setInterval(refreshLive, 30000);
+    const timer = window.setInterval(refreshLive, liveRefreshMs(30_000));
     // Pull fresh data as soon as the operator returns to the tab, rather than
     // showing up-to-30s-stale operations until the next interval tick.
     document.addEventListener("visibilitychange", refreshLive);

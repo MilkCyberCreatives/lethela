@@ -10,7 +10,7 @@ import { withQueryTimeout } from "@/lib/query-timeout";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 import { customerPriceCents } from "@/lib/pricing";
 
-export const revalidate = 900;
+export const revalidate = 21600;
 export const dynamic = "force-dynamic";
 
 function xmlEscape(value: string) {

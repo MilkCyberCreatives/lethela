@@ -356,9 +356,9 @@ export default function OrderTrackingPage() {
                       const reached = stageIndex >= index;
                       const current = tracking.status === stage;
                       return (
-                        <li key={stage} className="mb-6">
+                        <li key={stage} className="relative mb-6">
                           <span
-                            className={`absolute -left-[9px] top-[2px] h-4 w-4 rounded-full ${
+                            className={`absolute -left-[33px] top-[2px] h-4 w-4 rounded-full ${
                               reached ? "bg-lethela-primary" : "bg-slate-100"
                             }`}
                           />

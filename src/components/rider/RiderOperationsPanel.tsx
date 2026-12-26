@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Power } from "lucide-react";
 import { dashButton } from "@/components/dashboard/kit/ui";
+import { liveRefreshMs } from "@/lib/live-refresh";
 
 function money(cents: number) {
   return `R ${(Number(cents || 0) / 100).toFixed(2)}`;
@@ -84,7 +85,7 @@ export default function RiderOperationsPanel() {
           if (json?.ok) setDelivering(Boolean(json.activeDelivery));
         })
         .catch(() => null);
-    }, 30_000);
+    }, liveRefreshMs(30_000));
     return () => window.clearInterval(timer);
   }, []);
 

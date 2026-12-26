@@ -398,3 +398,12 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - Defaults chosen: R50 to R600, 08:00 to 18:00 (`BUY_FOR_ME_HOURS`), same markup as stores shown as a
   service fee, no alcohol, tobacco, medicine, fuel, airtime, vouchers, bets or weapons.
 - A lawyer and Lethela's bank should confirm the payment rules before it opens to the public.
+
+### 26 Dec 2026: the live database reached its free limit
+
+- Neon paused `lethela-postgres` (production) after 100 compute hours in December. Everything that
+  reads the database failed; nothing was lost. The free allowance resets on 1 January; the paid Launch
+  plan resumes it at once and covers every database in that Neon account. The owner is deciding.
+- To use less: open dashboards ask every 15 minutes while ordering is closed (`src/lib/live-refresh.ts`;
+  normal speed returns by itself when ordering opens). The homepage is rebuilt at most
+  every 15 minutes, store pages every 5 (they show "Open now"), product and category pages every hour. Checkout still reads live prices and stock.
