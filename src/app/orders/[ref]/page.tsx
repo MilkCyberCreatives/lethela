@@ -9,6 +9,7 @@ import MainHeader from "@/components/MainHeader";
 import OrderMap from "@/components/OrderMap";
 import { OrderActions, OrderRatingCard } from "@/components/OrderAfterCare";
 import { formatZAR } from "@/lib/format";
+import { ERRAND_STAGES, type PublicErrand } from "@/lib/errands";
 import { getPusherClient } from "@/lib/pusher-client";
 import { pushDataLayerEvent } from "@/lib/visitor";
 import {
@@ -47,6 +48,7 @@ type OrderPayload = {
   totalCents: number | null;
   items?: OrderItem[];
   vendorId?: string | null;
+  errand?: PublicErrand | null;
   hasRider?: boolean;
   canRate?: boolean;
   feedback?: { storeRating: number; riderRating: number | null; comment: string } | null;
@@ -263,6 +265,8 @@ export default function OrderTrackingPage() {
     : null;
   const riderPoint = tracking?.rider || null;
   const items = order?.items ?? [];
+  const errand = order?.errand ?? null;
+  const trackingToken = searchParams?.get("t")?.trim() || "";
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -301,9 +305,15 @@ export default function OrderTrackingPage() {
                   Current stage:{" "}
                   <span className="font-semibold text-slate-900">{tracking.statusLabel}</span>
                 </div>
-                <div>
-                  ETA: <span className="font-semibold text-slate-900">{tracking.etaLabel}</span>
-                </div>
+                {errand ? (
+                  <div>
+                    Shop: <span className="font-semibold text-slate-900">{errand.shopName}</span>
+                  </div>
+                ) : (
+                  <div>
+                    ETA: <span className="font-semibold text-slate-900">{tracking.etaLabel}</span>
+                  </div>
+                )}
                 {order.totalCents != null ? (
                   <div>
                     Total:{" "}
@@ -353,10 +363,14 @@ export default function OrderTrackingPage() {
                             }`}
                           />
                           <div className={`font-medium ${reached ? "" : "text-slate-500"}`}>
-                            {stage.replaceAll("_", " ")}
+                            {errand ? ERRAND_STAGES[stage].label : stage.replaceAll("_", " ")}
                           </div>
                           <p className="mt-1 text-xs text-slate-500">
-                            {current ? tracking.statusDetail : getTrackingStatusDetail(stage)}
+                            {current
+                              ? tracking.statusDetail
+                              : errand
+                                ? ERRAND_STAGES[stage].detail
+                                : getTrackingStatusDetail(stage)}
                           </p>
                         </li>
                       );
@@ -379,9 +393,11 @@ export default function OrderTrackingPage() {
                             </p>
                             <p className="mt-1 text-xs text-slate-500">Qty {item.qty || 1}</p>
                           </div>
-                          <p className="text-sm font-semibold text-slate-900">
-                            {formatZAR((item.priceCents || 0) * (item.qty || 1))}
-                          </p>
+                          {errand ? null : (
+                            <p className="text-sm font-semibold text-slate-900">
+                              {formatZAR((item.priceCents || 0) * (item.qty || 1))}
+                            </p>
+                          )}
                         </div>
                       ))
                     ) : (
@@ -390,6 +406,9 @@ export default function OrderTrackingPage() {
                       </div>
                     )}
                   </div>
+                  {errand ? (
+                    <ErrandSummary errand={errand} reference={ref} trackingToken={trackingToken} />
+                  ) : null}
                 </div>
               </div>
 
@@ -406,7 +425,7 @@ export default function OrderTrackingPage() {
                   </div>
                   <div className="mt-3 space-y-1 text-xs text-slate-500">
                     <p>
-                      Vendor: {order.vendor?.name || "Unknown"} | Area:{" "}
+                      {errand ? "Shop" : "Vendor"}: {order.vendor?.name || "Unknown"} | Area:{" "}
                       {formatLocation(order.vendor)}
                     </p>
                     <p>
@@ -454,7 +473,7 @@ export default function OrderTrackingPage() {
 
             <OrderRatingCard
               reference={ref}
-              trackingToken={searchParams?.get("t")?.trim() || ""}
+              trackingToken={trackingToken}
               vendorName={order.vendor?.name}
               hasRider={Boolean(order.hasRider)}
               canRate={Boolean(order.canRate)}
@@ -470,6 +489,58 @@ export default function OrderTrackingPage() {
         ) : null}
       </main>
       <Footer />
+    </div>
+  );
+}
+
+/** Buy for me: what was allowed, what the slip came to and what goes back to the customer. */
+function ErrandSummary({
+  errand,
+  reference,
+  trackingToken,
+}: {
+  errand: PublicErrand;
+  reference: string;
+  trackingToken: string;
+}) {
+  const rows = [
+    { label: "The most we may spend", value: formatZAR(errand.budgetCents) },
+    ...(errand.spentCents != null
+      ? [{ label: "Spent at the shop", value: formatZAR(errand.spentCents) }]
+      : []),
+    { label: "Service fee", value: formatZAR(errand.serviceFeeCents) },
+    ...(errand.refundCents
+      ? [
+          {
+            label: errand.refundPaid ? "Paid back to you" : "Coming back to you",
+            value: formatZAR(errand.refundCents),
+          },
+        ]
+      : []),
+  ];
+  const slipParam = trackingToken ? `?t=${encodeURIComponent(trackingToken)}` : "";
+  return (
+    <div className="mt-4 border-t border-slate-200 pt-3 text-sm">
+      <dl className="space-y-2">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-3">
+            <dt className="text-slate-600">{row.label}</dt>
+            <dd className="font-semibold text-slate-900">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-slate-600">If something is sold out: {errand.substitution}</p>
+      {errand.note ? <p className="mt-2 text-slate-600">Your rider says: {errand.note}</p> : null}
+      {errand.hasSlip ? (
+        <a
+          href={`/api/orders/${encodeURIComponent(reference)}/slip${slipParam}`}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 inline-flex min-h-11 items-center font-semibold text-lethela-primary underline underline-offset-4"
+        >
+          See the till slip
+        </a>
+      ) : null}
     </div>
   );
 }

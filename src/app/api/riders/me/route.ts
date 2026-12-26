@@ -3,7 +3,16 @@ import { auth } from "@/auth";
 import { createRiderConsoleToken } from "@/lib/rider-console";
 import { prisma } from "@/server/db";
 import { getRiderReadiness } from "@/lib/rider-readiness";
-import { joinAddress, riderDropoff } from "@/lib/order-notifications";
+import { joinAddress, parseOrderPayload, riderDropoff } from "@/lib/order-notifications";
+import {
+  parseErrand,
+  pickupStore,
+  riderHasShoppingMoney,
+  riderHoldsCents,
+  shoppingList,
+  ERRAND_MONEY_METHODS,
+  ERRAND_SUBSTITUTIONS,
+} from "@/lib/errands";
 import { CONFIRMED_PAYMENT_STATUSES, isCashOnDelivery } from "@/lib/payment-status";
 
 const ACTIVE_ORDER_STATUSES = [
@@ -146,15 +155,31 @@ export async function GET() {
     activeOrders: activeOrders.map((order) => {
       const ref = order.ozowReference || order.publicId;
       const riderTipCents = order.riderTipCents || readRiderTip(order.itemsJson);
+      const errand = parseErrand(order.itemsJson);
+      const store = pickupStore(order.vendor, order.itemsJson);
       return {
         ref,
         status: order.status,
-        vendor: order.vendor?.name || "Unknown vendor",
-        pickupArea:
-          joinAddress(order.vendor?.address, order.vendor?.suburb, order.vendor?.city) ||
-          "Area not set",
-        pickupInstructions: order.vendor?.pickupInstructions || null,
-        vendorPhone: order.vendor?.phone || null,
+        vendor: store.name || "Unknown vendor",
+        pickupArea: joinAddress(store.address, store.suburb, store.city) || "Area not set",
+        pickupInstructions: store.pickupInstructions || null,
+        vendorPhone: store.phone || null,
+        errand: errand
+          ? {
+              lines: shoppingList(parseOrderPayload(order.itemsJson).items),
+              budgetCents: errand.budgetCents,
+              substitution: ERRAND_SUBSTITUTIONS[errand.substitution],
+              money:
+                errand.money && riderHasShoppingMoney(errand, application?.id)
+                  ? {
+                      method: ERRAND_MONEY_METHODS[errand.money.method],
+                      reference: errand.money.reference,
+                    }
+                  : null,
+              spentCents: errand.purchase?.spentCents ?? null,
+              giveBackCents: riderHoldsCents(errand),
+            }
+          : null,
         // Only the rider assigned to an active order gets the customer's details.
         dropoff: riderDropoff(order.itemsJson),
         totalCents: order.totalCents,

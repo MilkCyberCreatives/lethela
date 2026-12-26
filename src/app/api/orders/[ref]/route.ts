@@ -6,6 +6,13 @@ import {
   verifyOrderTrackingToken,
 } from "@/lib/order-tracking-access";
 import { canRateOrderStatus, getOrderFeedback } from "@/lib/order-feedback";
+import {
+  ERRAND_STAGES,
+  errandTrackingStatus,
+  parseErrand,
+  pickupStore,
+  publicErrand,
+} from "@/lib/errands";
 import { publicDeliveryDetails, publicOrderItems } from "@/lib/public-order";
 import { buildTrackingSnapshot } from "@/lib/order-tracking";
 import { runBoundedDbQuery } from "@/lib/query-timeout";
@@ -123,9 +130,11 @@ export async function GET(req: NextRequest, { params }: Params) {
     order.customerLat != null && order.customerLng != null
       ? { lat: order.customerLat, lng: order.customerLng }
       : null;
+  const errand = parseErrand(order.itemsJson);
+  const store = pickupStore(order.vendor, order.itemsJson);
   const vendorPoint =
-    order.vendor?.latitude != null && order.vendor?.longitude != null
-      ? { lat: order.vendor.latitude, lng: order.vendor.longitude }
+    store.latitude != null && store.longitude != null
+      ? { lat: store.latitude, lng: store.longitude }
       : null;
   const riderPoint =
     order.riderLat != null && order.riderLng != null
@@ -149,8 +158,9 @@ export async function GET(req: NextRequest, { params }: Params) {
       ? parsedOrderPayload.deliveryDetails
       : null;
 
-  const tracking = buildTrackingSnapshot({
-    status: order.status,
+  const trackingStatus = errand ? errandTrackingStatus(order.status) : order.status;
+  const snapshot = buildTrackingSnapshot({
+    status: trackingStatus,
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
     riderLocatedAt: order.riderLocatedAt,
@@ -158,6 +168,11 @@ export async function GET(req: NextRequest, { params }: Params) {
     destination,
     rider: riderPoint,
   });
+
+  const stage = errand ? ERRAND_STAGES[snapshot.status] : null;
+  const tracking = stage
+    ? { ...snapshot, statusLabel: stage.label, statusDetail: stage.detail }
+    : snapshot;
 
   const resolvedRef = order.ozowReference || order.publicId;
   const feedback = canRateOrderStatus(order.status)
@@ -180,9 +195,11 @@ export async function GET(req: NextRequest, { params }: Params) {
         totalCents: order.totalCents,
         items: publicOrderItems(items),
         deliveryDetails: publicDeliveryDetails(deliveryDetails),
-        vendorId: order.vendorId,
+        vendorId: errand ? null : order.vendorId,
+        errand: errand ? publicErrand(errand) : null,
         hasRider: Boolean(order.assignedRiderId),
-        canRate: canRateOrderStatus(order.status) && !feedback,
+        // Ratings belong to a store on Lethela; a buy-for-me shop is not one.
+        canRate: !errand && canRateOrderStatus(order.status) && !feedback,
         feedback: feedback
           ? {
               storeRating: feedback.storeRating,
@@ -192,12 +209,12 @@ export async function GET(req: NextRequest, { params }: Params) {
           : null,
         sharePath,
         vendor: {
-          name: order.vendor?.name,
-          slug: order.vendor?.slug,
-          suburb: order.vendor?.suburb,
-          city: order.vendor?.city,
-          latitude: order.vendor?.latitude,
-          longitude: order.vendor?.longitude,
+          name: store.name,
+          slug: errand ? null : store.slug,
+          suburb: store.suburb,
+          city: store.city,
+          latitude: store.latitude,
+          longitude: store.longitude,
         },
         destination,
         rider: riderPoint

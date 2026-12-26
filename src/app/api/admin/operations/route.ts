@@ -12,8 +12,14 @@ import {
   listOperationRows,
   recordOrderEvent,
 } from "@/lib/order-operations";
-import { notifyCustomerOfCancellation, notifyRiderOfAssignment } from "@/lib/order-notifications";
+import {
+  notifyAdminsOfOrder,
+  notifyCustomerOfCancellation,
+  notifyRiderOfAssignment,
+} from "@/lib/order-notifications";
 import { dispatchReadyOrder, scheduleOrderSweep } from "@/lib/order-automation";
+import { errandStatusProblem, refundCancelledErrand } from "@/lib/errand-orders";
+import { parseErrand, pickupStore } from "@/lib/errands";
 import { closeOpenOffers } from "@/lib/rider-offers";
 import { canTransitionOrderStatus } from "@/lib/order-state";
 import { isConfirmedPayment } from "@/lib/payment-status";
@@ -71,6 +77,7 @@ async function findOrder(orderRef: string) {
       assignedRiderId: true,
       paymentStatus: true,
       totalCents: true,
+      itemsJson: true,
       createdAt: true,
       vendor: { select: { name: true, phone: true } },
       user: { select: { email: true, name: true } },
@@ -190,6 +197,8 @@ async function loadOrderPage(req: NextRequest) {
   return {
     orders: orders.map((order) => {
       const financials = parseOrderFinancials(order.itemsJson);
+      const errand = parseErrand(order.itemsJson);
+      const store = pickupStore(order.vendor, order.itemsJson);
       return {
         id: order.id,
         publicId: order.publicId,
@@ -202,15 +211,18 @@ async function loadOrderPage(req: NextRequest) {
         riderPayoutCents:
           order.riderPayoutCents || financials.riderPayoutCents || order.deliveryFeeCents,
         vendorPayoutCents:
-          order.vendorPayoutCents || financials.vendorPayoutCents || order.subtotalCents,
+          order.vendorPayoutCents ||
+          financials.vendorPayoutCents ||
+          // The shop in a buy-for-me order is paid at the till, so it is owed nothing.
+          (errand ? 0 : order.subtotalCents),
         platformFeeCents: order.platformFeeCents || financials.platformFeeCents,
         deliveryDistanceKm: financials.deliveryDistanceKm,
         containsAlcohol: financials.containsAlcohol,
         etaMins: order.vendor?.etaMins ?? null,
         totalCents: order.totalCents,
         createdAt: order.createdAt,
-        vendorName: order.vendor?.name || "Unknown vendor",
-        vendorPhone: order.vendor?.phone || null,
+        vendorName: errand ? `Buy for me: ${store.name}` : store.name || "Unknown vendor",
+        vendorPhone: store.phone || null,
         customerName: order.user?.name || null,
         customerEmail: order.user?.email || null,
         riderName: order.assignedRider?.fullName || null,
@@ -301,6 +313,10 @@ export async function POST(req: NextRequest) {
         { status: 409 },
       );
     }
+    const errandProblem = errandStatusProblem(order.itemsJson, parsed.data.status);
+    if (errandProblem) {
+      return NextResponse.json({ ok: false, error: errandProblem }, { status: 409 });
+    }
     await prisma.order.update({
       where: { id: order.id },
       data: { status: parsed.data.status, statusReason: parsed.data.note?.trim() || null },
@@ -326,6 +342,7 @@ export async function POST(req: NextRequest) {
     }
     if (parsed.data.status === "CANCELLED") {
       await notifyCustomerOfCancellation(order.id).catch(() => null);
+      await refundCancelledErrand(order.publicId).catch(() => null);
     }
   }
 
@@ -386,6 +403,10 @@ export async function POST(req: NextRequest) {
         { status: 409 },
       );
     }
+    const errandProblem = errandStatusProblem(order.itemsJson, "READY_FOR_PICKUP");
+    if (errandProblem) {
+      return NextResponse.json({ ok: false, error: errandProblem }, { status: 409 });
+    }
     const rider = await prisma.riderApplication.findUnique({
       where: { id: parsed.data.riderApplicationId },
       select: { id: true, fullName: true, phone: true, status: true },
@@ -432,6 +453,9 @@ export async function POST(req: NextRequest) {
     await closeOpenOffers(order.id, rider.id).catch(() => null);
     // The assignment is saved even if a message cannot go out.
     await notifyRiderOfAssignment(order.id, rider.id).catch(() => null);
+    if (parseErrand(order.itemsJson)) {
+      await notifyAdminsOfOrder(order.id, "errand-money").catch(() => null);
+    }
   }
 
   if (parsed.data.action === "event") {

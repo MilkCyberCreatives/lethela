@@ -1,4 +1,5 @@
 import { adminAiComplete } from "@/lib/admin-ai";
+import { ERRAND_STORE_SLUG } from "@/lib/errands";
 import { prisma } from "@/lib/db";
 import { GUEST_EMAIL_DOMAIN } from "@/lib/guest-customers";
 import {
@@ -209,7 +210,7 @@ export async function loadDailyBrief(now = new Date()): Promise<DailyBrief> {
         NOT: { email: { endsWith: `@${GUEST_EMAIL_DOMAIN}` } },
       },
     }),
-    prisma.vendor.count({ where: { createdAt: range } }),
+    prisma.vendor.count({ where: { createdAt: range, slug: { not: ERRAND_STORE_SLUG } } }),
     prisma.riderApplication.count({ where: { createdAt: range } }),
     getOperatingSummary(),
     loadNudgeAccounts(),

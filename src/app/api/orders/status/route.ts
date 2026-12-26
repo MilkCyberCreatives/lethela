@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { getDemoOrderSummary, isDemoOrderRef } from "@/lib/demo-order";
 import { buildTrackingSnapshot, getTrackingEta } from "@/lib/order-tracking";
 import { verifyOrderTrackingToken } from "@/lib/order-tracking-access";
+import { pickupStore } from "@/lib/errands";
 import { runBoundedDbQuery } from "@/lib/query-timeout";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -107,7 +108,7 @@ export async function GET(req: NextRequest) {
         id: resolvedRef,
         status: order.status,
         eta: tracking.etaLabel || getTrackingEta(order.status),
-        vendor: order.vendor?.name ?? "Unknown vendor",
+        vendor: pickupStore(order.vendor, order.itemsJson).name ?? "Unknown vendor",
         progressPct: tracking.progressPct,
       },
     },

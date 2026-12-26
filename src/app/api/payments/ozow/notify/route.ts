@@ -6,6 +6,8 @@ import { buildOzowResponseHash } from "@/lib/ozow";
 import { settleWithin } from "@/lib/notification-channels";
 import { recordOrderEvent } from "@/lib/order-operations";
 import { isCashOnDelivery } from "@/lib/payment-status";
+import { parseErrand } from "@/lib/errands";
+import { dispatchReadyOrder } from "@/lib/order-automation";
 
 export const dynamic = "force-dynamic";
 
@@ -140,7 +142,14 @@ export async function POST(req: NextRequest) {
 
   const order = await prisma.order.findFirst({
     where: { OR: [{ ozowReference: ref }, { publicId: ref }, { publicId: ref.toUpperCase() }] },
-    select: { id: true, totalCents: true, paymentStatus: true, ozowTxnId: true, status: true },
+    select: {
+      id: true,
+      totalCents: true,
+      paymentStatus: true,
+      ozowTxnId: true,
+      status: true,
+      itemsJson: true,
+    },
   });
 
   if (!order) {
@@ -185,7 +194,7 @@ export async function POST(req: NextRequest) {
 
   const data: {
     paymentStatus: "PAID" | "FAILED" | "PENDING";
-    status?: "NEW" | "FAILED";
+    status?: "NEW" | "READY_FOR_PICKUP" | "FAILED";
     ozowTxnId?: string;
     paymentCallbackAt?: Date;
   } = {
@@ -194,7 +203,9 @@ export async function POST(req: NextRequest) {
     paymentCallbackAt: new Date(),
   };
 
-  if (paymentStatus === "PAID") data.status = "NEW";
+  // Buy for me has no store to accept it: once paid, riders are asked straight away.
+  const isErrand = Boolean(parseErrand(order.itemsJson));
+  if (paymentStatus === "PAID") data.status = isErrand ? "READY_FOR_PICKUP" : "NEW";
   if (paymentStatus === "FAILED") data.status = "FAILED";
 
   let updated: { count: number };
@@ -229,6 +240,7 @@ export async function POST(req: NextRequest) {
       Promise.all([notifyVendorOfPaidOrder(order.id), notifyAdminsOfOrder(order.id, "paid")]),
       4_000,
     );
+    if (isErrand) await dispatchReadyOrder(order.id).catch(() => null);
   }
 
   return NextResponse.json({ ok: true, duplicate: updated.count === 0 });

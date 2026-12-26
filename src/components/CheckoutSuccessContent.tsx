@@ -21,6 +21,7 @@ type OrderResponse = {
     paymentStatus?: string;
     totalCents?: number;
     vendor?: { name?: string | null } | null;
+    errand?: object | null;
     items?: Array<{
       itemId?: string;
       productId?: string | null;
@@ -145,7 +146,9 @@ export default function CheckoutSuccessContent({ refId, trackingToken, isSandbox
     state === "cash"
       ? `Thanks! The store has your order. Pay ${cashTotal} in cash to the rider when it arrives.`
       : state === "paid"
-        ? "Thanks! Your order is confirmed and ready for live tracking."
+        ? orderData?.errand
+          ? "Thanks! We are finding a rider to do your shopping."
+          : "Thanks! Your order is confirmed and ready for live tracking."
         : state === "failed"
           ? "We could not confirm payment for this order. You can return to checkout and try again."
           : state === "loading"
@@ -175,8 +178,8 @@ export default function CheckoutSuccessContent({ refId, trackingToken, isSandbox
           </Link>
         ) : null}
         {state === "failed" ? (
-          <Link href="/checkout" className="underline">
-            Return to checkout
+          <Link href={orderData?.errand ? "/buy-for-me" : "/checkout"} className="underline">
+            {orderData?.errand ? "Return to your list" : "Return to checkout"}
           </Link>
         ) : null}
         <Link href="/" className="underline">

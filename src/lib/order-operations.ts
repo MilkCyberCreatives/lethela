@@ -145,6 +145,21 @@ export async function hasOpenRefundCase(orderId: string) {
   return Number(rows[0]?.count || 0) > 0;
 }
 
+/** Closes the open refund cases of an order once the money has been paid back. */
+export async function completeRefundCases(orderId: string, reference: string) {
+  await ensureOrderOperationsTables();
+  const markers =
+    prismaRuntimeInfo.provider === "postgresql" ? ["$1", "$2", "$3"] : ["?", "?", "?"];
+  await prisma.$executeRawUnsafe(
+    `UPDATE app_refund_cases SET status = 'COMPLETED', note = ${markers[0]}, updated_at = ${markers[1]}
+     WHERE order_id = ${markers[2]}
+       AND status NOT IN ('COMPLETED', 'PAID', 'REJECTED', 'CANCELLED', 'CLOSED')`,
+    `Paid, reference ${reference}`,
+    new Date().toISOString(),
+    orderId,
+  );
+}
+
 export async function hasDispatchAssignment(orderId: string, riderApplicationId: string) {
   await ensureOrderOperationsTables();
   const first = prismaRuntimeInfo.provider === "postgresql" ? "$1" : "?";

@@ -1,3 +1,4 @@
+import { ERRAND_STORE_SLUG } from "@/lib/errands";
 import { prisma } from "@/lib/db";
 import { isAdminRole } from "@/lib/auth-roles";
 import {
@@ -118,7 +119,7 @@ export async function loadVisitorDay(window: ReportWindow): Promise<VisitorDaySu
       select: { userId: true, paymentStatus: true },
     }),
     prisma.user.count({ where: { createdAt: range, role: "CUSTOMER" } }),
-    prisma.vendor.count({ where: { createdAt: range } }),
+    prisma.vendor.count({ where: { createdAt: range, slug: { not: ERRAND_STORE_SLUG } } }),
     prisma.riderApplication.count({ where: { createdAt: range } }),
     prisma.vendor.count({ where: { isActive: true, status: { in: ["ACTIVE", "APPROVED"] } } }),
   ]);

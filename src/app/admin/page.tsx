@@ -44,6 +44,7 @@ import {
   toneForStatus,
 } from "@/components/dashboard/kit/ui";
 import NotificationBell from "@/components/dashboard/NotificationBell";
+import AdminErrands from "@/components/admin/AdminErrands";
 import AdminLiveMap from "@/components/admin/AdminLiveMap";
 import AdminPublicRequests from "@/components/admin/AdminPublicRequests";
 import { formatSaDate, formatSaDateTime } from "@/lib/sa-date";
@@ -3676,6 +3677,7 @@ export default function AdminPage() {
 
       {view === "operations" ? (
         <section className="space-y-6">
+          <AdminErrands refreshOn={operationsOrders} />
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
             <Panel
               title="Manage an order"

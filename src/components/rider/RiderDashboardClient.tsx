@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Store,
 } from "lucide-react";
+import RiderShoppingCard, { type RiderErrand } from "@/components/rider/RiderShoppingCard";
 import {
   ChecklistItem,
   DetailRow,
@@ -85,6 +86,7 @@ type RiderMeResponse = {
     createdAt: string;
     updatedAt: string;
     consoleUrl: string | null;
+    errand?: RiderErrand | null;
   }>;
 };
 
@@ -97,6 +99,8 @@ type RiderOffer = {
   earnCents: number;
   offeredAt: string;
   collectCashCents?: number;
+  shoppingCents?: number | null;
+  shoppingLines?: string[];
 };
 
 type PlatformMessage = {
@@ -172,7 +176,12 @@ export default function RiderDashboardClient() {
       if (!response.ok || !json?.ok) {
         setOfferNote(json?.error || "Could not answer this request. Please try again.");
       } else if (action === "accept") {
-        setOfferNote(`${ref} is yours. Collect it from the store.`);
+        const shopping = offers.find((offer) => offer.ref === ref)?.shoppingCents;
+        setOfferNote(
+          shopping
+            ? `${ref} is yours. Wait for Lethela to send the shopping money before you buy.`
+            : `${ref} is yours. Collect it from the store.`,
+        );
       }
     } catch {
       setOfferNote("Could not answer this request. Please try again.");
@@ -337,10 +346,20 @@ export default function RiderDashboardClient() {
                       Cash on delivery: collect {money(offer.collectCashCents)} from the customer.
                     </p>
                   ) : null}
+                  {offer.shoppingCents ? (
+                    <div className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                      <p>
+                        Buy for me: shop with up to {money(offer.shoppingCents)} of Lethela&apos;s
+                        money, then deliver. Never use your own.
+                      </p>
+                      <p className="mt-1">{(offer.shoppingLines || []).join(", ")}</p>
+                    </div>
+                  ) : null}
                   <p className="mt-2 flex items-start gap-2 text-sm text-slate-700">
                     <Store className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                     <span className="min-w-0">
-                      Collect from {offer.pickupArea || offer.vendor}
+                      {offer.shoppingCents ? "Shop in" : "Collect from"}{" "}
+                      {offer.pickupArea || offer.vendor}
                       {offer.distanceKm !== null
                         ? ` · ${offer.distanceKm.toFixed(1)} km from you`
                         : ""}
@@ -419,7 +438,7 @@ export default function RiderDashboardClient() {
                 <p className="mt-2 flex items-start gap-2 text-sm text-slate-700">
                   <Store className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
                   <span className="min-w-0">
-                    Collect from {order.pickupArea}
+                    {order.errand ? "Shop in" : "Collect from"} {order.pickupArea}
                     {order.vendorPhone ? (
                       <>
                         {" · "}
@@ -474,6 +493,13 @@ export default function RiderDashboardClient() {
                     Cash on delivery: collect {money(order.collectCashCents)} from the customer.
                     Keep your fee and tip; hand the rest to Lethela.
                   </p>
+                ) : null}
+                {order.errand ? (
+                  <RiderShoppingCard
+                    reference={order.ref}
+                    errand={order.errand}
+                    onDone={() => void load()}
+                  />
                 ) : null}
                 {order.dropoff.containsAlcohol ? (
                   <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ERRAND_STORE_SLUG } from "@/lib/errands";
 import { prisma } from "@/lib/db";
 import { requireAdminRequest } from "@/lib/admin-auth";
 import { getVendorReadiness } from "@/lib/vendor-readiness";
@@ -45,10 +46,12 @@ export async function GET(req: NextRequest) {
   }
   const statusFilter = normalizeStatusFilter(rawStatus);
 
+  const realStores = { slug: { not: ERRAND_STORE_SLUG } };
   const where =
     statusFilter === "ALL"
-      ? {}
+      ? realStores
       : {
+          ...realStores,
           status: { in: STATUS_GROUPS[statusFilter] ?? [statusFilter] },
         };
 
@@ -116,8 +119,8 @@ export async function GET(req: NextRequest) {
       where: { status: { in: ["APPROVED", "ACTIVE"] }, isActive: true },
     }),
     prisma.vendor.count({ where: { status: "REJECTED" } }),
-    prisma.vendor.count({ where: { status: "SUSPENDED" } }),
-    prisma.vendor.count(),
+    prisma.vendor.count({ where: { ...realStores, status: "SUSPENDED" } }),
+    prisma.vendor.count({ where: realStores }),
   ]);
   const pendingCount = submittedCount + changesRequestedCount;
 
