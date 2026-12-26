@@ -31,6 +31,7 @@ import { Navigation } from "lucide-react";
 import { useSession } from "next-auth/react";
 import {
   clearCheckoutDetails,
+  hasDoorDetails,
   readCheckoutDetails,
   saveCheckoutDetails,
 } from "@/lib/checkout-details";
@@ -252,6 +253,8 @@ export default function CheckoutPage() {
   const total = subtotal + deliveryFee + tipCents;
   const contactDetailsComplete =
     customerName.trim().length >= 2 && customerPhone.trim().length >= 8;
+  // A suburb alone does not get a rider to the door: ask for a stand, a street or a landmark.
+  const addressComplete = hasDoorDetails({ standNumber, streetSection, landmark });
   const supportLink = useMemo(
     () =>
       buildWhatsAppSupportLink(
@@ -300,6 +303,10 @@ export default function CheckoutPage() {
     }
     if (hasAlcohol && !ageConfirmed) {
       setError("Confirm that you are 18 or older before paying for liquor.");
+      return;
+    }
+    if (!addressComplete) {
+      setError("Add your stand number, street or a landmark so the rider can find you.");
       return;
     }
     if (quoteError) {
@@ -420,12 +427,12 @@ export default function CheckoutPage() {
           <div className="mt-5 max-w-xl rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <h2 className="text-lg font-semibold">No items in your cart yet.</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Add a product from an approved vendor before creating an order. WhatsApp support can
-              help with availability, but it will not create an empty R0.00 order.
+              Choose a shop and add something to your cart, then come back here to pay. If you
+              can&apos;t find what you want, message us and we&apos;ll help.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild className="bg-lethela-primary text-white">
-                <Link href="/">Browse approved vendors</Link>
+                <Link href="/">Browse shops</Link>
               </Button>
               <Button
                 asChild
@@ -440,6 +447,14 @@ export default function CheckoutPage() {
           </div>
         ) : (
           <>
+            {orderingPaused ? (
+              <div
+                role="status"
+                className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+              >
+                {ORDERING_PAUSED_MESSAGE}
+              </div>
+            ) : null}
             <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
               You can order as a guest. We only need your name, phone number and delivery details,
               and we keep them with your order so we can deliver it and help with future orders. You
@@ -535,13 +550,67 @@ export default function CheckoutPage() {
                     {locationLoading ? "Locating..." : "Use my location"}
                   </Button>
                 </div>
+                <div className="mt-3 grid gap-3 md:grid-cols-3">
+                  <div>
+                    <label htmlFor="checkout-stand" className="mb-1 block text-xs text-slate-600">
+                      Stand or house number
+                    </label>
+                    <input
+                      id="checkout-stand"
+                      aria-label="Stand or house number"
+                      maxLength={120}
+                      className="min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
+                      value={standNumber}
+                      onChange={(event) => setStandNumber(event.target.value)}
+                      placeholder="e.g. Stand 45"
+                      autoComplete="address-line1"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="checkout-street" className="mb-1 block text-xs text-slate-600">
+                      Street, extension or section
+                    </label>
+                    <input
+                      id="checkout-street"
+                      aria-label="Street, extension or section"
+                      maxLength={120}
+                      className="min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
+                      value={streetSection}
+                      onChange={(event) => setStreetSection(event.target.value)}
+                      placeholder="e.g. Ext 2"
+                      autoComplete="address-line2"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="checkout-landmark"
+                      className="mb-1 block text-xs text-slate-600"
+                    >
+                      Nearby landmark
+                    </label>
+                    <input
+                      id="checkout-landmark"
+                      aria-label="Nearby landmark"
+                      maxLength={180}
+                      className="min-h-11 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
+                      value={landmark}
+                      onChange={(event) => setLandmark(event.target.value)}
+                      placeholder="e.g. Blue gate by the tuck shop"
+                    />
+                  </div>
+                </div>
+                <p
+                  className={`mt-2 text-xs ${addressComplete ? "text-slate-600" : "font-medium text-amber-800"}`}
+                >
+                  Fill in at least one of these so the rider can find your door.
+                </p>
               </div>
 
               <details className="rounded-lg border border-slate-200 p-3">
                 <summary className="cursor-pointer font-semibold text-slate-700">
-                  {standNumber || streetSection || landmark || deliveryNotes
-                    ? "Delivery details and notes"
-                    : "Add delivery details and notes (optional)"}
+                  {whatsappNumber || deliveryNotes
+                    ? "WhatsApp number and notes"
+                    : "Add a WhatsApp number or notes (optional)"}
                 </summary>
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
                   <input
@@ -552,32 +621,6 @@ export default function CheckoutPage() {
                     onChange={(event) => setWhatsappNumber(event.target.value)}
                     placeholder="WhatsApp number (if different)"
                     autoComplete="tel"
-                  />
-                  <input
-                    aria-label="Stand or house number"
-                    maxLength={120}
-                    className="min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
-                    value={standNumber}
-                    onChange={(event) => setStandNumber(event.target.value)}
-                    placeholder="Stand / house number"
-                    autoComplete="address-line1"
-                  />
-                  <input
-                    aria-label="Street, extension or section"
-                    maxLength={120}
-                    className="min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
-                    value={streetSection}
-                    onChange={(event) => setStreetSection(event.target.value)}
-                    placeholder="Street / extension / section"
-                    autoComplete="address-line2"
-                  />
-                  <input
-                    aria-label="Nearby landmark"
-                    maxLength={180}
-                    className="min-h-11 rounded border border-slate-300 bg-white px-3 py-2 text-sm text-black"
-                    value={landmark}
-                    onChange={(event) => setLandmark(event.target.value)}
-                    placeholder="Nearby landmark"
                   />
                   <textarea
                     aria-label="Delivery notes"
@@ -709,7 +752,8 @@ export default function CheckoutPage() {
                   !canPlaceOrder ||
                   shortfall > 0 ||
                   (hasAlcohol && !ageConfirmed) ||
-                  !contactDetailsComplete
+                  !contactDetailsComplete ||
+                  !addressComplete
                 }
                 onClick={placeOrder}
               >

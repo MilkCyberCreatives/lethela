@@ -34,6 +34,7 @@ import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
 import { buildPageMetadata } from "@/lib/seo";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/site";
+import { getStockedCategories } from "@/lib/stocked-categories";
 
 const homeDescription =
   "Lethela is a South African township delivery app. Order kota, chicken, groceries and spaza essentials from local stores, delivered by Lethela riders. Lethela is open in Klipfontein View, Midrand.";
@@ -83,10 +84,11 @@ export default async function HomePage() {
   // Lethela delivers in one pilot zone, so every approved store is listed. Matching the area
   // text here hid approved stores that typed their area differently ("Klipfontein", "Midrand");
   // checkout still refuses addresses outside the delivery distance.
-  const [vendors, homeProducts, liquorCount] = await Promise.all([
+  const [vendors, homeProducts, liquorCount, stockedCategories] = await Promise.all([
     getHomeVendors(null, 6),
     getHomeProducts(null, 36),
     countLicensedLiquorItems(),
+    getStockedCategories(),
   ]);
   // The home page shows only products with a photo, so it always looks finished. Store pages
   // still list everything. With too few photos yet, keep every product rather than empty rails.
@@ -130,7 +132,7 @@ export default async function HomePage() {
         placements={activeHeroPlacements()}
       />
       <section className="container pb-2 pt-4">
-        <CategoryCarousel />
+        <CategoryCarousel stocked={stockedCategories} />
       </section>
 
       {/* The feed reads like a delivery app: light, stores first, then swipeable rows of items. */}
@@ -174,7 +176,7 @@ export default async function HomePage() {
         <HowItWorksStrip />
         {liquorCount > 0 ? <LiquorSection itemCount={liquorCount} /> : null}
         <BringLethelaForm />
-        <PromoteYourBusiness />
+        <PromoteYourBusiness hasKota={!stockedCategories || stockedCategories.has("Kota")} />
       </div>
       <Footer />
     </main>
@@ -387,7 +389,7 @@ function LiquorSection({ itemCount }: { itemCount: number }) {
   );
 }
 
-function PromoteYourBusiness() {
+function PromoteYourBusiness({ hasKota }: { hasKota: boolean }) {
   return (
     <section className="container pb-14">
       <div className="relative min-h-[390px] overflow-hidden rounded-2xl border border-lethela-primary/45 bg-slate-950 text-white md:min-h-[430px]">
@@ -410,10 +412,10 @@ function PromoteYourBusiness() {
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/categories/kota"
+              href={hasKota ? "/categories/kota" : "/#vendors-near-you"}
               className="inline-flex min-h-11 items-center justify-center rounded-lg bg-lethela-primary px-5 py-3 text-sm font-bold text-white"
             >
-              Find a KoTa near you
+              {hasKota ? "Find a KoTa near you" : "See shops near you"}
             </Link>
             <Link
               href="/contact?subject=promote"

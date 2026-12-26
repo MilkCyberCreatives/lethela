@@ -10,6 +10,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { categoryToSlug } from "@/lib/categories";
+import { stockedFirst } from "@/lib/stocked-categories";
 
 const CATEGORIES = [
   { label: "Kota", category: "Kota", icon: Utensils },
@@ -23,8 +24,9 @@ const CATEGORIES = [
   { label: "Liquor", category: "Liquor", icon: Martini, badge: "18+" },
 ];
 
-// Delivery-app category strip: round icons with a label, one swipeable row on phones.
-export default function CategoryCarousel() {
+// Delivery-app category strip: round icons with a label, one swipeable row on phones. Categories
+// with something to buy come first, so the first tap does not land on an empty page.
+export default function CategoryCarousel({ stocked = null }: { stocked?: Set<string> | null }) {
   return (
     <section id="popular-categories" aria-labelledby="popular-categories-title">
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -41,7 +43,7 @@ export default function CategoryCarousel() {
       </div>
 
       <ul className="no-scrollbar -mx-4 flex snap-x gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 lg:justify-between">
-        {CATEGORIES.map((item) => {
+        {stockedFirst(CATEGORIES, (item) => item.category, stocked).map((item) => {
           const Icon = item.icon;
           return (
             <li key={item.label} className="shrink-0 snap-start">

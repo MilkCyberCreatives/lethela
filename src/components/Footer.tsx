@@ -110,8 +110,8 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
             </Link>
           </div>
         </div>
-        <div className="grid gap-7 lg:grid-cols-[1.25fr_repeat(3,minmax(0,0.7fr))]">
-          <section>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-7 lg:grid-cols-[1.25fr_repeat(3,minmax(0,0.7fr))]">
+          <section className="col-span-2 lg:col-span-1">
             <h3 className="text-2xl font-bold text-white">Lethela</h3>
             <p className="mt-3 max-w-sm text-sm leading-6 text-white/68">
               Township-first delivery for the food people love, the essentials they need and the
@@ -181,9 +181,9 @@ export default function Footer({ compact = false }: { compact?: boolean }) {
             </ul>
           </section>
 
-          <section>
+          <section className="col-span-2 lg:col-span-1">
             <div className="text-sm font-semibold text-white">Legal</div>
-            <ul className="mt-4 space-y-2.5 text-sm text-white/80">
+            <ul className="mt-4 grid grid-cols-2 gap-x-5 gap-y-2.5 text-sm text-white/80 lg:grid-cols-1">
               {LEGAL_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="transition-colors hover:text-white">

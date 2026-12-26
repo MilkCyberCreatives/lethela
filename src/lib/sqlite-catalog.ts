@@ -37,7 +37,9 @@ function sqliteFilePath() {
 
 export function canReadSqliteCatalog() {
   const filePath = sqliteFilePath();
-  return Boolean(filePath && fs.existsSync(filePath));
+  if (!filePath) return false;
+  // Opening a database that is not there yet leaves an empty file behind; that has no tables.
+  return (fs.statSync(filePath, { throwIfNoEntry: false })?.size ?? 0) > 0;
 }
 
 function normalizeCuisine(value: unknown): string[] {

@@ -29,6 +29,13 @@ test("ice, cups and straws are groceries, not food", () => {
   }
 });
 
+test("well-known drinks are drinks even without a description", () => {
+  for (const name of ["Coca-Cola 1.25L", "Red Bull 250ml", "Fanta Orange 2L", "Iced Tea 500ml"]) {
+    assert.equal(inferProductCategory({ name }), "Drinks", name);
+  }
+  assert.equal(inferProductCategory({ name: "Burger, chips and Coke combo" }), "Burger");
+});
+
 test("real food keeps its category", () => {
   assert.equal(inferProductCategory({ name: "6 piece chicken wings" }), "Wings");
   assert.equal(inferProductCategory({ name: "Quarter kota with chips" }), "Kota");

@@ -327,11 +327,7 @@ async function fillCheckoutContact(page, { name, phone, area }) {
   if (area !== undefined) {
     await page.locator("#checkout-area").fill(area);
   }
-  const stand = page.getByLabel("Stand or house number");
-  if (!(await stand.isVisible().catch(() => false))) {
-    await page.getByText("Add delivery details and notes (optional)").click();
-  }
-  await stand.fill("Stand 45");
+  await page.getByLabel("Stand or house number").fill("Stand 45");
   await page.getByLabel("Street, extension or section").fill("Ext 2");
   await page.getByLabel("Nearby landmark").fill("Blue gate by the tuck shop");
   await page.waitForTimeout(1500); // delivery quote debounce + request

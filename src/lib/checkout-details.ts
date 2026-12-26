@@ -38,6 +38,15 @@ export function normalizeCheckoutDetails(input: unknown): SavedCheckoutDetails |
   return hasValue ? details : null;
 }
 
+/** True when a rider has something more exact than the suburb to go by. */
+export function hasDoorDetails(
+  details: Pick<SavedCheckoutDetails, "standNumber" | "streetSection" | "landmark">,
+) {
+  return [details.standNumber, details.streetSection, details.landmark].some(
+    (value) => value.trim().length > 0,
+  );
+}
+
 export function readCheckoutDetails(): SavedCheckoutDetails | null {
   if (typeof window === "undefined") return null;
   try {
