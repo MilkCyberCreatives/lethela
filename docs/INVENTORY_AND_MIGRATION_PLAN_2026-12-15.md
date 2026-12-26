@@ -382,3 +382,19 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   from the database. If that check cannot run, the message is held back.
 - The store is suspended once, without a message, by `src/lib/departed-store-retirement.ts`. Nothing is
   deleted. To bring it back: remove it from the list, then approve it in Admin > Vendors.
+
+### 26 Dec 2026: Buy for me (paid first)
+
+- Owner request: people send Lethela to buy from any shop and deliver, payment first. It opens and closes
+  with the rest of ordering (`src/lib/ordering.ts`), so it is closed until the owner's conditions are met.
+- Lethela buys as the customer's agent. Paying first is not what makes this lawful by itself: the consent
+  tick, the separate fee, the budget limit, the kept slip and the returned change do. Rules and limits
+  are in `src/lib/errands.ts`; server steps are in `src/lib/errand-orders.ts`.
+- A request is an ordinary order with an `errand` part in `itemsJson`, on a hidden internal store
+  (`lethela-buy-for-me`), so payment, riders, tracking and refunds are shared. No schema change.
+- Flow: Ozow paid, riders asked, rider accepts, admin sends the shopping money and records it in
+  Admin > Operations, rider adds the slip and total, customer sees both, admin refunds the change.
+  Riders never use their own money. Sending money and refunds stay manual.
+- Defaults chosen: R50 to R600, 08:00 to 18:00 (`BUY_FOR_ME_HOURS`), same markup as stores shown as a
+  service fee, no alcohol, tobacco, medicine, fuel, airtime, vouchers, bets or weapons.
+- A lawyer and Lethela's bank should confirm the payment rules before it opens to the public.
