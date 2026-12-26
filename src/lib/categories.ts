@@ -228,6 +228,16 @@ export function inferProductCategory(input: {
     )
   )
     return "Snacks";
+  // Well-known drinks, read from the name alone so a store that leaves the description empty does
+  // not see its Coca-Cola under burgers. A meal that comes with a drink stays a meal.
+  const name = input.name.toLowerCase();
+  if (
+    /\b(coca[ -]?cola|coke|fanta|sprite|stoney|schweppes|appletiser|spar-?letta|powerade|red ?bull|power ?play|monster energy|energy drink|liqui ?fruit|iced? tea|ginger (ale|beer)|dry lemon|lemonade|tonic water)\b/.test(
+      name,
+    ) &&
+    !/kota|spatlho|pizza|wing|chicken|burger|braai|chips|fries|meal|combo|cake/.test(name)
+  )
+    return "Drinks";
   // Tavern and spaza extras such as ice, cups and straws.
   if (/\b(ice|ice bag|cups?|straws?)\b/.test(haystack)) return "Groceries";
   if (/kota|spatlho|magwinya/.test(haystack)) return "Kota";
