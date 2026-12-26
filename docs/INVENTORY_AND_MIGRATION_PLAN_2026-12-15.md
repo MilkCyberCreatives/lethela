@@ -345,3 +345,17 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   verified", so its `RESEND_API_KEY` appears to belong to another account (owner action).
 - Provider effects: none. No production data changed, no messages, orders or payments made. Ordering
   stays closed by the owner.
+
+### 26 Dec 2026: inspection for improvements
+
+- Owner ask: "Please do full inspection to improve". No faults on the live site since 23 Dec; the live
+  check, security audit and speed scores were clean. These changes help people find and buy.
+- Stores with 12 or more products have a "Search this store" box (`src/components/StoreProducts.tsx`).
+- Checkout asks for a stand number, street or landmark in plain view and needs at least one, so a
+  rider is never sent to a suburb only. While ordering is paused the notice is at the top.
+- Category pages read a store's whole range before sorting it; reading the newest 120 products could
+  leave a category looking empty. Categories with something to buy come first on the homepage and the
+  categories page, an empty one points to what is available, and the sitemap leaves empty ones out
+  until a store lists something there (`src/lib/stocked-categories.ts`).
+- Shorter footer and a tidier search form on phones; plainer wording on checkout, tracking and sign-up.
+- Provider effects: none. No production data changed. Ordering stays closed by the owner.

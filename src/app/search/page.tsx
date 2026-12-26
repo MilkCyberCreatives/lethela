@@ -127,7 +127,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <form
           action="/search"
           method="get"
-          className="mt-6 grid max-w-3xl gap-3 rounded-lg border border-slate-200 bg-slate-100 p-3 sm:grid-cols-[1fr_auto_auto]"
+          className="mt-6 grid max-w-3xl grid-cols-[1fr_auto] gap-3 rounded-lg border border-slate-200 bg-slate-100 p-3 sm:grid-cols-[1fr_auto_auto]"
         >
           <input
             type="search"
@@ -140,7 +140,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
           />
           <button
             type="submit"
-            className="min-h-12 rounded-md bg-lethela-primary px-6 font-semibold text-white transition hover:bg-lethela-primary/90"
+            className="order-last col-span-2 min-h-12 rounded-md bg-lethela-primary px-6 font-semibold text-white transition hover:bg-lethela-primary/90 sm:order-none sm:col-span-1"
           >
             Search
           </button>

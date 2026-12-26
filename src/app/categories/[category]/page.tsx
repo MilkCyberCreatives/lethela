@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import MainHeader from "@/components/MainHeader";
 import Footer from "@/components/Footer";
@@ -15,6 +16,7 @@ import {
 } from "@/lib/catalog-runtime";
 import {
   CATEGORY_CONTENT,
+  TOWNSHIP_CATEGORIES,
   categoryToSlug,
   inferProductCategory,
   slugToCategory,
@@ -28,6 +30,7 @@ import {
   photosFirst,
 } from "@/lib/public-catalog";
 import { withCustomerPrice } from "@/lib/pricing";
+import { getStockedCategories, liveCategoryProductWhere } from "@/lib/stocked-categories";
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -88,31 +91,11 @@ export default async function CategoryPage({ params }: PageProps) {
       ? []
       : await runBoundedDbQuery((db) =>
           db.product.findMany({
-            where: {
-              inStock: true,
-              status: "APPROVED",
-              isAlcohol: isLiquorCategory,
-              vendor: {
-                isActive: true,
-                status: { in: ["ACTIVE", "APPROVED"] },
-                temporaryClosed: false,
-                email: { not: null },
-                phone: { not: null },
-                address: { not: null },
-                city: { not: null },
-                province: { not: null },
-                hours: { some: { closed: false } },
-                ...(isLiquorCategory
-                  ? {
-                      liquorVerificationStatus: "APPROVED",
-                      liquorLicenceUrl: { not: null },
-                      liquorLicenceExpiry: { gt: new Date() },
-                    }
-                  : {}),
-              },
-            },
+            where: liveCategoryProductWhere(isLiquorCategory),
             orderBy: { updatedAt: "desc" },
-            take: 120,
+            // Every product is read and sorted into its category below. Reading only the newest
+            // 120 left categories empty once a big store added its whole range.
+            take: isLiquorCategory ? 120 : 3000,
             select: {
               id: true,
               name: true,
@@ -188,8 +171,12 @@ export default async function CategoryPage({ params }: PageProps) {
           : shouldFallbackWhenCatalogEmpty()
             ? getFallbackCategoryProducts(resolvedCategory)
             : [];
-  const items = photosFirst<(typeof liveItems)[number]>(liveItems);
+  const items = photosFirst<(typeof liveItems)[number]>(liveItems).slice(0, 120);
   const content = CATEGORY_CONTENT[resolvedCategory];
+  const stocked = items.length === 0 ? await getStockedCategories() : null;
+  const elsewhere = stocked
+    ? TOWNSHIP_CATEGORIES.filter((entry) => entry !== resolvedCategory && stocked.has(entry))
+    : [];
 
   const categorySchema = {
     "@context": "https://schema.org",
@@ -270,16 +257,49 @@ export default async function CategoryPage({ params }: PageProps) {
         ) : null}
 
         {items.length === 0 ? (
-          <p className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-            {isLiquorCategory
-              ? "No approved licensed liquor vendors are live in this area yet."
-              : "No approved live listings are available in this category yet."}
-          </p>
-        ) : null}
-
-        <h2 className="mt-8 text-sm font-normal text-slate-600">
-          {optionsLabel(resolvedCategory, items.length)}
-        </h2>
+          <div className="mt-6 max-w-3xl rounded-lg border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-600">
+            <h2 className="font-semibold text-slate-900">
+              {isLiquorCategory
+                ? "No licensed liquor store is live in this area right now."
+                : `No shop on ${SITE_NAME} lists ${resolvedCategory.toLowerCase()} right now.`}
+            </h2>
+            {elsewhere.length > 0 ? (
+              <>
+                <p className="mt-1">Here is what you can find today:</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {elsewhere.map((entry) => (
+                    <Link
+                      key={entry}
+                      href={`/categories/${categoryToSlug(entry)}`}
+                      className="inline-flex min-h-11 items-center rounded-full border border-slate-300 bg-white px-4 font-semibold text-slate-900 transition hover:border-lethela-primary"
+                    >
+                      {entry}
+                      {entry === "Liquor" ? " 18+" : ""}
+                    </Link>
+                  ))}
+                </div>
+              </>
+            ) : null}
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                href="/#vendors-near-you"
+                className="inline-flex min-h-11 items-center rounded-full bg-lethela-primary px-5 font-semibold text-white hover:bg-lethela-primary/90"
+              >
+                Browse shops
+              </Link>
+              <Link
+                href="/vendors/register"
+                className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-5 font-semibold text-slate-900 hover:bg-white"
+              >
+                Sell this on {SITE_NAME}
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <h2 className="mt-8 text-sm font-normal text-slate-600">
+            {optionsLabel(resolvedCategory, items.length)}
+          </h2>
+        )}
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((product) => (

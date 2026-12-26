@@ -27,7 +27,7 @@ export default function RiderPage() {
   return (
     <AuthShell
       title="Create your rider account"
-      supportingText="Just your email and a password for now. Finish your rider details in your dashboard."
+      supportingText="Only a few details for now. Finish your rider details in your dashboard."
       audience="rider"
       showRoleTabs
       after={

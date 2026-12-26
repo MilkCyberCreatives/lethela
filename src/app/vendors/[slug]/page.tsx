@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import MenuSectionList from "@/components/MenuSectionList";
 import ProductCard from "@/components/ProductCard";
+import StoreProducts from "@/components/StoreProducts";
 import AgeGate from "@/components/AgeGate";
 import { groupIntoAisles } from "@/lib/product-aisles";
 import StructuredData from "@/components/StructuredData";
@@ -485,62 +486,29 @@ export default async function VendorProfilePage({ params }: PageProps) {
         {vendor.products.length > 0 && vendor.sections.length > 0 ? (
           <h3 className="mb-3 mt-8 text-lg font-semibold">More from this store</h3>
         ) : null}
-        {aisles.length > 1 ? (
-          <nav
-            aria-label="Aisles"
-            className="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 bg-white/95 px-4 py-3 sm:top-20"
-          >
-            {aisles.map((aisle) => (
-              <a
-                key={aisle.id}
-                href={`#aisle-${aisle.id}`}
-                className="shrink-0 rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-700 transition-colors hover:border-lethela-primary hover:text-slate-900"
-              >
-                {aisle.title} <span className="text-slate-500">{aisle.items.length}</span>
-              </a>
-            ))}
-          </nav>
-        ) : null}
-        {vendor.products.length > 0
-          ? aisles.map((aisle) => (
-              <div
-                key={aisle.id}
-                id={`aisle-${aisle.id}`}
-                className="scroll-mt-36 [&:not(:first-of-type)]:mt-10"
-              >
-                {aisle.title ? (
-                  <h3 className="mb-4 text-xl font-bold tracking-tight">
-                    {aisle.title}{" "}
-                    <span className="text-sm font-normal text-slate-500">{aisle.items.length}</span>
-                  </h3>
-                ) : null}
-                <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
-                  {aisle.items.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      variant="store"
-                      p={{
-                        id: product.id,
-                        name: product.name,
-                        description: product.description,
-                        image: product.image,
-                        isAlcohol: product.isAlcohol,
-                        priceCents: product.priceCents,
-                        wasPriceCents: product.wasPriceCents,
-                        discountPct: product.discountPct,
-                        vendor: {
-                          id: vendor.id,
-                          name: vendor.name,
-                          slug: vendor.slug,
-                          deliveryFee: vendor.deliveryFee,
-                        },
-                      }}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))
-          : null}
+        <StoreProducts
+          // Only what a card shows: everything passed here is sent to the visitor's browser.
+          aisles={aisles.map((aisle) => ({
+            id: aisle.id,
+            title: aisle.title,
+            items: aisle.items.map((product) => ({
+              id: product.id,
+              name: product.name,
+              description: product.description,
+              image: product.image,
+              isAlcohol: product.isAlcohol,
+              priceCents: product.priceCents,
+              wasPriceCents: product.wasPriceCents,
+              discountPct: product.discountPct,
+            })),
+          }))}
+          vendor={{
+            id: vendor.id,
+            name: vendor.name,
+            slug: vendor.slug,
+            deliveryFee: vendor.deliveryFee,
+          }}
+        />
       </section>
 
       {trust.recentReviews.length > 0 ? (

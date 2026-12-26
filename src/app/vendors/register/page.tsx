@@ -28,7 +28,7 @@ export default function VendorRegisterPage() {
   return (
     <AuthShell
       title="Create your vendor account"
-      supportingText="Just your email and a password for now. Build your store profile in your dashboard."
+      supportingText="Only a few details for now. Build your store profile in your dashboard."
       audience="vendor"
       showRoleTabs
       after={

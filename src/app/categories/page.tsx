@@ -5,6 +5,7 @@ import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import { CATEGORY_CONTENT, TOWNSHIP_CATEGORIES, categoryToSlug } from "@/lib/categories";
 import { buildPageMetadata } from "@/lib/seo";
+import { getStockedCategories, stockedFirst } from "@/lib/stocked-categories";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Township Marketplace Categories",
@@ -13,7 +14,12 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/categories",
 });
 
-export default function CategoriesPage() {
+export const revalidate = 300;
+
+export default async function CategoriesPage() {
+  const stocked = await getStockedCategories();
+  const categories = stockedFirst(TOWNSHIP_CATEGORIES, (category) => category, stocked);
+
   return (
     <main className="min-h-screen bg-white text-slate-900">
       <MainHeader />
@@ -26,13 +32,14 @@ export default function CategoriesPage() {
         </p>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {TOWNSHIP_CATEGORIES.map((category, index) => {
+          {categories.map((category) => {
+            const empty = stocked !== null && !stocked.has(category);
             const Icon =
               category === "Kota"
                 ? Store
                 : category === "Chicken"
                   ? Drumstick
-                  : index < 13
+                  : TOWNSHIP_CATEGORIES.indexOf(category) < 13
                     ? ShoppingBasket
                     : Store;
             return (
@@ -56,6 +63,11 @@ export default function CategoriesPage() {
                   <span className="mt-2 line-clamp-2 block text-sm leading-6 text-slate-600">
                     {CATEGORY_CONTENT[category].intro}
                   </span>
+                  {empty ? (
+                    <span className="mt-2 block text-xs font-medium text-slate-500">
+                      No shop lists this right now
+                    </span>
+                  ) : null}
                 </span>
               </Link>
             );

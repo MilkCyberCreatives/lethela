@@ -5,6 +5,7 @@ import { isPublicMarketplaceProduct, isPublicMarketplaceVendor } from "@/lib/pub
 import { runBoundedDbQuery } from "@/lib/query-timeout";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { TOWNSHIP_CATEGORIES, categoryToSlug } from "@/lib/categories";
+import { getStockedCategories } from "@/lib/stocked-categories";
 
 export const revalidate = 3600;
 
@@ -110,7 +111,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  const categoryRoutes: MetadataRoute.Sitemap = TOWNSHIP_CATEGORIES.map((category) => ({
+  // Search engines are only sent to categories with something in them; an empty one joins the
+  // sitemap by itself as soon as a store lists a product there.
+  const stocked = await getStockedCategories();
+  const categoryRoutes: MetadataRoute.Sitemap = TOWNSHIP_CATEGORIES.filter(
+    (category) => !stocked || stocked.has(category),
+  ).map((category) => ({
     url: `${SITE_URL}/categories/${categoryToSlug(category)}`,
     changeFrequency: "daily",
     priority: 0.7,

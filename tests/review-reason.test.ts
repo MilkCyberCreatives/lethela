@@ -72,6 +72,6 @@ test("checkout shows a plain sentence when the order details are refused", async
     ['aria-label="Nearby landmark"', 180],
     ['aria-label="Delivery notes"', 500],
   ] as const) {
-    assert.ok(checkout.includes(`${field}\n                    maxLength={${max}}`), field);
+    assert.match(checkout, new RegExp(`${field}\\s+maxLength=\\{${max}\\}`), field);
   }
 });

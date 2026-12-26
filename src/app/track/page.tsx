@@ -32,8 +32,8 @@ export default function TrackOrderPage() {
       <section className="container max-w-2xl py-10 md:py-14">
         <h1 className="text-3xl font-bold md:text-4xl">Track your order</h1>
         <p className="mt-3 text-sm leading-6 text-slate-600 md:text-base">
-          Enter the order reference and the phone number used at checkout. A reference by itself no
-          longer reveals whether an order exists.
+          Enter the order reference and the phone number used at checkout. We ask for both to keep
+          your order private.
         </p>
         <OrderLookupForm />
       </section>
