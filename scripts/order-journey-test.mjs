@@ -1196,17 +1196,15 @@ await check("Buy for me: rider accepts but cannot shop before the money is sent"
     await riderAccept(rider, ref);
     await go(rider, "/rider/dashboard");
     assert(/Wait for Lethela to send the shopping money/.test(await bodyText(rider)), "no wait");
-    const status = await rider.evaluate(
-      (orderRef) =>
-        fetch(`/api/orders/${orderRef}/status`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ status: "PICKED_UP" }),
-        }).then((r) => r.status),
-      ref,
-    );
-    assert(status >= 400, `picked up without a slip: ${status}`);
-    return `refused ${status}`;
+    await rider
+      .locator("li")
+      .filter({ hasText: ref })
+      .getByRole("link", { name: "Open delivery" })
+      .click();
+    await rider.waitForURL((url) => url.pathname.startsWith(`/rider/${ref}`));
+    await rider.getByRole("button", { name: "PICKED UP", exact: true }).click();
+    await rider.getByText(/Add the till slip/).waitFor({ timeout: 15000 });
+    return "picked up refused without a slip";
   }),
 );
 
@@ -1291,8 +1289,10 @@ await check("Buy for me: cancelled before shopping means a full refund", async (
   await openAdminOperations();
   const row = admin.locator("li").filter({ hasText: ref });
   const text = await row.first().innerText();
-  const full = (order.totalCents / 100).toFixed(2);
-  assert(text.includes(`Refund R`) && text.includes(full), `row: ${text.slice(0, 300)}`);
+  assert(
+    text.includes(`Refund R ${order.totalCents / 100} to the customer`),
+    `row: ${text.replace(/\s+/g, " ").slice(0, 300)}`,
+  );
   return `refund ${money(order.totalCents)}`;
 });
 
@@ -1570,7 +1570,7 @@ await check(
     const saved = await vendor.evaluate(
       async ([id, priceCents]) => {
         const r = await fetch(`/api/vendor/products/${id}`, {
-          method: "POST",
+          method: "PATCH",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ priceCents }),
         });
@@ -1603,7 +1603,7 @@ await check(
     );
     const approved = await admin.evaluate(async (id) => {
       const r = await fetch(`/api/admin/products/${id}`, {
-        method: "POST",
+        method: "PATCH",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ status: "APPROVED" }),
       });

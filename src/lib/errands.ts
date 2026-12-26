@@ -249,7 +249,7 @@ export function errandProblem(input: {
   if (input.lines.length === 0) return "Add at least one thing for us to buy.";
   for (const line of input.lines) {
     const label = restrictedGoods(line.name);
-    if (label) return `We can't buy “${line.name}”: ${label} are not part of this service.`;
+    if (label) return `We can't buy “${line.name}”. This service does not include ${label}.`;
   }
   if (restrictedGoods(input.notes || "")) return ERRAND_NOT_ALLOWED;
   if (input.budgetCents < ERRAND_MIN_CENTS) {

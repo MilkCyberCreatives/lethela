@@ -332,8 +332,8 @@ export default function BuyForMeForm({ hours }: { hours: { from: number; to: num
         />
       ) : (
         <form onSubmit={(event) => void review(event)} className="space-y-4" noValidate>
-          <fieldset className={cardClass}>
-            <Legend>What must we buy?</Legend>
+          <section className={cardClass}>
+            <h2 className="mb-3 text-lg font-bold">What must we buy?</h2>
             <div className="grid gap-3 md:grid-cols-2">
               {field("shopName", "Shop name", "e.g. the supermarket you like")}
               {field("shopArea", "Where is the shop?", "e.g. mall, street or suburb", {
@@ -420,10 +420,10 @@ export default function BuyForMeForm({ hours }: { hours: { from: number; to: num
                 </select>
               </Field>
             </div>
-          </fieldset>
+          </section>
 
-          <fieldset className={cardClass}>
-            <Legend>Where must we bring it?</Legend>
+          <section className={cardClass}>
+            <h2 className="mb-3 text-lg font-bold">Where must we bring it?</h2>
             <div className="grid items-end gap-2 sm:grid-cols-[1fr_auto]">
               <Field label="Delivery suburb or area">
                 <input
@@ -474,7 +474,7 @@ export default function BuyForMeForm({ hours }: { hours: { from: number; to: num
                 maxLength: 7,
               })}
             </div>
-          </fieldset>
+          </section>
 
           {problemBox}
           <Button
@@ -515,7 +515,10 @@ function Review({
   const amounts = [
     { label: "Shopping money (the most we spend)", cents: quote.budgetCents },
     { label: "Lethela service fee", cents: quote.serviceFeeCents },
-    { label: `Delivery (${quote.distanceKm.toFixed(1)} km)`, cents: quote.deliveryCents },
+    {
+      label: quote.distanceKm >= 0.1 ? `Delivery (${quote.distanceKm.toFixed(1)} km)` : "Delivery",
+      cents: quote.deliveryCents,
+    },
     ...(quote.riderTipCents ? [{ label: "Rider tip", cents: quote.riderTipCents }] : []),
   ];
   return (
@@ -599,10 +602,6 @@ function Review({
       </Button>
     </section>
   );
-}
-
-function Legend({ children }: { children: ReactNode }) {
-  return <legend className="mb-3 text-lg font-bold">{children}</legend>;
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
