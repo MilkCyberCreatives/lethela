@@ -187,6 +187,24 @@ if (summary?.ok) {
     `INFO stores: ${summary.stores.orderable} of ${summary.stores.registered} can take orders; unfinished ${summary.stores.unfinished} (missing: ${missing(summary.stores.missing)})`,
     `INFO riders: ${summary.riders.ready} of ${summary.riders.registered} can deliver, ${summary.riders.online} online now; unfinished ${summary.riders.unfinished} (missing: ${missing(summary.riders.missing)})`,
   );
+  console.log(lines.slice(-2).join("\n"));
+  if (typeof summary.orderingOpen === "boolean") {
+    // The owner's conditions for opening ordering (26 Dec 2026). The real test order and refund
+    // is the owner's to confirm, so it is only named here.
+    const waiting = [
+      summary.stores.orderable > 0 ? null : "a store that can take orders",
+      summary.riders.ready > 0 ? null : "a rider who can deliver",
+      summary.reminders?.emailSetUp && !summary.reminders?.lastError ? null : "working email",
+      summary.reminders?.whatsappSetUp && summary.reminders?.adminWhatsAppSet
+        ? null
+        : "order alerts to the owner",
+    ].filter(Boolean);
+    lines.push(
+      `INFO ordering ${summary.orderingOpen ? "OPEN" : "closed by the owner"}; Google sign-in ${summary.googleSignIn ? "on" : "off"}; before opening: ${[...waiting, "one real test order and refund, confirmed by the owner"].join(", ")}`,
+    );
+    console.log(lines.at(-1));
+  }
+  const printedLines = lines.length;
   const reminders = summary.reminders;
   if (reminders) {
     lines.push(
@@ -203,7 +221,7 @@ if (summary?.ok) {
       `INFO uploads: storage ${uploads.storage}; last upload error ${uploads.lastError ? `${uploads.lastError.at}: ${uploads.lastError.reason}` : "none recorded"}`,
     );
   }
-  console.log(lines.slice(-(2 + (reminders ? 2 : 0) + (uploads ? 1 : 0))).join("\n"));
+  console.log(lines.slice(printedLines).join("\n"));
 } else {
   lines.push(`INFO readiness -> ${readiness.response?.status ?? readiness.error?.message}`);
   console.log(lines.at(-1));

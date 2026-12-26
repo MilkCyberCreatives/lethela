@@ -1,3 +1,5 @@
+import { isGoogleAuthEnabled } from "@/lib/google-auth";
+import { isOrderingPaused } from "@/lib/ordering";
 import { prisma } from "@/lib/db";
 import { buildApprovalEmail } from "@/lib/approval-email";
 import { isBroadcastableEmail } from "@/lib/approval-broadcast";
@@ -220,12 +222,25 @@ export async function getOperatingSummary() {
       // Yes/no only: whether the admins' WhatsApp number for reports and order alerts is set.
       adminWhatsAppSet: adminWhatsAppNumbers().length > 0,
       lastWhatsAppError,
-      lastError,
+      // A refusal from before the last email that went out is old news.
+      lastError: currentEmailError(lastError, lastSentAt),
     },
+    // Yes/no only: what the owner still has to switch on.
+    orderingOpen: !isOrderingPaused(),
+    googleSignIn: isGoogleAuthEnabled(),
     // Where uploaded photos and documents go (database, supabase, local or none) and why the
     // last upload failed, if one did. No names, links or file contents.
     uploads: { storage: storageProvider(), lastError: lastUploadError },
   };
+}
+
+/** The last refused reminder, or null once a later reminder has gone out. */
+export function currentEmailError<T extends { at: string }>(
+  lastError: T | null,
+  lastSentAt: Date | null,
+): T | null {
+  if (!lastError || !lastSentAt) return lastError;
+  return new Date(lastError.at) > lastSentAt ? lastError : null;
 }
 
 const NUDGE_ERROR_ID = "nudge:error";
