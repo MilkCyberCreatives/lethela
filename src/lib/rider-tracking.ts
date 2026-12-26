@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { riderDropoff } from "@/lib/order-notifications";
 import { getOrderRealtimeChannel } from "@/lib/order-tracking-access";
 import { CONFIRMED_PAYMENT_STATUSES } from "@/lib/payment-status";
+import { pickupStore } from "@/lib/errands";
 import { pusherServer } from "@/lib/pusher-server";
 import { listFreshRiderLocations } from "@/lib/rider-offers";
 
@@ -123,12 +124,13 @@ export async function liveTrackingSnapshot() {
   const deliveryRows = deliveries.map((order) => {
     const riderPoint = point(order.riderLat, order.riderLng);
     const dropoff = riderDropoff(order.itemsJson);
+    const store = pickupStore(order.vendor, order.itemsJson);
     return {
       ref: order.ozowReference || order.publicId,
       status: order.status,
-      vendor: order.vendor?.name || "Store",
-      vendorArea: order.vendor?.suburb || null,
-      vendorPoint: point(order.vendor?.latitude, order.vendor?.longitude),
+      vendor: store.name || "Store",
+      vendorArea: store.suburb || null,
+      vendorPoint: point(store.latitude, store.longitude),
       destination: point(order.customerLat, order.customerLng),
       customerName: dropoff.customerName || null,
       dropoffAddress: dropoff.address || null,

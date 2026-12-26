@@ -302,28 +302,47 @@ export async function routeDistance(origin: LatLng, destination: LatLng): Promis
   };
 }
 
+async function geocodeViaGoogle(query: string): Promise<LatLng | null> {
+  const googleKey = mapsApiKey();
+  if (!googleKey) return null;
+  try {
+    const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+    url.searchParams.set("address", query);
+    url.searchParams.set("components", "country:ZA");
+    url.searchParams.set("key", googleKey);
+
+    const response = await fetch(url.toString(), { cache: "no-store" });
+    const json = await response.json();
+    const point = json?.results?.[0]?.geometry?.location;
+    if (point && Number.isFinite(point.lat) && Number.isFinite(point.lng)) {
+      return { lat: Number(point.lat), lng: Number(point.lng) };
+    }
+  } catch {
+    // The caller falls back to known areas and OpenStreetMap.
+  }
+  return null;
+}
+
+/**
+ * Finds one place, trying the most exact description first. Unlike geocodeSuburb it asks the map
+ * providers before the known area centres, because a shop is not at the centre of its suburb.
+ */
+export async function geocodePlace(descriptions: string[]): Promise<LatLng | null> {
+  const queries = descriptions.map((value) => value.trim()).filter(Boolean);
+  for (const query of queries) {
+    const point = (await geocodeViaGoogle(query)) ?? (await geocodeViaNominatim(query));
+    if (point && insideServiceArea(point)) return point;
+  }
+  const last = queries.at(-1);
+  return last ? geocodeSuburb(last) : null;
+}
+
 export async function geocodeSuburb(query: string): Promise<LatLng | null> {
   const clean = normalize(query);
   if (!clean) return null;
 
-  const googleKey = mapsApiKey();
-  if (googleKey) {
-    try {
-      const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
-      url.searchParams.set("address", query);
-      url.searchParams.set("components", "country:ZA");
-      url.searchParams.set("key", googleKey);
-
-      const response = await fetch(url.toString(), { cache: "no-store" });
-      const json = await response.json();
-      const point = json?.results?.[0]?.geometry?.location;
-      if (point && Number.isFinite(point.lat) && Number.isFinite(point.lng)) {
-        return { lat: Number(point.lat), lng: Number(point.lng) };
-      }
-    } catch {
-      // fallback below
-    }
-  }
+  const googlePoint = await geocodeViaGoogle(query);
+  if (googlePoint) return googlePoint;
 
   const direct = FALLBACK_AREAS.find((area) => area.key === clean);
   if (direct) return direct.point;

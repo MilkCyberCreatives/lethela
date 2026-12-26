@@ -29,6 +29,7 @@ import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import { countLicensedLiquorItems, getHomeProducts, getHomeVendors } from "@/lib/home-data";
 import { activeHeroPlacements } from "@/lib/hero-placements";
+import { isOrderingPaused } from "@/lib/ordering";
 import { MAX_LAUNCH_DELIVERY_DISTANCE_KM } from "@/lib/pricing";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
 import { distinctPhotos } from "@/lib/public-catalog";
@@ -173,6 +174,7 @@ export default async function HomePage() {
 
       <div className="border-t border-slate-100 pt-4">
         {hasMarketplaceItems ? null : <MarketplaceEmptyState area="Klipfontein View" />}
+        {isOrderingPaused() ? null : <BuyForMeStrip />}
         <HowItWorksStrip />
         {liquorCount > 0 ? <LiquorSection itemCount={liquorCount} /> : null}
         <BringLethelaForm />
@@ -259,6 +261,27 @@ function MarketplaceEmptyState({ area }: { area: string }) {
             Join as a rider
           </Link>
         </div>
+      </div>
+    </section>
+  );
+}
+
+function BuyForMeStrip() {
+  return (
+    <section className="container pt-6">
+      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold text-slate-900">Your shop is not on Lethela?</h2>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            Send us your list. We buy it for you, bring the slip and return what we did not spend.
+          </p>
+        </div>
+        <Link
+          href="/buy-for-me"
+          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-lethela-primary px-5 text-sm font-semibold text-white"
+        >
+          Buy for me
+        </Link>
       </div>
     </section>
   );

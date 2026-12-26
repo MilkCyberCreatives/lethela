@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { parseErrand, pickupStore } from "@/lib/errands";
+import { parseOrderPayload } from "@/lib/order-notifications";
 import { prisma } from "@/lib/db";
 
 export async function GET() {
@@ -19,6 +21,7 @@ export async function GET() {
       paymentStatus: true,
       totalCents: true,
       createdAt: true,
+      itemsJson: true,
       vendor: { select: { name: true, slug: true } },
       items: {
         select: {
@@ -40,13 +43,30 @@ export async function GET() {
       paymentStatus: order.paymentStatus,
       totalCents: order.totalCents,
       createdAt: order.createdAt,
-      vendor: order.vendor,
-      items: order.items.map((item) => ({
-        id: item.id,
-        qty: item.qty,
-        priceCents: item.priceCents,
-        name: item.product?.name || "Item",
-      })),
+      vendor: pickupStore(order.vendor, order.itemsJson),
+      items: orderLines(order),
     })),
   });
+}
+
+type OrderWithLines = {
+  itemsJson: string | null;
+  items: Array<{ id: string; qty: number; priceCents: number; product: { name: string } | null }>;
+};
+
+function orderLines(order: OrderWithLines) {
+  if (parseErrand(order.itemsJson)) {
+    return parseOrderPayload(order.itemsJson).items.map((item, index) => ({
+      id: String(index),
+      qty: item.qty || 1,
+      priceCents: 0,
+      name: item.name || "Item",
+    }));
+  }
+  return order.items.map((item) => ({
+    id: item.id,
+    qty: item.qty,
+    priceCents: item.priceCents,
+    name: item.product?.name || "Item",
+  }));
 }

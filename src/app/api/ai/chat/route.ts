@@ -6,6 +6,7 @@ import { getDemoOrderSummary, isDemoOrderRef } from "@/lib/demo-order";
 import { buildTrackingSnapshot, getTrackingEta } from "@/lib/order-tracking";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { searchCatalog } from "@/lib/search";
+import { pickupStore } from "@/lib/errands";
 import { runBoundedDbQuery } from "@/lib/query-timeout";
 import { getOrderWhatsAppPhone } from "@/lib/whatsapp-order";
 import { auth } from "@/auth";
@@ -175,7 +176,7 @@ async function getTrackedOrderSummary(id: string, userId: string | null) {
     id: order.ozowReference || order.publicId,
     status: order.status,
     eta: tracking.etaLabel || getTrackingEta(order.status),
-    vendor: order.vendor?.name ?? "Unknown vendor",
+    vendor: pickupStore(order.vendor, order.itemsJson).name ?? "Unknown vendor",
     progressPct: tracking.progressPct,
     href: `/orders/${encodeURIComponent(order.ozowReference || order.publicId)}`,
   };

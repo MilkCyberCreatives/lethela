@@ -8,6 +8,7 @@ import {
 } from "@/lib/order-operations";
 import {
   claimOrderNotification,
+  notifyAdminsOfOrder,
   notifyOrderStatusPush,
   notifyRiderOfAssignment,
   notifyRiderOfOffer,
@@ -16,6 +17,7 @@ import { settleWithin } from "@/lib/notification-channels";
 import { getOrderRealtimeChannel } from "@/lib/order-tracking-access";
 import { pusherServer } from "@/lib/pusher-server";
 import { CONFIRMED_PAYMENT_STATUSES, isCashOnDelivery } from "@/lib/payment-status";
+import { parseErrand, pickupStore, shoppingList } from "@/lib/errands";
 
 // A ready order is offered to the free riders closest to the store at the same
 // time, and the first one to tap Accept gets it. If nobody accepts, the offer
@@ -326,6 +328,7 @@ export async function offerOrder(orderId: string, options: { widen?: boolean } =
       status: true,
       paymentStatus: true,
       assignedRiderId: true,
+      itemsJson: true,
       vendor: { select: { suburb: true, city: true, latitude: true, longitude: true } },
     },
   });
@@ -336,8 +339,9 @@ export async function offerOrder(orderId: string, options: { widen?: boolean } =
   const offeredIds = new Set(existing.map((offer) => offer.rider_id));
   const currentWave = existing.reduce((max, offer) => Math.max(max, Number(offer.wave)), 0);
 
-  const candidates = await candidateRiders(order.id, order.vendor);
-  const nearby = candidates.filter((rider) => isNearby(rider, order.vendor));
+  const store = pickupStore(order.vendor, order.itemsJson);
+  const candidates = await candidateRiders(order.id, store);
+  const nearby = candidates.filter((rider) => isNearby(rider, store));
   // Nobody close by, or nobody accepted in time: everyone free and online hears.
   const wave = options.widen || currentWave >= 2 || nearby.length === 0 ? 2 : 1;
   const targets =
@@ -386,7 +390,14 @@ export async function acceptOffer(riderId: string, orderRef: string): Promise<Ac
   await ensureRiderOfferTables();
   const order = await prisma.order.findFirst({
     where: { OR: [{ publicId: orderRef }, { ozowReference: orderRef }] },
-    select: { id: true, publicId: true, ozowReference: true, status: true, assignedRiderId: true },
+    select: {
+      id: true,
+      publicId: true,
+      ozowReference: true,
+      status: true,
+      assignedRiderId: true,
+      itemsJson: true,
+    },
   });
   if (!order) return "not-offered";
   const rows = await prisma.$queryRawUnsafe<Array<{ status: string }>>(
@@ -455,6 +466,9 @@ export async function acceptOffer(riderId: string, orderRef: string): Promise<Ac
   }
   // The assignment is saved even if a message cannot go out.
   await notifyRiderOfAssignment(order.id, rider.id).catch(() => null);
+  if (parseErrand(order.itemsJson)) {
+    await notifyAdminsOfOrder(order.id, "errand-money").catch(() => null);
+  }
   await settleWithin(notifyOrderStatusPush(order.id, "RIDER_ASSIGNED"), 3000);
   return "accepted";
 }
@@ -487,6 +501,9 @@ export type RiderOfferView = {
   offeredAt: string;
   /** Cash on delivery: what the rider collects at the door, else 0. */
   collectCashCents: number;
+  /** Buy for me: the most to spend at the shop with Lethela's money, else null. */
+  shoppingCents: number | null;
+  shoppingLines: string[];
 };
 
 /** Open delivery requests for one rider. The customer's name and phone stay hidden until they accept. */
@@ -525,23 +542,30 @@ export async function listRiderOffers(riderId: string): Promise<RiderOfferView[]
     const order = byId.get(row.order_id);
     if (!order) return [];
     let dropoffArea = "";
+    let shoppingLines: string[] = [];
+    const errand = parseErrand(order.itemsJson);
+    const store = pickupStore(order.vendor, order.itemsJson);
     try {
-      dropoffArea = String(
-        JSON.parse(order.itemsJson || "{}")?.deliveryDetails?.destinationSuburb || "",
-      );
+      const payload = JSON.parse(order.itemsJson || "{}");
+      dropoffArea = String(payload?.deliveryDetails?.destinationSuburb || "");
+      if (errand) shoppingLines = shoppingList(payload?.items);
     } catch {
       dropoffArea = "";
     }
     return [
       {
         ref: order.publicId || order.ozowReference || order.id,
-        vendor: order.vendor.name,
-        pickupArea: [order.vendor.address, order.vendor.suburb].filter(Boolean).join(", "),
+        vendor: store.name,
+        pickupArea: errand
+          ? errand.shopArea
+          : [store.address, store.suburb].filter(Boolean).join(", "),
         dropoffArea: dropoffArea.trim(),
         distanceKm: row.distance_km === null ? null : Number(row.distance_km),
         earnCents: order.riderPayoutCents || order.deliveryFeeCents + (order.riderTipCents || 0),
         offeredAt: String(row.created_at),
         collectCashCents: isCashOnDelivery(order.paymentStatus) ? order.totalCents : 0,
+        shoppingCents: errand?.budgetCents ?? null,
+        shoppingLines,
       },
     ];
   });

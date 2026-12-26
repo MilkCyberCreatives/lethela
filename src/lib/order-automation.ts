@@ -15,6 +15,7 @@ import {
   offerOrder,
   resetOpenOffers,
 } from "@/lib/rider-offers";
+import { parseErrand, riderHasShoppingMoney } from "@/lib/errands";
 import { CONFIRMED_PAYMENT_STATUSES } from "@/lib/payment-status";
 
 // Lethela runs delivery, so a paid order should reach the customer without an
@@ -181,7 +182,7 @@ export async function runOrderSweep(options: { force?: boolean } = {}) {
         paymentStatus: { in: PAID_STATUSES },
         createdAt: { gte: since },
       },
-      select: { id: true, assignedRiderId: true, updatedAt: true },
+      select: { id: true, assignedRiderId: true, updatedAt: true, itemsJson: true },
       take: 50,
     }),
   ]);
@@ -219,7 +220,13 @@ export async function runOrderSweep(options: { force?: boolean } = {}) {
     if (waited >= RIDER_REMINDER_AFTER_MS) {
       if (await claimOrderNotification(order.id, `rider-reminder:${riderId}`, "auto")) {
         reminders += 1;
-        await remindRiderOfPickup(order.id, riderId).catch(countFailure);
+        // A rider waiting for shopping money can't do anything yet; the admins can.
+        const errand = parseErrand(order.itemsJson);
+        await (
+          errand && !riderHasShoppingMoney(errand, riderId)
+            ? notifyAdminsOfOrder(order.id, "errand-money")
+            : remindRiderOfPickup(order.id, riderId)
+        ).catch(countFailure);
       }
     }
     if (waited >= RIDER_ESCALATE_AFTER_MS) {

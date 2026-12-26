@@ -12,6 +12,7 @@ import { settleWithin } from "@/lib/notification-channels";
 import { canTransitionOrderStatus, ORDER_STATUSES } from "@/lib/order-state";
 import { parseOrderPayload } from "@/lib/order-notifications";
 import { recordOrderEvent } from "@/lib/order-operations";
+import { errandStatusProblem, refundCancelledErrand } from "@/lib/errand-orders";
 import { dispatchReadyOrder, dispatchWaitingOrders } from "@/lib/order-automation";
 
 const BodySchema = z.object({
@@ -152,6 +153,10 @@ export async function POST(req: NextRequest, { params }: Params) {
       { status: 400 },
     );
   }
+  const errandProblem = errandStatusProblem(order.itemsJson, canonicalStatus);
+  if (errandProblem) {
+    return NextResponse.json({ ok: false, error: errandProblem }, { status: 409 });
+  }
   const orderPayload = parseOrderPayload(order.itemsJson);
   const containsAlcohol = Boolean(
     orderPayload.deliveryDetails?.containsAlcohol ||
@@ -216,6 +221,10 @@ export async function POST(req: NextRequest, { params }: Params) {
     });
   } catch {
     // do not block successful updates when realtime is not configured
+  }
+
+  if (canonicalStatus === "CANCELLED") {
+    await refundCancelledErrand(order.publicId).catch(() => null);
   }
 
   // A ready order (from the store, or after a rider declines) goes straight to the

@@ -1,3 +1,4 @@
+import { ERRAND_STORE_SLUG } from "@/lib/errands";
 import { prisma } from "@/server/db";
 import { shouldUseCatalogFallbackBeforeQuery } from "@/lib/catalog-runtime";
 import { withQueryTimeout } from "@/lib/query-timeout";
@@ -160,6 +161,8 @@ export async function getUserExperienceSnapshot(
       where: {
         userId,
         paymentStatus: { in: CONFIRMED_PAYMENT_STATUSES },
+        // "Order again" needs a store on Lethela, which a buy-for-me shop is not.
+        vendor: { slug: { not: ERRAND_STORE_SLUG } },
       },
       orderBy: { createdAt: "desc" },
       take: 8,

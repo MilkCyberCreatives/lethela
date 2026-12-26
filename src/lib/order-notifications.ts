@@ -12,6 +12,8 @@ import { sendPushToAdmins, sendPushToUsers } from "@/lib/push-notifications";
 import { createNotification, createNotificationForUsers, notifyStaff } from "@/lib/notifications";
 import { absoluteUrl } from "@/lib/site";
 import { isCashOnDelivery, isOnlinePaid } from "@/lib/payment-status";
+import { isGuestEmail } from "@/lib/guest-customers";
+import { ERRAND_STAGES, errandTrackingStatus, parseErrand, pickupStore } from "@/lib/errands";
 
 type OrderPayloadItem = {
   name?: string;
@@ -150,6 +152,9 @@ function cashLine(collectCashCents: number | undefined) {
     : "";
 }
 
+const ERRAND_RIDER_LINE =
+  "Buy for me: Lethela sends you the shopping money first. Never use your own money, and keep the till slip.";
+
 export function buildRiderAssignmentMessage(input: {
   orderRef: string;
   vendorName: string;
@@ -158,14 +163,16 @@ export function buildRiderAssignmentMessage(input: {
   earnCents: number;
   dashboardUrl: string;
   collectCashCents?: number;
+  isErrand?: boolean;
 }) {
   return [
     `New Lethela delivery for you: ${input.orderRef}`,
-    `Collect from: ${joinAddress(input.vendorName, input.pickupAddress) || "See your dashboard"}`,
+    `${input.isErrand ? "Buy at" : "Collect from"}: ${joinAddress(input.vendorName, input.pickupAddress) || "See your dashboard"}`,
     `Deliver to: ${input.dropoff.address || "See your dashboard"}`,
     input.dropoff.landmark ? `Landmark: ${input.dropoff.landmark}` : "",
     input.dropoff.containsAlcohol ? "Liquor order: check the customer's ID at handover." : "",
     cashLine(input.collectCashCents),
+    input.isErrand ? ERRAND_RIDER_LINE : "",
     `You earn: ${rand(input.earnCents)}`,
     `Customer details and delivery buttons: ${input.dashboardUrl}`,
   ]
@@ -370,6 +377,7 @@ export async function notifyOrderStatusPush(
       publicId: true,
       ozowReference: true,
       userId: true,
+      itemsJson: true,
       vendor: {
         select: {
           ownerId: true,
@@ -397,6 +405,10 @@ export async function notifyOrderStatusPush(
 
   const orderRef = order.publicId || order.ozowReference || orderId;
   const label = status.replaceAll("_", " ").toLowerCase();
+  const stage = parseErrand(order.itemsJson) ? ERRAND_STAGES[errandTrackingStatus(status)] : null;
+  const customerBody = stage
+    ? `${orderRef}: ${stage.label.toLowerCase()}. ${stage.detail}`
+    : `${orderRef} is now ${label}.`;
   const vendorUserIds = [
     order.vendor.ownerId,
     ...order.vendor.members.map((member) => member.userId),
@@ -412,7 +424,7 @@ export async function notifyOrderStatusPush(
     }),
     sendPushToUsers(customerUserIds, "orderUpdatesEnabled", {
       title: "Order status updated",
-      body: `${orderRef} is now ${label}.`,
+      body: customerBody,
       url: `/orders/${orderRef}`,
       tag: `lethela-order-${orderRef}`,
     }),
@@ -431,7 +443,9 @@ type AdminOrderEvent =
   | "no-rider-accepted"
   | "cancelled"
   | "store-slow"
-  | "rider-slow";
+  | "rider-slow"
+  | "errand-money"
+  | "errand-refund";
 
 const ADMIN_ORDER_ALERTS: Record<AdminOrderEvent, { title: string; action: string }> = {
   paid: { title: "New paid order", action: "Watch for the vendor to accept it." },
@@ -454,6 +468,30 @@ const ADMIN_ORDER_ALERTS: Record<AdminOrderEvent, { title: string; action: strin
   "rider-slow": {
     title: "Rider has not collected an order",
     action: "Assigned more than 30 minutes ago and the rider was reminded. Call the rider.",
+  },
+  "errand-money": {
+    title: "Send shopping money",
+    action: "A rider accepted this request and can't shop until you send the money.",
+  },
+  "errand-refund": {
+    title: "Refund unspent shopping money",
+    action: "The shopping is done for less than the customer paid. Refund the difference.",
+  },
+};
+
+const ERRAND_ORDER_ALERTS: Partial<Record<AdminOrderEvent, { title: string; action: string }>> = {
+  paid: {
+    title: "New buy-for-me request",
+    action: "Riders nearby are being asked. When one accepts, send them the shopping money.",
+  },
+  ready: {
+    title: "Buy-for-me request needs a rider",
+    action: "No free rider is online to take it. Assign an approved rider now.",
+  },
+  "rider-slow": {
+    title: "Buy-for-me request is taking long",
+    action:
+      "A rider accepted more than 30 minutes ago. Check the shopping money was sent, then call them.",
   },
 };
 
@@ -489,6 +527,8 @@ export async function notifyAdminsOfOrder(orderId: string, event: AdminOrderEven
   if (!order) return { delivered: false as const };
 
   const orderRef = order.publicId || order.ozowReference || orderId;
+  const errand = parseErrand(order.itemsJson);
+  const storeName = cleanLine(pickupStore(order.vendor, order.itemsJson).name);
   const details = parseOrderPayload(order.itemsJson).deliveryDetails;
   const address = [details?.standNumber, details?.streetSection, details?.destinationSuburb]
     .map(cleanLine)
@@ -496,12 +536,15 @@ export async function notifyAdminsOfOrder(orderId: string, event: AdminOrderEven
     .join(", ");
   const { title, action } = isCashOnDelivery(order.paymentStatus)
     ? (CASH_ORDER_ALERTS[event] ?? ADMIN_ORDER_ALERTS[event])
-    : ADMIN_ORDER_ALERTS[event];
+    : errand
+      ? (ERRAND_ORDER_ALERTS[event] ?? ADMIN_ORDER_ALERTS[event])
+      : ADMIN_ORDER_ALERTS[event];
   const adminUrl = absoluteUrl("/admin?view=operations");
   const reason = event === "cancelled" ? cleanLine(order.statusReason) : "";
   const lines = [
     `${title}: ${orderRef}`,
-    `Vendor: ${cleanLine(order.vendor.name)}`,
+    `${errand ? "Shop" : "Vendor"}: ${storeName}`,
+    ...(errand ? [`Shopping money: up to ${rand(errand.budgetCents)}`] : []),
     ...(reason ? [`Reason: ${reason}`] : []),
     `Total: ${rand(order.totalCents)} (delivery ${rand(order.deliveryFeeCents)})`,
     `Deliver to: ${address || "See order"}`,
@@ -519,7 +562,7 @@ export async function notifyAdminsOfOrder(orderId: string, event: AdminOrderEven
       notifyStaff({
         type: `order-${event}`,
         title,
-        body: `${orderRef} from ${cleanLine(order.vendor.name)}. ${action}`,
+        body: `${orderRef} from ${storeName}. ${action}`,
         href: "/admin?view=operations",
       }),
       3000,
@@ -527,7 +570,7 @@ export async function notifyAdminsOfOrder(orderId: string, event: AdminOrderEven
     settleWithin(
       sendPushToAdmins({
         title,
-        body: `${orderRef} from ${cleanLine(order.vendor.name)}. ${action}`,
+        body: `${orderRef} from ${storeName}. ${action}`,
         url: "/admin?view=operations",
         tag: `lethela-admin-order-${orderRef}`,
       }),
@@ -585,17 +628,22 @@ export async function notifyRiderOfAssignment(orderId: string, riderApplicationI
   }
 
   const orderRef = order.publicId || order.ozowReference || orderId;
-  const vendorName = cleanLine(order.vendor.name);
+  const store = pickupStore(order.vendor, order.itemsJson);
+  const vendorName = cleanLine(store.name);
+  const isErrand = Boolean(parseErrand(order.itemsJson));
   const text = buildRiderAssignmentMessage({
     orderRef,
     vendorName,
-    pickupAddress: joinAddress(order.vendor.address, order.vendor.suburb, order.vendor.city),
+    pickupAddress: joinAddress(store.address, store.suburb, store.city),
     dropoff: riderDropoff(order.itemsJson),
     earnCents: order.riderPayoutCents || order.deliveryFeeCents + (order.riderTipCents || 0),
     dashboardUrl: absoluteUrl("/rider/dashboard"),
     collectCashCents: isCashOnDelivery(order.paymentStatus) ? order.totalCents : 0,
+    isErrand,
   });
-  const summary = `${orderRef}: collect from ${vendorName}.`;
+  const summary = isErrand
+    ? `${orderRef}: buy at ${vendorName}. Wait for the shopping money first.`
+    : `${orderRef}: collect from ${vendorName}.`;
   const email = cleanLine(rider.email);
   const phone = cleanLine(rider.phone);
 
@@ -660,11 +708,16 @@ export function buildCustomerCancellationMessage(input: {
   paid: boolean;
   totalCents: number;
   orderUrl: string;
+  /** Buy for me: the goods were already bought, so the refund is not simply everything paid. */
+  alreadyBought?: boolean;
 }) {
   return [
     `Sorry, your Lethela order ${input.orderRef} from ${input.vendorName} has been cancelled.`,
     input.reason ? `Reason: ${input.reason}` : "",
-    input.paid
+    input.alreadyBought
+      ? "Your items were already bought, so we will contact you about your money."
+      : "",
+    input.paid && !input.alreadyBought
       ? `You paid ${rand(input.totalCents)}. We will refund you and let you know when it is done.`
       : "",
     `Order details: ${input.orderUrl}`,
@@ -698,7 +751,8 @@ export async function notifyCustomerOfCancellation(orderId: string) {
   const details = parseOrderPayload(order.itemsJson).deliveryDetails;
   const text = buildCustomerCancellationMessage({
     orderRef,
-    vendorName: cleanLine(order.vendor.name),
+    vendorName: cleanLine(pickupStore(order.vendor, order.itemsJson).name),
+    alreadyBought: Boolean(parseErrand(order.itemsJson)?.purchase),
     reason: cleanLine(order.statusReason),
     paid: isOnlinePaid(order.paymentStatus),
     totalCents: order.totalCents,
@@ -741,6 +795,94 @@ export async function notifyCustomerOfCancellation(orderId: string) {
 
   await Promise.all(tasks);
   return { delivered: true as const };
+}
+
+type OrderMessage = { title: string; body: string };
+
+/** Tells the customer something about their order by bell, push, email and WhatsApp. */
+export async function notifyCustomerOfOrder(orderId: string, message: OrderMessage) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: {
+      publicId: true,
+      ozowReference: true,
+      itemsJson: true,
+      userId: true,
+      user: { select: { email: true } },
+    },
+  });
+  if (!order) return;
+  const orderRef = order.publicId || order.ozowReference || orderId;
+  const details = parseOrderPayload(order.itemsJson).deliveryDetails;
+  await sendOrderMessage(message, {
+    userId: order.userId,
+    // Guests have a placeholder address that no mail server accepts.
+    email: isGuestEmail(order.user?.email) ? "" : cleanLine(order.user?.email),
+    phone: cleanLine(details?.whatsappNumber) || cleanLine(details?.customerPhone),
+    type: "order-update",
+    href: `/orders/${orderRef}`,
+  });
+}
+
+/** Tells a rider something about an order they have. */
+export async function notifyRiderOfOrder(
+  orderId: string,
+  riderApplicationId: string,
+  message: OrderMessage,
+) {
+  const rider = await prisma.riderApplication.findUnique({
+    where: { id: riderApplicationId },
+    select: { email: true, phone: true, userId: true },
+  });
+  if (!rider) return;
+  await sendOrderMessage(message, {
+    userId: rider.userId,
+    email: cleanLine(rider.email),
+    phone: cleanLine(rider.phone),
+    type: "rider-update",
+    href: "/rider/dashboard",
+  });
+}
+
+async function sendOrderMessage(
+  message: OrderMessage,
+  to: { userId: string | null; email: string; phone: string; type: string; href: string },
+) {
+  const text = `${message.title}\n${message.body}\n${absoluteUrl(to.href)}`;
+  const tasks: Promise<unknown>[] = [];
+  if (to.userId) {
+    tasks.push(
+      settleWithin(
+        createNotification({ userId: to.userId, type: to.type, href: to.href, ...message }),
+        3000,
+      ),
+      settleWithin(
+        sendPushToUsers([to.userId], "orderUpdatesEnabled", {
+          ...message,
+          url: to.href,
+          tag: `lethela-${to.type}-${to.href}`,
+        }),
+        3000,
+      ),
+    );
+  }
+  if (to.email) {
+    tasks.push(
+      settleWithin(
+        sendEmail({
+          to: to.email,
+          subject: message.title,
+          text,
+          html: linesToHtml(text.split("\n")),
+        }),
+        3000,
+      ),
+    );
+  }
+  if (hasWhatsAppChannel() && to.phone) {
+    tasks.push(settleWithin(sendTwilioWhatsApp({ to: to.phone, body: text }), 3000));
+  }
+  await Promise.all(tasks);
 }
 
 /** Reminds a store about a paid order it has not accepted yet. */
@@ -814,6 +956,7 @@ export async function remindRiderOfPickup(orderId: string, riderApplicationId: s
       select: {
         publicId: true,
         ozowReference: true,
+        itemsJson: true,
         vendor: { select: { name: true, address: true, suburb: true, city: true } },
       },
     }),
@@ -825,10 +968,11 @@ export async function remindRiderOfPickup(orderId: string, riderApplicationId: s
   if (!order || !rider) return { delivered: false as const };
 
   const orderRef = order.publicId || order.ozowReference || orderId;
-  const vendorName = cleanLine(order.vendor.name);
+  const store = pickupStore(order.vendor, order.itemsJson);
+  const vendorName = cleanLine(store.name);
   const dashboardUrl = absoluteUrl("/rider/dashboard");
   const text = [
-    `Reminder: please collect Lethela order ${orderRef} from ${joinAddress(vendorName, order.vendor.address, order.vendor.suburb, order.vendor.city)}.`,
+    `Reminder: please collect Lethela order ${orderRef} from ${joinAddress(vendorName, store.address, store.suburb, store.city)}.`,
     "If you can't take it, tap Decline assignment so another rider gets it.",
     `Dashboard: ${dashboardUrl}`,
   ].join("\n");
@@ -876,14 +1020,16 @@ export function buildRiderOfferMessage(input: {
   earnCents: number;
   dashboardUrl: string;
   collectCashCents?: number;
+  isErrand?: boolean;
 }) {
   return [
     `New Lethela delivery request near you: ${input.orderRef}`,
-    `Collect from: ${joinAddress(input.vendorName, input.pickupAddress) || "See your dashboard"}${
+    `${input.isErrand ? "Buy at" : "Collect from"}: ${joinAddress(input.vendorName, input.pickupAddress) || "See your dashboard"}${
       input.distanceKm !== null ? ` (${input.distanceKm.toFixed(1)} km from you)` : ""
     }`,
     input.dropoffArea ? `Deliver to: ${input.dropoffArea}` : "",
     cashLine(input.collectCashCents),
+    input.isErrand ? ERRAND_RIDER_LINE : "",
     `You earn: ${rand(input.earnCents)}`,
     "Other riders nearby got this request too. The first rider to tap Accept gets it.",
     `Accept here: ${input.dashboardUrl}`,
@@ -921,19 +1067,22 @@ export async function notifyRiderOfOffer(
   if (!order || !rider) return { delivered: false as const };
 
   const orderRef = order.publicId || order.ozowReference || orderId;
-  const vendorName = cleanLine(order.vendor.name);
+  const store = pickupStore(order.vendor, order.itemsJson);
+  const vendorName = cleanLine(store.name);
+  const isErrand = Boolean(parseErrand(order.itemsJson));
   const earnCents = order.riderPayoutCents || order.deliveryFeeCents + (order.riderTipCents || 0);
   const text = buildRiderOfferMessage({
     orderRef,
     vendorName,
-    pickupAddress: joinAddress(order.vendor.address, order.vendor.suburb, order.vendor.city),
+    pickupAddress: joinAddress(store.address, store.suburb, store.city),
     dropoffArea: cleanLine(parseOrderPayload(order.itemsJson).deliveryDetails?.destinationSuburb),
     distanceKm,
     earnCents,
     dashboardUrl: absoluteUrl("/rider/dashboard"),
     collectCashCents: isCashOnDelivery(order.paymentStatus) ? order.totalCents : 0,
+    isErrand,
   });
-  const summary = `Collect from ${vendorName}, earn ${rand(earnCents)}.${
+  const summary = `${isErrand ? "Shop at" : "Collect from"} ${vendorName}, earn ${rand(earnCents)}.${
     isCashOnDelivery(order.paymentStatus) ? ` Cash order: collect ${rand(order.totalCents)}.` : ""
   } First to accept gets it.`;
   const phone = cleanLine(rider.phone);

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminRequest } from "@/lib/admin-auth";
+import { ERRAND_STORE_SLUG } from "@/lib/errands";
 import { prisma } from "@/lib/db";
 
 const TAKE = 5;
@@ -41,6 +42,7 @@ export async function GET(req: NextRequest) {
     }),
     prisma.vendor.findMany({
       where: {
+        slug: { not: ERRAND_STORE_SLUG },
         OR: [
           { name: { contains: query } },
           { email: { contains: query } },

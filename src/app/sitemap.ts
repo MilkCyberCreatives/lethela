@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getFallbackProducts, getFallbackVendorCards } from "@/lib/catalog-fallback";
 import { shouldPreferCatalogFallback } from "@/lib/catalog-runtime";
 import { isPublicMarketplaceProduct, isPublicMarketplaceVendor } from "@/lib/public-catalog";
+import { isOrderingPaused } from "@/lib/ordering";
 import { runBoundedDbQuery } from "@/lib/query-timeout";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 import { TOWNSHIP_CATEGORIES, categoryToSlug } from "@/lib/categories";
@@ -49,6 +50,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    ...(isOrderingPaused()
+      ? []
+      : [
+          {
+            url: `${SITE_URL}/buy-for-me`,
+            changeFrequency: "monthly" as const,
+            priority: 0.7,
+          },
+        ]),
     {
       url: `${SITE_URL}/how-it-works`,
       changeFrequency: "monthly",

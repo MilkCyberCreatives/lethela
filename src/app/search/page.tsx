@@ -10,6 +10,7 @@ import ProductCard from "@/components/ProductCard";
 import { cookies } from "next/headers";
 import SearchAgeGate from "@/components/SearchAgeGate";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { isOrderingPaused } from "@/lib/ordering";
 import { buildWhatsAppSupportLink } from "@/lib/support";
 
 type SearchParamValue = string | string[] | undefined;
@@ -200,6 +201,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
                   >
                     Ask us to stock it
                   </a>
+                  {isOrderingPaused() ? null : (
+                    <Link
+                      href="/buy-for-me"
+                      className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-5 font-semibold text-slate-900 hover:bg-white"
+                    >
+                      Send us to buy it for you
+                    </Link>
+                  )}
                   <Link
                     href="/#vendors-near-you"
                     className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-5 font-semibold text-slate-900 hover:bg-white"

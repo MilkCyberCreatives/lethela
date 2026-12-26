@@ -81,6 +81,31 @@ export default function TermsPage() {
         </p>
       </Section>
 
+      <Section title="Buy for me">
+        <p>
+          With Buy for me you ask {LEGAL_COMPANY_NAME} to buy everyday goods for you, as your agent,
+          from a shop you choose, and to deliver them. The shop is the seller of the goods. Lethela
+          is not connected to the shop, unless we say so, and only uses its name to know where to
+          buy.
+        </p>
+        <p>
+          You set the most we may spend and pay that amount, our service fee, delivery and any tip
+          before we shop. We show each amount before you pay. We never spend more than you allowed.
+          We keep your shopping money for your order only, record what was spent, show you the till
+          slip and pay back what was not used, with the service fee on it.
+        </p>
+        <p>
+          You can cancel and get everything back until the goods are bought. After that, problems
+          with the goods are handled under the shop&apos;s own returns and your rights in law, and
+          we help you with the slip. If an item is sold out, the rider follows the choice you made
+          on your request.
+        </p>
+        <p>
+          We do not buy alcohol, tobacco or vapes, medicine, gas or fuel, airtime, vouchers, bets,
+          weapons or anything unlawful, and we may refuse or cancel a request that includes them.
+        </p>
+      </Section>
+
       <Section title="Age-restricted products">
         <p>
           Liquor is a restricted 18+ category. Lethela does not sell liquor directly; liquor is sold

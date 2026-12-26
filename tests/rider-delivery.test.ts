@@ -96,7 +96,9 @@ test("the rider dashboard shows where to deliver and who to call", async () => {
   const api = await source("src/app/api/riders/me/route.ts");
   assert.match(api, /assignedRiderId: application\?\.id \|\| "__none__"/);
   assert.match(api, /dropoff: riderDropoff\(order\.itemsJson\)/);
-  assert.match(api, /vendorPhone: order\.vendor\?\.phone \|\| null/);
+  // The store, or for a buy-for-me order the shop the customer named.
+  assert.match(api, /const store = pickupStore\(order\.vendor, order\.itemsJson\)/);
+  assert.match(api, /vendorPhone: store\.phone \|\| null/);
   const card = await source("src/components/rider/RiderDashboardClient.tsx");
   assert.match(card, /Deliver to \{order\.dropoff\.address/);
   assert.match(card, /href=\{telHref\(order\.dropoff\.phone\)\}/);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, MessageCircle, Music2, Youtube } from "lucide-react";
 import { getFooterSocialLinks, LEGAL_SERVICE_AREA, LEGAL_SUPPORT_EMAIL } from "@/lib/legal";
+import { isOrderingPaused } from "@/lib/ordering";
 import { trackWhatsAppClick } from "@/lib/visitor";
 import { getOrderWhatsAppPhone } from "@/lib/whatsapp-order";
 import { reopenCookieConsent } from "@/lib/cookie-consent";
@@ -20,6 +21,8 @@ const POPULAR_SOCIALS = [
 const EXPLORE_LINKS = [
   { href: "/search", label: "Search" },
   { href: "/categories", label: "All categories" },
+  // Linked only while people can use it.
+  ...(isOrderingPaused() ? [] : [{ href: "/buy-for-me", label: "Buy for me" }]),
   { href: "/how-it-works", label: "How it works" },
   { href: "/areas/klipfontein-view", label: "Klipfontein View" },
   { href: "/categories/groceries", label: "Groceries" },
@@ -28,7 +31,7 @@ const EXPLORE_LINKS = [
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/faq", label: "FAQ" },
-] as const;
+];
 
 const BUSINESS_LINKS = [
   { href: "/vendors/register", label: "Become a Vendor" },

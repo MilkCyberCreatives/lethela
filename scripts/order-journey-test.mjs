@@ -15,6 +15,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import sharp from "sharp";
 import { PrismaClient } from "@prisma/client";
 import {
   assertLocalDatabase,
@@ -409,12 +410,12 @@ async function riderAccept(page, ref) {
   await page.waitForTimeout(1500);
 }
 
-async function riderDeliver(page, ref) {
+async function riderDeliver(page, ref, labels = ["PICKED UP", "ON THE WAY", "DELIVERED"]) {
   const item = page.locator("li").filter({ hasText: ref }).filter({ hasText: "Deliver to" });
   await item.getByRole("link", { name: "Open delivery" }).click();
   await page.waitForURL((url) => url.pathname.startsWith(`/rider/${ref}`));
   await page.waitForLoadState("load");
-  for (const label of ["PICKED UP", "ON THE WAY", "DELIVERED"]) {
+  for (const label of labels) {
     const response = page.waitForResponse((r) => r.url().includes(`/api/orders/${ref}/status`));
     await page.getByRole("button", { name: label, exact: true }).click();
     const res = await response;
@@ -1126,6 +1127,181 @@ await check("Admin Customers lists the guest as Guest", async () => {
   const text = await row.innerText();
   assert(/Guest/.test(text.replace("Guest Buyer", "")), `row: ${text.slice(0, 160)}`);
   return text.replace(/\s+/g, " ").slice(0, 120);
+});
+
+// ---------- buy for me: paid first, bought with Lethela's money, change goes back
+async function fillErrand(page, item) {
+  await go(page, "/buy-for-me");
+  await page.getByLabel("Shop name").fill("Corner Supermarket");
+  await page.getByLabel("Where is the shop?").fill("Klipfontein View");
+  await page.getByLabel("Item 1", { exact: true }).fill(item);
+  await page.getByLabel("How many of item 1").fill("2");
+  await page.getByLabel(/The most we may spend/).fill("200");
+  await page.getByLabel("Delivery suburb or area").fill("Klipfontein View, Midrand");
+  await page.getByLabel("Stand or house number").fill("Stand 45");
+  await page.getByLabel("Your name").fill("Errand Buyer");
+  await page.getByLabel("Phone number").fill("0720000099");
+  await page.getByRole("button", { name: "See the total" }).click();
+}
+
+async function payErrand() {
+  await fillErrand(guest, "Brown bread 700g");
+  await guest.getByRole("heading", { name: "Check your request" }).waitFor({ timeout: 20000 });
+  await guest.getByRole("checkbox").check();
+  await shot(guest, "buy-for-me-review");
+  await guest.getByRole("button", { name: /Pay .* with Ozow/ }).click();
+  await guest.waitForURL(/pay\.ozow\.com/, { timeout: 30000 });
+  const p = Object.fromEntries(new URL(guestCtx.ozowRedirects.at(-1)).searchParams);
+  const ref = p.TransactionReference;
+  const before = await prisma.order.findUnique({ where: { publicId: ref } });
+  assert(before.status === "PENDING_PAYMENT", `before payment: ${before.status}`);
+  assert(money(before.totalCents) === money(Number(p.Amount) * 100), `amount ${p.Amount}`);
+  const res = await postOzow(ozowCallbackBody({ ref, txnId: `TXN-${ref}`, amount: p.Amount }));
+  assert(res.status === 200 && res.json.ok, `callback ${res.status}`);
+  return { ref, order: before, successUrl: p.SuccessUrl };
+}
+
+const orderErrand = async (ref) =>
+  JSON.parse((await prisma.order.findUnique({ where: { publicId: ref } })).itemsJson).errand;
+
+async function openAdminOperations() {
+  await go(admin, "/admin?view=operations");
+  await admin.getByRole("heading", { name: "Buy for me" }).waitFor({ timeout: 20000 });
+  await admin.waitForTimeout(1500);
+}
+
+await check("Buy for me refuses alcohol before any payment", async () => {
+  await fillErrand(guest, "6 pack beer");
+  const alert = guest.getByRole("alert").filter({ hasText: "alcohol" });
+  await alert.waitFor({ timeout: 10000 });
+  await shot(guest, "buy-for-me-form");
+  return (await alert.innerText()).slice(0, 80);
+});
+
+await check("Buy for me: customer pays first, then riders are asked at once", async () => {
+  state.errand = await payErrand();
+  const order = await prisma.order.findUnique({ where: { publicId: state.errand.ref } });
+  assert(order.paymentStatus === "PAID" && order.status === "READY_FOR_PICKUP", order.status);
+  assert(order.vendorPayoutCents === 0, `store payout ${order.vendorPayoutCents}`);
+  await guest.goto(state.errand.successUrl, { waitUntil: "load" });
+  const link = guest.locator(`a[href*="/orders/${state.errand.ref}"]`).first();
+  state.errand.trackUrl = await link.getAttribute("href");
+  return `${state.errand.ref} paid ${money(order.totalCents)}`;
+});
+
+await check("Buy for me: rider accepts but cannot shop before the money is sent", () =>
+  expecting([400, 409], async () => {
+    const { ref } = state.errand;
+    assert(await waitForOffer(rider, ref), "no request");
+    assert(/Never use your own/.test(await bodyText(rider)), "no own-money warning");
+    await riderAccept(rider, ref);
+    await go(rider, "/rider/dashboard");
+    assert(/Wait for Lethela to send the shopping money/.test(await bodyText(rider)), "no wait");
+    await rider
+      .locator("li")
+      .filter({ hasText: ref })
+      .getByRole("link", { name: "Open delivery" })
+      .click();
+    await rider.waitForURL((url) => url.pathname.startsWith(`/rider/${ref}`));
+    await rider.getByRole("button", { name: "PICKED UP", exact: true }).click();
+    await rider.getByText(/Add the till slip/).waitFor({ timeout: 15000 });
+    return "picked up refused without a slip";
+  }),
+);
+
+await check("Buy for me: admin records the shopping money", async () => {
+  await openAdminOperations();
+  await admin.getByLabel("Payment reference").fill("EFT-E2E-1");
+  await shot(admin, "buy-for-me-admin");
+  await admin.getByRole("button", { name: /I sent .* to the rider/ }).click();
+  await admin.getByText("Saved.").waitFor({ timeout: 15000 });
+  const errand = await orderErrand(state.errand.ref);
+  assert(errand.money?.reference === "EFT-E2E-1", "money not saved");
+  return money(errand.money.amountCents);
+});
+
+await check("Buy for me: rider adds the slip, over budget refused, then delivers", () =>
+  expecting([409], async () => {
+    const { ref } = state.errand;
+    await go(rider, "/rider/dashboard");
+    const slipPhoto = await sharp({
+      create: { width: 600, height: 900, channels: 3, background: "#ffffff" },
+    })
+      .png()
+      .toBuffer();
+    await rider
+      .getByLabel("Photo of the till slip")
+      .setInputFiles({ name: "slip.png", mimeType: "image/png", buffer: slipPhoto });
+    await rider.getByLabel(/Total on the till slip/).fill("250");
+    await rider.getByRole("button", { name: "Shopping done" }).click();
+    await rider.getByText(/more than the R/).waitFor({ timeout: 15000 });
+    await rider.getByLabel(/Total on the till slip/).fill("150");
+    await rider.getByLabel(/Anything sold out/).fill("Bought white bread");
+    await shot(rider, "buy-for-me-rider");
+    await rider.getByRole("button", { name: "Shopping done" }).click();
+    await rider.getByText(/Slip saved/).waitFor({ timeout: 15000 });
+    const status = await riderDeliver(rider, ref, ["ON THE WAY", "DELIVERED"]);
+    assert(status === "DELIVERED", status);
+    return status;
+  }),
+);
+
+await check("Buy for me: customer sees the slip and the change", async () => {
+  await go(guest, state.errand.trackUrl.replace(BASE, ""));
+  const slip = guest.getByRole("link", { name: "See the till slip" });
+  await slip.waitFor({ timeout: 15000 });
+  await shot(guest, "buy-for-me-tracking");
+  const href = await slip.getAttribute("href");
+  const opened = await fetch(`${BASE}${href}`);
+  assert(opened.ok && opened.headers.get("content-type") === "image/webp", `slip ${opened.status}`);
+  const stranger = await fetch(`${BASE}${href.split("?")[0]}`);
+  assert(stranger.status === 404, `slip open to strangers: ${stranger.status}`);
+  const text = await bodyText(guest);
+  assert(/Coming back to you/.test(text) && /Bought white bread/.test(text), "no change shown");
+  return "ok";
+});
+
+await check("Buy for me: admin refunds the change and gets the rider's change back", async () => {
+  const { ref } = state.errand;
+  await openAdminOperations();
+  await admin.getByLabel(/to the customer, then add the reference/).fill("REFUND-E2E-1");
+  await admin.getByRole("button", { name: "Refund paid" }).click();
+  await admin.getByText("Saved.").waitFor({ timeout: 15000 });
+  await admin.getByRole("button", { name: /Rider gave back/ }).click();
+  await admin.getByText("No requests open").waitFor({ timeout: 15000 });
+  const errand = await orderErrand(ref);
+  assert(errand.refundPaidAt && errand.money.returnedAt, "not settled");
+  const { totalCents, deliveryFeeCents } = state.errand.order;
+  const kept = errand.purchase.spentCents + errand.purchase.serviceFeeCents + deliveryFeeCents;
+  assert(kept + errand.purchase.refundCents === totalCents, "money does not add up");
+  return `spent ${money(errand.purchase.spentCents)}, back ${money(errand.purchase.refundCents)}`;
+});
+
+await check("Buy for me: cancelled before shopping means a full refund", async () => {
+  const { ref, order } = await payErrand();
+  const status = await admin.evaluate(
+    (orderRef) =>
+      fetch("/api/admin/operations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          action: "status",
+          orderRef,
+          status: "CANCELLED",
+          note: "Customer changed their mind",
+        }),
+      }).then((r) => r.status),
+    ref,
+  );
+  assert(status === 200, `cancel ${status}`);
+  await openAdminOperations();
+  const row = admin.locator("li").filter({ hasText: ref });
+  const text = (await row.first().innerText()).replace(/\s+/g, " ");
+  assert(
+    text.includes(`Refund R ${order.totalCents / 100} to the customer`),
+    `row: ${text.slice(0, 300)}`,
+  );
+  return `refund ${money(order.totalCents)}`;
 });
 
 // ---------- customer sign-up, forgot / reset password

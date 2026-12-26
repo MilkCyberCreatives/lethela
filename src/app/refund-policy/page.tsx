@@ -49,6 +49,10 @@ export default function RefundPolicyPage() {
         body="Liquor/alcohol orders may be cancelled or refused where the customer cannot prove they are 18 or older, appears intoxicated, gives an unsafe delivery instruction, or asks the rider to leave alcohol unattended. Failed verification may affect refund handling where the order was correctly prepared and dispatched."
       />
       <PolicyItem
+        title="Buy for me"
+        body="If nothing has been bought yet, a cancelled request is refunded in full, delivery included. Once the shopping is done we compare the till slip with what you paid for the shopping and pay back the part that was not used, with the service fee on it. If we bought the wrong item or an item is damaged, contact support with a photo and we will put it right."
+      />
+      <PolicyItem
         title="Delivery fee handling"
         body="Delivery fees may be refunded in full or in part where the delivery service materially failed, the wrong order was delivered, or the order could not be fulfilled."
       />
