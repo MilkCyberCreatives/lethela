@@ -15,6 +15,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import sharp from "sharp";
 import { PrismaClient } from "@prisma/client";
 import {
   assertLocalDatabase,
@@ -1223,7 +1224,14 @@ await check("Buy for me: rider adds the slip, over budget refused, then delivers
   expecting([409], async () => {
     const { ref } = state.errand;
     await go(rider, "/rider/dashboard");
-    await rider.getByLabel("Photo of the till slip").setInputFiles("public/social-preview.png");
+    const slipPhoto = await sharp({
+      create: { width: 600, height: 900, channels: 3, background: "#ffffff" },
+    })
+      .png()
+      .toBuffer();
+    await rider
+      .getByLabel("Photo of the till slip")
+      .setInputFiles({ name: "slip.png", mimeType: "image/png", buffer: slipPhoto });
     await rider.getByLabel(/Total on the till slip/).fill("250");
     await rider.getByRole("button", { name: "Shopping done" }).click();
     await rider.getByText(/more than the R/).waitFor({ timeout: 15000 });
@@ -1245,7 +1253,7 @@ await check("Buy for me: customer sees the slip and the change", async () => {
   await shot(guest, "buy-for-me-tracking");
   const href = await slip.getAttribute("href");
   const opened = await fetch(`${BASE}${href}`);
-  assert(opened.ok && opened.headers.get("content-type") === "image/png", `slip ${opened.status}`);
+  assert(opened.ok && opened.headers.get("content-type") === "image/webp", `slip ${opened.status}`);
   const stranger = await fetch(`${BASE}${href.split("?")[0]}`);
   assert(stranger.status === 404, `slip open to strangers: ${stranger.status}`);
   const text = await bodyText(guest);
@@ -1288,10 +1296,10 @@ await check("Buy for me: cancelled before shopping means a full refund", async (
   assert(status === 200, `cancel ${status}`);
   await openAdminOperations();
   const row = admin.locator("li").filter({ hasText: ref });
-  const text = await row.first().innerText();
+  const text = (await row.first().innerText()).replace(/\s+/g, " ");
   assert(
     text.includes(`Refund R ${order.totalCents / 100} to the customer`),
-    `row: ${text.replace(/\s+/g, " ").slice(0, 300)}`,
+    `row: ${text.slice(0, 300)}`,
   );
   return `refund ${money(order.totalCents)}`;
 });
