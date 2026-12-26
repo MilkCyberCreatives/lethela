@@ -14,6 +14,7 @@ import {
   toneForStatus,
 } from "@/components/dashboard/kit/ui";
 import type { LiveTrackingSnapshot } from "@/lib/rider-tracking";
+import { liveRefreshMs } from "@/lib/live-refresh";
 
 type Snapshot = LiveTrackingSnapshot & { ok: boolean; error?: string };
 
@@ -57,7 +58,7 @@ export default function AdminLiveMap({ onOpenOrder }: { onOpenOrder: (ref: strin
     void load();
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void load();
-    }, REFRESH_MS);
+    }, liveRefreshMs(REFRESH_MS));
     return () => window.clearInterval(timer);
   }, [load]);
 

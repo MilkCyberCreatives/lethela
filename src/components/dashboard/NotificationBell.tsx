@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
+import { liveRefreshMs } from "@/lib/live-refresh";
 
 type NotificationRow = {
   id: string;
@@ -60,7 +61,7 @@ export default function NotificationBell({ operationsCount = 0, onOpenOperations
     void load();
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void load();
-    }, 60000);
+    }, liveRefreshMs(60_000));
     const onFocus = () => void load();
     window.addEventListener("focus", onFocus);
     return () => {

@@ -40,7 +40,7 @@ test("admin live refresh only reloads operational data while the tab is visible"
 
   assert.match(pollingBlock, /document\.visibilityState !== "visible"/);
   assert.match(pollingBlock, /loadLiveData/);
-  assert.match(pollingBlock, /window\.setInterval\(refreshLive, 30000\)/);
+  assert.match(pollingBlock, /window\.setInterval\(refreshLive, liveRefreshMs\(30_000\)\)/);
   assert.match(pollingBlock, /addEventListener\("visibilitychange", refreshLive\)/);
   assert.doesNotMatch(pollingBlock, /void load\(\)/);
 });

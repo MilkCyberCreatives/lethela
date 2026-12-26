@@ -24,6 +24,7 @@ import {
   statusText,
   toneForStatus,
 } from "@/components/dashboard/kit/ui";
+import { liveRefreshMs } from "@/lib/live-refresh";
 
 type RiderMeResponse = {
   ok: boolean;
@@ -150,7 +151,7 @@ export default function RiderDashboardClient() {
     void loadOffers();
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") void loadOffers();
-    }, 15_000);
+    }, liveRefreshMs(15_000));
     const onFocus = () => void loadOffers();
     window.addEventListener("focus", onFocus);
     return () => {

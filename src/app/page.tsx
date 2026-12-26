@@ -61,7 +61,7 @@ export const metadata: Metadata = {
   ],
 };
 
-export const revalidate = 180;
+export const revalidate = 900;
 
 const homeWebPageSchema = {
   "@context": "https://schema.org",

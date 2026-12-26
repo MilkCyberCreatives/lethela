@@ -36,7 +36,7 @@ type PageProps = {
   params: Promise<{ category: string }>;
 };
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 function titleForCategory(category: TownshipCategory) {
   return CATEGORY_CONTENT[category].headline;
