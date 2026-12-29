@@ -414,3 +414,10 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   fails when readiness answers 503 (on a pull request it only reports it, since a PR can't fix that).
 - Neon: the largest size of Lethela's database went from 1 to 0.25 CU, so 100 free compute hours last
   up to 400 hours awake a month. It can be raised under Computes in the Neon project.
+
+### 29 Dec 2026: order alerts without WhatsApp
+
+- The owner asked whether Twilio is needed. Stores (new order, reminder) and riders (delivery request,
+  collection reminder) were only told by WhatsApp, push and the dashboard. They now also get an email,
+  and stores get a bell notification for a new order, so WhatsApp is an optional extra.
+- A store without its own email address is emailed at its first team member's.

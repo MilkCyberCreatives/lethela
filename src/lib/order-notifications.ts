@@ -256,6 +256,18 @@ export async function releaseOrderNotification(orderId: string, event: string, c
   );
 }
 
+/** The store's own address, or its first team member's when the store has none. */
+export function storeAlertEmail(store: {
+  email: string | null;
+  members: { user: { email: string | null } | null }[];
+}) {
+  return (
+    [store.email, ...store.members.map((member) => member.user?.email)]
+      .map(cleanLine)
+      .find((email) => email && !isGuestEmail(email)) || ""
+  );
+}
+
 export async function notifyVendorOfPaidOrder(orderId: string) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
@@ -273,10 +285,11 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
         select: {
           id: true,
           name: true,
+          email: true,
           phone: true,
           ownerId: true,
           members: {
-            select: { userId: true },
+            select: { userId: true, user: { select: { email: true } } },
             take: 20,
           },
         },
@@ -290,6 +303,7 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
   const tasks: Promise<unknown>[] = [];
   let whatsappQueued = false;
   let pushQueued = false;
+  let emailQueued = false;
 
   const parsed = parseOrderPayload(order.itemsJson);
   const siteUrl =
@@ -319,6 +333,23 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
     }
   }
 
+  // WhatsApp is optional, so a new order also reaches the store by email and bell.
+  const vendorEmail = storeAlertEmail(order.vendor);
+  if (vendorEmail && (await claimOrderNotification(orderId, "paid-order", "email-vendor"))) {
+    emailQueued = true;
+    tasks.push(
+      settleWithin(
+        sendEmail({
+          to: vendorEmail,
+          subject: `${cashOnDelivery ? "New order" : "New paid order"}: ${orderRef}`,
+          text: body,
+          html: linesToHtml(body.split("\n")),
+        }),
+        3000,
+      ),
+    );
+  }
+
   const vendorUserIds = [
     order.vendor.ownerId,
     ...order.vendor.members.map((member) => member.userId),
@@ -328,6 +359,15 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
     if (claimed) {
       pushQueued = true;
       tasks.push(
+        settleWithin(
+          createNotificationForUsers(vendorUserIds, {
+            type: "order-new",
+            title: cashOnDelivery ? "New order" : "New paid order",
+            body: `${orderRef} is waiting for you to accept it.`,
+            href: "/vendors/dashboard",
+          }),
+          3000,
+        ),
         sendPushToUsers(vendorUserIds, "orderUpdatesEnabled", {
           title: cashOnDelivery ? "New order" : "New paid order",
           body: cashOnDelivery
@@ -360,8 +400,9 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
   await Promise.allSettled(tasks);
 
   return {
-    delivered: whatsappQueued || pushQueued,
+    delivered: whatsappQueued || pushQueued || emailQueued,
     whatsappQueued,
+    emailQueued,
     pushQueued,
   } as const;
 }
@@ -895,9 +936,10 @@ export async function remindStoreOfPaidOrder(orderId: string) {
       vendor: {
         select: {
           name: true,
+          email: true,
           phone: true,
           ownerId: true,
-          members: { select: { userId: true }, take: 20 },
+          members: { select: { userId: true, user: { select: { email: true } } }, take: 20 },
         },
       },
     },
@@ -915,6 +957,7 @@ export async function remindStoreOfPaidOrder(orderId: string) {
     order.vendor.ownerId,
     ...order.vendor.members.map((member) => member.userId),
   ].filter((value): value is string => Boolean(value));
+  const email = storeAlertEmail(order.vendor);
   const phone = cleanLine(order.vendor.phone);
 
   const tasks: Promise<unknown>[] = [];
@@ -935,6 +978,19 @@ export async function remindStoreOfPaidOrder(orderId: string) {
           body: `${orderRef} is paid and waiting for you to accept it.`,
           url: "/vendors/dashboard",
           tag: `lethela-order-${orderRef}`,
+        }),
+        3000,
+      ),
+    );
+  }
+  if (email) {
+    tasks.push(
+      settleWithin(
+        sendEmail({
+          to: email,
+          subject: `Order waiting for you: ${orderRef}`,
+          text,
+          html: linesToHtml(text.split("\n")),
         }),
         3000,
       ),
@@ -962,7 +1018,7 @@ export async function remindRiderOfPickup(orderId: string, riderApplicationId: s
     }),
     prisma.riderApplication.findUnique({
       where: { id: riderApplicationId },
-      select: { phone: true, userId: true },
+      select: { email: true, phone: true, userId: true },
     }),
   ]);
   if (!order || !rider) return { delivered: false as const };
@@ -977,6 +1033,7 @@ export async function remindRiderOfPickup(orderId: string, riderApplicationId: s
     `Dashboard: ${dashboardUrl}`,
   ].join("\n");
   const summary = `Please collect ${orderRef} from ${vendorName}, or decline it.`;
+  const email = cleanLine(rider.email);
   const phone = cleanLine(rider.phone);
 
   const tasks: Promise<unknown>[] = [];
@@ -998,6 +1055,19 @@ export async function remindRiderOfPickup(orderId: string, riderApplicationId: s
           body: summary,
           url: "/rider/dashboard",
           tag: `lethela-rider-${orderRef}`,
+        }),
+        3000,
+      ),
+    );
+  }
+  if (email) {
+    tasks.push(
+      settleWithin(
+        sendEmail({
+          to: email,
+          subject: `Delivery waiting for you: ${orderRef}`,
+          text,
+          html: linesToHtml(text.split("\n")),
         }),
         3000,
       ),
@@ -1061,7 +1131,7 @@ export async function notifyRiderOfOffer(
     }),
     prisma.riderApplication.findUnique({
       where: { id: riderApplicationId },
-      select: { phone: true, userId: true },
+      select: { email: true, phone: true, userId: true },
     }),
   ]);
   if (!order || !rider) return { delivered: false as const };
@@ -1085,6 +1155,7 @@ export async function notifyRiderOfOffer(
   const summary = `${isErrand ? "Shop at" : "Collect from"} ${vendorName}, earn ${rand(earnCents)}.${
     isCashOnDelivery(order.paymentStatus) ? ` Cash order: collect ${rand(order.totalCents)}.` : ""
   } First to accept gets it.`;
+  const email = cleanLine(rider.email);
   const phone = cleanLine(rider.phone);
 
   const tasks: Promise<unknown>[] = [];
@@ -1106,6 +1177,19 @@ export async function notifyRiderOfOffer(
           body: summary,
           url: "/rider/dashboard",
           tag: `lethela-rider-offer-${orderRef}`,
+        }),
+        3000,
+      ),
+    );
+  }
+  if (email) {
+    tasks.push(
+      settleWithin(
+        sendEmail({
+          to: email,
+          subject: `Delivery request near you: ${orderRef}`,
+          text,
+          html: linesToHtml(text.split("\n")),
         }),
         3000,
       ),
