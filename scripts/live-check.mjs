@@ -229,7 +229,16 @@ if (summary?.ok) {
   }
   console.log(lines.slice(printedLines).join("\n"));
 } else {
-  lines.push(`INFO readiness -> ${readiness.response?.status ?? readiness.error?.message}`);
+  // Readiness answers 503 when the database does not answer: sign-in, stores and orders are then
+  // down although the pages still open. A pull request can't fix that, so only report it there.
+  const down = readiness.response?.status === 503;
+  const onPullRequest = process.env.LIVE_CHECK_PULL_REQUEST === "true";
+  if (down && !onPullRequest) failed = true;
+  lines.push(
+    down
+      ? `${onPullRequest ? "INFO" : "FAIL"} the live database does not answer (readiness 503): check the lethela-postgres project in Neon`
+      : `INFO readiness -> ${readiness.response?.status ?? readiness.error?.message}`,
+  );
   console.log(lines.at(-1));
 }
 
