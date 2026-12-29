@@ -36,7 +36,11 @@ export const E2E_PRODUCTS = [
   { id: "product-e2e-platter", slug: "e2e-platter", name: "E2E Party Platter", priceCents: 65000 },
 ];
 
+/** The throwaway SQLite file of the in-house run: an absolute path under /tmp named *e2e*. */
+const isE2eFile = (url) => /^file:\/tmp\/[^?]*e2e[^/?]*\.db$/i.test(String(url || ""));
+
 export function assertLocalDatabase(url) {
+  if (isE2eFile(url)) return;
   let parsed;
   try {
     parsed = new URL(url);
@@ -54,15 +58,26 @@ export function assertLocalDatabase(url) {
 
 export async function seedE2eDatabase(databaseUrl = process.env.DATABASE_URL) {
   assertLocalDatabase(databaseUrl);
-  const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
+  // One connection, so the foreign key setting below applies to every statement.
+  const url = isE2eFile(databaseUrl) ? `${databaseUrl}?connection_limit=1` : databaseUrl;
+  const prisma = new PrismaClient({ datasources: { db: { url } } });
   try {
-    const tables = await prisma.$queryRawUnsafe(
-      `SELECT tablename FROM pg_tables WHERE schemaname = 'public'`,
-    );
-    const names = tables
-      .map((row) => `"${row.tablename}"`)
-      .filter((name) => name !== '"_prisma_migrations"');
-    if (names.length) await prisma.$executeRawUnsafe(`TRUNCATE ${names.join(", ")} CASCADE`);
+    if (isE2eFile(databaseUrl)) {
+      const files = await prisma.$queryRawUnsafe(
+        `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`,
+      );
+      await prisma.$executeRawUnsafe(`PRAGMA foreign_keys = OFF`);
+      for (const { name } of files) await prisma.$executeRawUnsafe(`DELETE FROM "${name}"`);
+      await prisma.$executeRawUnsafe(`PRAGMA foreign_keys = ON`);
+    } else {
+      const tables = await prisma.$queryRawUnsafe(
+        `SELECT tablename FROM pg_tables WHERE schemaname = 'public'`,
+      );
+      const names = tables
+        .map((row) => `"${row.tablename}"`)
+        .filter((name) => name !== '"_prisma_migrations"');
+      if (names.length) await prisma.$executeRawUnsafe(`TRUNCATE ${names.join(", ")} CASCADE`);
+    }
 
     const users = {};
     for (const [key, account] of Object.entries(E2E_ACCOUNTS)) {

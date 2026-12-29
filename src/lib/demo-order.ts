@@ -1,13 +1,11 @@
+import { isLocalSqlite } from "@/lib/in-house";
+
 export const DEMO_ORDER_REF = "LET-12345";
 
 export function isPublicDemoOrderEnabled() {
-  const isLocalSqlite =
-    !process.env.VERCEL &&
-    (process.env.DATABASE_PROVIDER?.trim().toLowerCase() === "sqlite" ||
-      process.env.DATABASE_URL?.trim().toLowerCase().startsWith("file:"));
   return (
     process.env.NODE_ENV !== "production" ||
-    isLocalSqlite ||
+    isLocalSqlite() ||
     process.env.ALLOW_PUBLIC_DEMO_ORDER === "true"
   );
 }

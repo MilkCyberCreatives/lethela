@@ -1,3 +1,4 @@
+import { isLocalSqlite } from "@/lib/in-house";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
@@ -12,11 +13,7 @@ const MealFeedbackSchema = z.object({
 });
 
 function isLocalSqliteRuntime() {
-  return (
-    process.env.NODE_ENV !== "production" &&
-    (process.env.DATABASE_PROVIDER?.trim().toLowerCase() === "sqlite" ||
-      process.env.DATABASE_URL?.trim().toLowerCase().startsWith("file:"))
-  );
+  return process.env.NODE_ENV !== "production" && isLocalSqlite();
 }
 
 const emptyFeedback = { favorites: [], ratings: {}, comments: {} };

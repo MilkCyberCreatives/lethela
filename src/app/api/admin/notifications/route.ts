@@ -1,3 +1,4 @@
+import { isLocalSqlite } from "@/lib/in-house";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdminRequest } from "@/lib/admin-auth";
@@ -16,11 +17,7 @@ const RECENT_CAMPAIGN_SELECT = {
 } as const;
 
 function isLocalSqliteRuntime() {
-  return (
-    process.env.NODE_ENV !== "production" &&
-    (process.env.DATABASE_PROVIDER?.trim().toLowerCase() === "sqlite" ||
-      process.env.DATABASE_URL?.trim().toLowerCase().startsWith("file:"))
-  );
+  return process.env.NODE_ENV !== "production" && isLocalSqlite();
 }
 
 export async function GET(req: NextRequest) {

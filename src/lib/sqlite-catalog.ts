@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { inferProductCategory } from "@/lib/categories";
 import { prismaRuntimeInfo } from "@/lib/db";
+import { isInHouse } from "@/lib/in-house";
 import {
   buildPublicVendorCard,
   isPublicCatalogProduct,
@@ -30,7 +31,7 @@ type SqliteVendorFilters = {
 };
 
 function sqliteFilePath() {
-  if (prismaRuntimeInfo.provider !== "sqlite") return null;
+  if (prismaRuntimeInfo.provider !== "sqlite" || isInHouse()) return null;
   if (!prismaRuntimeInfo.url.startsWith("file:")) return null;
   return path.resolve(prismaRuntimeInfo.url.slice("file:".length));
 }
