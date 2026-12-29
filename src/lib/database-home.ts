@@ -53,5 +53,8 @@ export function resolveDatabaseUrl(env: Env = process.env, home: DatabaseHome = 
   if (env.VERCEL_ENV === "production") {
     throw new Error("The Supabase database is not connected to this Vercel project.");
   }
+  // Preview builds have no Supabase connection. Point them at nothing, so they can't show old data,
+  // write to the old database or use up its hours. Pages build as they do when a database is down.
+  if (env.VERCEL_ENV === "preview") return "postgresql://preview@127.0.0.1:1/none";
   return current;
 }

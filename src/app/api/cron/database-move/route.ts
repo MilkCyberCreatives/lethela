@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { DATABASE_HOME, supabaseSessionUrl } from "@/lib/database-home";
+import { DATABASE_HOME, supabaseRuntimeUrl, supabaseSessionUrl } from "@/lib/database-home";
 import { retireDepartedStores } from "@/lib/departed-store-retirement";
-import { moveDatabase } from "@/server/database-move";
+import { databaseAnswers, moveDatabase } from "@/server/database-move";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -9,11 +9,25 @@ export const maxDuration = 300;
 const answer = (status: string, code = 200) =>
   NextResponse.json({ status }, { status: code, headers: { "cache-control": "no-store" } });
 
+// Before the switch: does the live project reach the new database on both connections? Reads nothing.
+async function tryNewDatabase() {
+  try {
+    const urls = [supabaseRuntimeUrl(), supabaseSessionUrl()];
+    if (urls.some((url) => !url)) return "not-switched-on, new database not connected";
+    const answers = await Promise.all(urls.map((url) => databaseAnswers(String(url))));
+    return answers.every(Boolean)
+      ? "not-switched-on, new database answers"
+      : "not-switched-on, new database does not answer";
+  } catch {
+    return "not-switched-on, more than one new database connected";
+  }
+}
+
 // Fills the new database from the old one, once (docs/DATABASE_MOVE.md). Safe without a secret: it
-// does nothing until DATABASE_HOME is switched, only ever copies old to new, refuses a database that
+// copies nothing until DATABASE_HOME is switched, only ever copies old to new, refuses a database that
 // already holds accounts, and says nothing about the data.
 export async function GET() {
-  if (String(DATABASE_HOME) !== "supabase") return answer("not-switched-on");
+  if (String(DATABASE_HOME) !== "supabase") return answer(await tryNewDatabase());
   const source = process.env.DATABASE_URL?.trim();
   const target = supabaseSessionUrl();
   if (!source || !target) return answer("not-connected", 503);

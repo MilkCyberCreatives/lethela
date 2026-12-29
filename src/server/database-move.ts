@@ -210,3 +210,17 @@ export async function moveDatabase(sourceUrl: string, targetUrl: string): Promis
     await Promise.all([source.$disconnect(), target.$disconnect()]);
   }
 }
+
+/** Says only whether a database answers, so a new connection can be tried before the switch. */
+export async function databaseAnswers(url: string) {
+  const client = new PrismaClient({ datasources: { db: { url } } });
+  try {
+    await client.$queryRawUnsafe(`SELECT 1 AS ok`);
+    return true;
+  } catch {
+    console.error("[database-move] a new database connection did not answer");
+    return false;
+  } finally {
+    await client.$disconnect();
+  }
+}

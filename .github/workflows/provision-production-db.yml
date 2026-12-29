@@ -35,6 +35,14 @@ jobs:
         with:
           ref: main
 
+      # DATABASE_URL stays the old Neon database after the move (docs/DATABASE_MOVE.md).
+      - name: Refuse once the live database has moved
+        run: |
+          if ! grep -q 'DATABASE_HOME: DatabaseHome = "neon";' src/lib/database-home.ts; then
+            echo "::error::The live database has moved. This workflow would change the old one."
+            exit 1
+          fi
+
       - name: Confirm Vercel credential
         shell: bash
         env:

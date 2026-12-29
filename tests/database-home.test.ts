@@ -26,10 +26,12 @@ test("after the switch the Supabase connection is used, whatever its prefix", ()
   assert.equal(url.searchParams.get("sslmode"), "require");
 });
 
-test("production never falls back to the old database after the switch", () => {
+test("production and previews never fall back to the old database after the switch", () => {
   assert.throws(() =>
     resolveDatabaseUrl({ DATABASE_URL: OLD, VERCEL_ENV: "production" }, "supabase"),
   );
+  const preview = resolveDatabaseUrl({ DATABASE_URL: OLD, VERCEL_ENV: "preview" }, "supabase");
+  assert.equal(new URL(String(preview)).hostname, "127.0.0.1");
   assert.equal(resolveDatabaseUrl({ DATABASE_URL: "file:./ci.db" }, "supabase"), "file:./ci.db");
 });
 
