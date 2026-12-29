@@ -1,3 +1,10 @@
+import fs from "node:fs";
+
+// Set once Lethela runs on its own server (docs/IN_HOUSE_HOSTING.md). Vercel then passes visitors on.
+const { backend } = JSON.parse(
+  fs.readFileSync(new URL("./in-house/front-door.json", import.meta.url), "utf8"),
+);
+
 function toRemotePattern(value, defaultPathname = "/**") {
   if (!value) return null;
 
@@ -122,7 +129,13 @@ const privateResponseHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   compress: true,
-  productionBrowserSourceMaps: false,
+  // The package for Lethela's own server is made from this (scripts/build-in-house-package.mjs).
+  output: process.env.VERCEL || process.env.LETHELA_PACKAGE === "1" ? "standalone" : undefined,
+  async rewrites() {
+    if (!backend || process.env.LETHELA_IN_HOUSE === "true") return [];
+    const { frontDoorRewrites } = await import("./in-house/front-door.mjs");
+    return { beforeFiles: frontDoorRewrites(backend, process.env.NEXTAUTH_SECRET) };
+  },
   async headers() {
     return [
       {
@@ -167,6 +180,13 @@ const nextConfig = {
         source,
         headers: privateResponseHeaders,
       })),
+      // Lets Vercel keep a copy of files that never change, instead of fetching each one again.
+      ...(backend
+        ? ["/_next/static/:path*", "/media/:path*"].map((source) => ({
+            source,
+            headers: [{ key: "x-vercel-enable-rewrite-caching", value: "1" }],
+          }))
+        : []),
     ];
   },
   experimental: {
