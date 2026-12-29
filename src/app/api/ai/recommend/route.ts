@@ -1,4 +1,5 @@
 // /src/app/api/ai/recommend/route.ts
+import { isLocalSqlite } from "@/lib/in-house";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { aiRecommend } from "@/lib/ai";
@@ -7,11 +8,7 @@ import { getVisitorProfile } from "@/lib/visitor-profile";
 import { VISITOR_COOKIE_NAME } from "@/lib/visitor";
 
 function isLocalSqliteRuntime() {
-  return (
-    process.env.NODE_ENV !== "production" &&
-    (process.env.DATABASE_PROVIDER?.trim().toLowerCase() === "sqlite" ||
-      process.env.DATABASE_URL?.trim().toLowerCase().startsWith("file:"))
-  );
+  return process.env.NODE_ENV !== "production" && isLocalSqlite();
 }
 
 export async function POST(req: Request) {

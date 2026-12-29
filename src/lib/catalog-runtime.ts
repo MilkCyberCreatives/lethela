@@ -1,3 +1,5 @@
+import { isLocalSqlite } from "@/lib/in-house";
+
 function isTruthy(value?: string | null) {
   const normalized = value?.trim().toLowerCase();
   return normalized === "1" || normalized === "true" || normalized === "yes";
@@ -42,14 +44,6 @@ export function shouldFallbackWhenCatalogEmpty() {
   return !isProductionCatalogRuntime();
 }
 
-export function isLocalSqliteCatalogRuntime() {
-  return Boolean(
-    !process.env.VERCEL &&
-      (process.env.DATABASE_PROVIDER?.trim().toLowerCase() === "sqlite" ||
-        process.env.DATABASE_URL?.trim().toLowerCase().startsWith("file:")),
-  );
-}
-
 export function shouldUseCatalogFallbackBeforeQuery() {
-  return shouldPreferCatalogFallback() || isLocalSqliteCatalogRuntime();
+  return shouldPreferCatalogFallback() || isLocalSqlite();
 }

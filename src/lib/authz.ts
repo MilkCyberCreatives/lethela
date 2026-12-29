@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { prisma, prismaRuntimeInfo } from "@/lib/db";
+import { isInHouse } from "@/lib/in-house";
 import { findSqliteVendorLogin } from "@/lib/sqlite-vendor-auth";
 
 export type VendorRoleType = "OWNER" | "MANAGER" | "STAFF";
@@ -31,7 +32,7 @@ export async function getVendorSession(): Promise<VendorSessionState> {
     throw new Error("Vendor session expired. Please sign in again.");
   }
 
-  if (prismaRuntimeInfo.provider === "sqlite") {
+  if (prismaRuntimeInfo.provider === "sqlite" && !isInHouse()) {
     const local = await findSqliteVendorLogin(session.user.email);
     if (!local?.vendor || local.user.id !== session.user.id) {
       throw new Error("No vendor profile is linked to this account.");

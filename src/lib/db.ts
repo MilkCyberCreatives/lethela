@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { encryptBankAccountNumber } from "@/lib/bank-data";
+import { isInHouse } from "@/lib/in-house";
 
 type DatabaseProvider = "sqlite" | "postgresql";
 
@@ -54,6 +55,12 @@ function resolveSqliteUrl(value: string) {
   return toSqliteFileUrl(path.resolve(preferredBase, relativePath));
 }
 
+function sqliteUrl(value: string) {
+  const url = resolveSqliteUrl(value);
+  // One connection per process: writes queue up instead of failing with "database is locked".
+  return isInHouse() && !url.includes("?") ? `${url}?connection_limit=1` : url;
+}
+
 function inferProvider(url?: string | null): DatabaseProvider {
   const value = String(url || "")
     .trim()
@@ -94,10 +101,11 @@ function resolvePrismaRuntimeInfo(): PrismaRuntimeInfo {
     return {
       source: "env",
       provider,
-      url: provider === "sqlite" ? resolveSqliteUrl(configuredUrl) : configuredUrl,
+      url: provider === "sqlite" ? sqliteUrl(configuredUrl) : configuredUrl,
       seedPath: null,
       persistent: provider === "postgresql" || !isRelativeSqliteUrl(configuredUrl),
-      scalable: provider === "postgresql",
+      // Lethela's own server is one machine, so its file is shared by every process there.
+      scalable: provider === "postgresql" || isInHouse(),
       writable: null,
     };
   }

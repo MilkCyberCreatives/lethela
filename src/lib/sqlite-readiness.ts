@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { prismaRuntimeInfo } from "@/lib/db";
+import { isInHouse } from "@/lib/in-house";
 
 type SqliteCounts = {
   activeVendors: number;
@@ -15,7 +16,7 @@ type SqliteCounts = {
 };
 
 function sqliteFilePath() {
-  if (prismaRuntimeInfo.provider !== "sqlite") return null;
+  if (prismaRuntimeInfo.provider !== "sqlite" || isInHouse()) return null;
   if (!prismaRuntimeInfo.url.startsWith("file:")) return null;
   return prismaRuntimeInfo.url.slice("file:".length);
 }

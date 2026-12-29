@@ -3,6 +3,7 @@
 # database. Builds the current commit in its own git worktree, so the main checkout's SQLite
 # Prisma client is left alone. Ozow is simulated; email and WhatsApp go to a local catcher and
 # every other outside host is blocked. Usage: bash scripts/run-order-journey-test.sh [--no-build]
+# IN_HOUSE=1 runs it on a SQLite file instead, set up as on Lethela's own server.
 set -euo pipefail
 REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
 W=${E2E_WORKTREE:-/tmp/lethela-e2e-worktree}
@@ -11,13 +12,20 @@ DATA=/tmp/lethela-e2e-data
 git -C "$W" checkout --detach -q "$(git -C "$REPO" rev-parse HEAD)"
 cd "$W"
 [ -d node_modules ] || npm ci --engine-strict=false
+set -a; . scripts/e2e.env; set +a
+if [ "${IN_HOUSE:-}" = "1" ]; then
+  mkdir -p "$DATA"; rm -f "$DATA"/e2e.db*
+  export LETHELA_IN_HOUSE=true DATABASE_PROVIDER=sqlite DATABASE_URL="file:$DATA/e2e.db"
+  node scripts/prisma-run.mjs generate
+  node scripts/prisma-run.mjs db push --skip-generate
+else
 service postgresql start
 su postgres -c "psql -tc \"SELECT 1 FROM pg_roles WHERE rolname='e2e'\" | grep -q 1 || psql -c \"CREATE ROLE e2e LOGIN PASSWORD 'e2e' CREATEDB\""
 # The database is throwaway: start from an empty one each run.
 su postgres -c "psql -c 'DROP DATABASE IF EXISTS lethela_e2e' -c 'CREATE DATABASE lethela_e2e OWNER e2e'"
-set -a; . scripts/e2e.env; set +a
 node scripts/prisma-run.mjs generate
 npx prisma db push --schema prisma/schema.postgresql.prisma --skip-generate
+fi
 # Seed before building: the homepage is prerendered at build time and kept for 3 minutes.
 node scripts/seed-e2e-postgres.mjs
 [ "${1:-}" = "--no-build" ] || npx next build --webpack

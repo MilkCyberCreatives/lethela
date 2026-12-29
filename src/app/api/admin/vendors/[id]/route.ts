@@ -1,3 +1,4 @@
+import { isLocalSqlite } from "@/lib/in-house";
 import { NextRequest, NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,14 +13,6 @@ const ActionSchema = z.object({
   action: z.enum(["approve", "reject", "changes_requested", "suspend"]),
   reason: z.string().trim().max(500).optional(),
 });
-
-function isLocalSqliteRuntime() {
-  return (
-    !process.env.VERCEL &&
-    (process.env.DATABASE_PROVIDER?.trim().toLowerCase() === "sqlite" ||
-      process.env.DATABASE_URL?.trim().toLowerCase().startsWith("file:"))
-  );
-}
 
 function sqliteFilePath() {
   if (prismaRuntimeInfo.provider !== "sqlite") return null;
@@ -233,7 +226,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     }
   }
 
-  if (isLocalSqliteRuntime()) {
+  if (isLocalSqlite()) {
     const vendor = await updateLocalSqliteVendorStatus(id, action, parsed.data.reason);
     if (!vendor) {
       return NextResponse.json({ ok: false, error: "Vendor not found." }, { status: 404 });
@@ -339,7 +332,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     after: { status: vendor.status, isActive: vendor.isActive },
   });
 
-  if (!isLocalSqliteRuntime() && vendor.email && vendor.phone) {
+  if (!isLocalSqlite() && vendor.email && vendor.phone) {
     await notifyApplicant({
       kind: "vendor",
       name: vendor.name,

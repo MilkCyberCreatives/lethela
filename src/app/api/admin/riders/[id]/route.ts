@@ -1,3 +1,4 @@
+import { isLocalSqlite } from "@/lib/in-house";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminRequest } from "@/lib/admin-auth";
@@ -21,14 +22,6 @@ const StatusSchema = z.object({
   ]),
   reason: z.string().trim().max(500).optional(),
 });
-
-function isLocalSqliteRuntime() {
-  return (
-    !process.env.VERCEL &&
-    (process.env.DATABASE_PROVIDER?.trim().toLowerCase() === "sqlite" ||
-      process.env.DATABASE_URL?.trim().toLowerCase().startsWith("file:"))
-  );
-}
 
 type Params = {
   params: Promise<{ id: string }>;
@@ -121,7 +114,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
           ? "under_review"
           : null;
 
-  if (notificationStatus && !isLocalSqliteRuntime()) {
+  if (notificationStatus && !isLocalSqlite()) {
     await notifyApplicant({
       kind: "rider",
       name: item.fullName,
