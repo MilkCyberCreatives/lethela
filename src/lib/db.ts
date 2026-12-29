@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { encryptBankAccountNumber } from "@/lib/bank-data";
+import { resolveDatabaseUrl } from "@/lib/database-home";
 
 type DatabaseProvider = "sqlite" | "postgresql";
 
@@ -72,7 +73,7 @@ function resolveConfiguredProvider(url?: string | null): DatabaseProvider {
 }
 
 function resolvePrismaRuntimeInfo(): PrismaRuntimeInfo {
-  const configuredUrl = process.env.DATABASE_URL?.trim();
+  const configuredUrl = resolveDatabaseUrl();
   const provider = resolveConfiguredProvider(configuredUrl);
   const isProductionRuntime = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
   const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
