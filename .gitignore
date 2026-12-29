@@ -39,3 +39,4 @@ server.log
 
 .vercel
 .env*.local
+/public/in-house-package/
