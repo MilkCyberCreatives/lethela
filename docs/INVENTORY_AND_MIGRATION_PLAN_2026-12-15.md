@@ -407,3 +407,10 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - To use less: open dashboards ask every 15 minutes while ordering is closed (`src/lib/live-refresh.ts`;
   normal speed returns by itself when ordering opens). The homepage is rebuilt at most
   every 15 minutes, store pages every 5 (they show "Open now"), product and category pages every hour. Checkout still reads live prices and stock.
+
+### 29 Dec 2026: noticing a stopped database
+
+- The live site check passed for days while the database was paused, because the pages still open. It now
+  fails when readiness answers 503 (on a pull request it only reports it, since a PR can't fix that).
+- Neon: the largest size of Lethela's database went from 1 to 0.25 CU, so 100 free compute hours last
+  up to 400 hours awake a month. It can be raised under Computes in the Neon project.
