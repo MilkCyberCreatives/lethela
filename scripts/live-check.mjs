@@ -90,6 +90,18 @@ if (expectedCommit) {
   console.log(lines.at(-1));
 }
 
+// How far the move to Lethela's own server is (docs/IN_HOUSE_HOSTING.md). Only told, never failed on.
+const move = await get("https://lethela.milkcybercreatives.co.za/move-status", {
+  redirect: "manual",
+});
+const moveText = move.response
+  ? move.response.status === 200
+    ? (await move.response.text()).trim().slice(0, 300)
+    : `answers ${move.response.status}, so it has its database`
+  : move.error?.message;
+lines.push(`INFO own server: ${moveText}`);
+console.log(lines.at(-1));
+
 // 2. The bare domain reaches the site
 const apexResult = await get(`${apex}/?check=${Date.now()}`);
 log(

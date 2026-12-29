@@ -8,6 +8,8 @@ export const HOME = process.env.LETHELA_HOME || path.resolve(release, "..", ".."
 export const DATABASE = path.join(HOME, "data", "lethela.db");
 export const PRIVATE = path.join(HOME, "private");
 export const RELEASE = release;
+/** How far the move is, in one line without any data. Shown at /move-status until it is done. */
+export const MOVE_STATUS = path.join(HOME, "move-status.txt");
 
 export type Settings = Record<string, string>;
 
