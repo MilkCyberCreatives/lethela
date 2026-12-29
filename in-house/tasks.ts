@@ -1,16 +1,18 @@
 // Runs every five minutes on Lethela's own server (cron): keeps the site awake and orders chased,
 // fetches a new version when Vercel has built one, and makes the daily backup.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { DATABASE, HOME, readSettings, restart } from "./home.ts";
+import { DATABASE, HOME, MOVE_STATUS, readSettings, restart } from "./home.ts";
 import { frontDoorPath } from "./front-door.mjs";
 import { addMissing, openDatabase, readSchema } from "./schema.ts";
 
 const PACKAGE = process.env.LETHELA_PACKAGE_FROM || "https://www.lethela.co.za/in-house-package";
 const SELF = process.env.LETHELA_SELF || "https://lethela.milkcybercreatives.co.za";
+// Gauta agreed to the copy on 1 January 2027 (South African time), when Neon reopens.
+const MOVE_FROM = Date.parse(process.env.LETHELA_MOVE_FROM || "2027-01-01T00:00:00+02:00");
 const BACKUPS_KEPT = 14;
 const RELEASES_KEPT = 3;
 
@@ -120,7 +122,35 @@ function backup() {
   log(`Backup made: lethela-${day}.db`);
 }
 
+/**
+ * The one-time move. While Vercel still runs the site this only tries the copy, until it has worked
+ * once. When Vercel passes visitors on (front-door.json), it brings the settings and then the data.
+ * It stops by itself for good as soon as there is a live database.
+ */
+function move() {
+  if (fs.existsSync(DATABASE) || !fs.existsSync(at("private", "key.json"))) return;
+  if (Date.now() < MOVE_FROM) return;
+  const { backend } = JSON.parse(
+    fs.readFileSync(at("current", "in-house", "front-door.json"), "utf8"),
+  );
+  const status = fs.existsSync(MOVE_STATUS) ? fs.readFileSync(MOVE_STATUS, "utf8") : "";
+  if (!backend && status.includes("Trial copy matched")) return;
+  for (const part of backend ? ["settings", "data"] : ["trial"]) {
+    const run = spawnSync(process.execPath, [at("current", "in-house", "copy.ts"), part], {
+      encoding: "utf8",
+    });
+    process.stdout.write(run.stdout);
+    const problem = /^Error: .*$/m.exec(run.stderr)?.[0] ?? (run.status ? "Error" : "");
+    const said = problem || run.stdout.trim().split("\n").pop();
+    // Setting names stay in the log here; the status is public.
+    const line = part === "settings" && !problem ? "Settings copied" : said;
+    fs.writeFileSync(MOVE_STATUS, `${new Date().toISOString()} ${part}: ${line}\n`);
+    if (run.status !== 0) throw new Error(`${part}: ${problem}`);
+  }
+}
+
 async function sweep() {
+  if (!fs.existsSync(DATABASE)) return;
   const answer = await openSite("/api/cron/order-sweep");
   if (!answer.ok) throw new Error(`The order check answered ${answer.status}`);
 }
@@ -144,9 +174,7 @@ function lock() {
 if (lock()) {
   let failed = false;
   try {
-    // Until the live data has arrived there is nothing to chase or keep.
-    const steps = fs.existsSync(DATABASE) ? [backup, update, sweep] : [update];
-    for (const step of steps) {
+    for (const step of [backup, update, move, sweep]) {
       try {
         await step();
       } catch (error) {

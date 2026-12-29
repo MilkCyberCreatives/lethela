@@ -28,13 +28,16 @@ new orders or accounts have been saved on the server.
 
 ## The move, in order
 
-1. `in-house/install.cjs` sets the server up. It then makes its own key pair (`copy.ts key`); the public half goes in
-   `in-house/server-key.json`.
-2. `copy.ts settings` brings the keys across, locked so that only the server can open them. Gauta
-   must say yes to this first: anyone with access to the hosting package can read them there.
-3. Fill in `front-door.json` and merge, so nothing writes to the old database any more.
-4. `copy.ts data` copies every table and file into a new SQLite file and compares fingerprints. It
-   becomes live only if everything matches.
+1. Done on 29 December: `in-house/install.cjs` set the server up, it made its own key pair, and the
+   public half is in `in-house/server-key.json`. Gauta agreed that the live keys are copied there.
+2. From 1 January 2027 (South African time) the server tries the whole copy every five minutes until
+   it has worked once, and throws that trial away. The live site check prints how it went.
+3. Fill in `front-door.json` and merge. Vercel then passes visitors on, so nothing writes to the old
+   database any more. Visitors see "Lethela is moving house" for a few minutes.
+4. The server collects that version, copies the settings and then every table and file, and compares
+   fingerprints. It opens by itself once everything matches, and keeps trying if it does not.
 5. Check the site, then empty `server-key.json` and remove `src/app/api/handover`.
+
+If step 4 cannot finish, empty `front-door.json` and merge: the old site is back, unchanged.
 
 Nothing in Neon is changed or deleted by any of this.

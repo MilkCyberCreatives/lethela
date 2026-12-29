@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { DATABASE, RELEASE, readSettings } from "./home.ts";
+import { DATABASE, MOVE_STATUS, RELEASE, readSettings } from "./home.ts";
 import { readFrontDoor } from "./front-door.mjs";
 
 const version = JSON.parse(fs.readFileSync(path.join(RELEASE, "version.json"), "utf8"));
@@ -46,6 +46,11 @@ http.createServer = ((...args: unknown[]) => {
   if (typeof app !== "function") return createServer(...args, app);
   const server = createServer(...args, (req: http.IncomingMessage, res: http.ServerResponse) => {
     if (waiting) {
+      if (req.url === "/move-status") {
+        const known = fs.existsSync(MOVE_STATUS);
+        res.writeHead(200, { "Content-Type": "text/plain", "Cache-Control": "no-store" });
+        return res.end(known ? fs.readFileSync(MOVE_STATUS) : "Nothing copied yet");
+      }
       res.writeHead(503, { "Content-Type": "text/html", "Retry-After": "120" });
       return res.end(WAITING_PAGE);
     }

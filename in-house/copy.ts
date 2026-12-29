@@ -1,6 +1,7 @@
-// Brings the live data across, once: node current/in-house/copy.ts [settings|data]
+// Brings the live data across, once: node current/in-house/copy.ts [key|settings|trial|data]
 // Everything is written to a new file. It becomes the live database only if every table matches
-// the old one, and never replaces a database that is already in use.
+// the old one, and never replaces a database that is already in use. A trial does all of it and
+// then throws the new file away.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -149,11 +150,14 @@ async function copyTable(keys: PrivateKeys, db: ReturnType<typeof openDatabase>,
   return same;
 }
 
-async function copyData(keys: PrivateKeys) {
+async function copyData(keys: PrivateKeys, trial: boolean) {
   if (fs.existsSync(DATABASE)) throw new Error("There is already a live database here. Stopped.");
   fs.mkdirSync(path.dirname(DATABASE), { recursive: true, mode: 0o700 });
   const file = `${DATABASE}.copy`;
-  for (const end of ["", "-wal", "-shm"]) fs.rmSync(file + end, { force: true });
+  const clear = () => {
+    for (const end of ["", "-wal", "-shm"]) fs.rmSync(file + end, { force: true });
+  };
+  clear();
   const before = await askJson<TableInfo[]>(keys, { what: "tables" });
   const db = openDatabase(file);
   db.exec("PRAGMA foreign_keys = OFF; PRAGMA synchronous = OFF");
@@ -170,11 +174,16 @@ async function copyData(keys: PrivateKeys) {
   db.close();
   const rows = before.reduce((sum, table) => sum + table.rows, 0);
   console.log(`${matching} of ${before.length} tables match, ${rows} rows, ${orphans} loose links`);
-  if (changed.length) {
+  // During a trial the old site is still in use, so it may change.
+  if (changed.length && !trial) {
     throw new Error(`The old site changed during the copy: ${changed.map((t) => t.name)}`);
   }
   if (!healthy || orphans || matching !== before.length || after.length !== before.length)
     throw new Error("The copy does not match. The live database was not made.");
+  if (trial) {
+    clear();
+    return console.log(`Trial copy matched: ${before.length} tables, ${rows} rows`);
+  }
   fs.fsyncSync(fs.openSync(file, "r+"));
   fs.renameSync(file, DATABASE);
   openDatabase(DATABASE).close();
@@ -195,5 +204,5 @@ if (what === "key") {
   fs.writeFileSync(path.join(HOME, "public-key.json"), JSON.stringify({ sign, seal }));
   console.log(JSON.stringify({ sign, seal }));
 } else if (what === "settings") await copySettings(readKeys());
-else if (what === "data") await copyData(readKeys());
-else throw new Error("Say what to copy: key, settings or data");
+else if (what === "data" || what === "trial") await copyData(readKeys(), what === "trial");
+else throw new Error("Say what to do: key, settings, trial or data");
