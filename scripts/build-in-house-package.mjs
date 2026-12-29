@@ -56,7 +56,8 @@ fs.writeFileSync(
 // The same code, with Prisma's SQLite client and the engine for the server's Linux.
 const schema = path.join(root, "prisma", "schema.prisma");
 const client = path.join(work, "client");
-const copy = path.join(work, "schema.prisma");
+// Beside the real one, because Prisma looks for its own packages from where the schema is.
+const copy = path.join(root, "prisma", "in-house.prisma");
 fs.writeFileSync(
   copy,
   fs
@@ -66,7 +67,11 @@ fs.writeFileSync(
       `provider = "prisma-client-js"\n  output = ${JSON.stringify(client)}\n  binaryTargets = ["rhel-openssl-3.0.x"${process.env.LETHELA_PACKAGE === "1" ? ', "native"' : ""}]`,
     ),
 );
-prisma("generate", "--schema", copy);
+try {
+  prisma("generate", "--schema", copy);
+} finally {
+  fs.rmSync(copy);
+}
 const target = path.join(site, "node_modules", ".prisma", "client");
 fs.rmSync(target, { recursive: true, force: true });
 fs.cpSync(client, target, { recursive: true });

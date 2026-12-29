@@ -71,6 +71,8 @@ http.createServer = ((...args: unknown[]) => {
   const listen = server.listen.bind(server) as (...args: unknown[]) => http.Server;
   server.listen = ((port: unknown, _host: unknown, ...rest: unknown[]) =>
     listen(port === publicPort ? ownPort : port, ownHost, ...rest)) as typeof server.listen;
+  // Next asks where it is listening and would use that port in the addresses it builds.
+  server.address = () => ({ address: site.hostname, family: "IPv4", port: publicPort });
   return server;
 }) as typeof http.createServer;
 
