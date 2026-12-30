@@ -46,8 +46,8 @@ export default function BuyForMePage() {
         <h1 className="text-3xl font-bold md:text-4xl">{OWN_SHOP.name}</h1>
         <p className="mt-1 text-lg font-semibold text-lethela-primary">Buy for me</p>
         <p className="mt-3 text-base leading-7 text-slate-600">
-          Need something from a shop nearby? Tell us what to buy. We fetch it and bring it to your
-          door. {OWN_SHOP.online}
+          Pick from our products or ask for anything else from a shop nearby. We buy it and bring it
+          to your door. {OWN_SHOP.online}
         </p>
       </div>
 

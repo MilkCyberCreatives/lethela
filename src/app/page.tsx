@@ -179,7 +179,7 @@ export default async function HomePage() {
         {isOrderingPaused() ? null : (
           <BuyForMeStrip
             title={OWN_SHOP.name}
-            text="Our own online shop. Tell us what you need and from which shop nearby. We buy it, bring it with the slip and return what we did not spend."
+            text="Our own online shop. Pick from our products or ask for anything else. We buy it, bring it with the slip and return what we did not spend."
           />
         )}
         <HowItWorksStrip />

@@ -433,3 +433,6 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - `/vendors/lethela-corner` leads to `/buy-for-me`. The homepage, footer and search show Lethela Corner
   only while ordering is open. Name: `src/lib/own-shop.ts`.
 - Owning a store no longer changes an OWNER or staff account to VENDOR (`storeOwnerRole`).
+- Owner, later that day: "Put products up please and have a buy for me option". The page now shows a
+  shelf of everyday goods (`src/lib/own-shop-shelf.ts`) that customers tap onto their Buy for me list.
+  They carry no prices, because the owner has not set any: the till slip decides, inside the limit.

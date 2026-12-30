@@ -1313,6 +1313,25 @@ await check("Lethela Corner is found in search and opens Buy for me", async () =
   await guest.waitForURL(/\/buy-for-me/);
   await guest.getByRole("heading", { name: "Lethela Corner" }).waitFor({ timeout: 15000 });
   assert(/no shop to visit/.test(await bodyText(guest)), "does not say it is online only");
+  // This browser may still hold the list of an earlier request, so use products not on it.
+  const listed = () =>
+    guest.evaluate(() =>
+      [...document.querySelectorAll("input[aria-label^='Item ']")].map((input) => [
+        input.value,
+        input.closest("div.grid").querySelector("input[aria-label^='How many']").value,
+      ]),
+    );
+  const has = async (name, qty) => (await listed()).some((l) => l[0] === name && l[1] === qty);
+  const maize = guest.getByRole("button", { name: "Add Maize meal 5kg" });
+  // A tap before the page has finished loading does nothing, so tap until the first one lands.
+  for (let tries = 0; tries < 20 && !(await has("Maize meal 5kg", "1")); tries++) {
+    await maize.click();
+    await guest.waitForTimeout(300);
+  }
+  await maize.click();
+  await guest.getByRole("button", { name: "Add Rice 2kg" }).click();
+  assert(await has("Maize meal 5kg", "2"), `tapping twice: ${JSON.stringify(await listed())}`);
+  assert(await has("Rice 2kg", "1"), `second product: ${JSON.stringify(await listed())}`);
   await shot(guest, "own-shop-page");
   await go(guest, "/");
   await guest.getByRole("heading", { name: "Lethela Corner" }).scrollIntoViewIfNeeded();
