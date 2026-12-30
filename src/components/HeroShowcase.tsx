@@ -308,7 +308,9 @@ export default function HeroShowcase({
       </div>
 
       {/* minmax(0,1fr) lets the tiles shrink on a 320 px phone instead of widening the page. */}
-      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 lg:grid-cols-1 lg:grid-rows-2">
+      <div
+        className={`grid gap-3 lg:grid-cols-1 ${tiles.length > 1 ? "grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-rows-2" : "grid-cols-[minmax(0,1fr)]"}`}
+      >
         {tiles.map((tile) => (
           <div key={slideKey(tile)} className="h-36 min-w-0 sm:h-44 lg:h-auto">
             <Card slide={tile} size="side" />

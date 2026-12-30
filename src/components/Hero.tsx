@@ -132,9 +132,7 @@ export default function Hero({
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
-  const [activeArea, setActiveArea] = useState<string | null>(
-    () => readPreferredLocation()?.label || initialArea || null,
-  );
+  const [activeArea, setActiveArea] = useState<string | null>(initialArea || null);
 
   useEffect(() => {
     const syncLocation = () => {
