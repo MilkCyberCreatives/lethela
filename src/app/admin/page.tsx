@@ -51,6 +51,7 @@ import { formatSaDate, formatSaDateTime } from "@/lib/sa-date";
 import { isAbandonedOrder } from "@/lib/abandoned-orders";
 import FollowUpLinks from "@/components/admin/FollowUpLinks";
 import AddStorePanel from "@/components/admin/AddStorePanel";
+import OwnShopPanel from "@/components/admin/OwnShopPanel";
 import OwnerSetupLink from "@/components/admin/OwnerSetupLink";
 import { liveRefreshMs } from "@/lib/live-refresh";
 
@@ -2222,6 +2223,7 @@ export default function AdminPage() {
 
       {view === "vendors" ? (
         <section className="space-y-4">
+          <OwnShopPanel onCreated={() => void loadVendorApprovals(vendorStatus)} />
           <AddStorePanel onCreated={() => void loadVendorApprovals(vendorStatus)} />
           <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
             <FilterTabs

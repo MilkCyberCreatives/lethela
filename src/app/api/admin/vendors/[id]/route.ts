@@ -5,6 +5,7 @@ import path from "node:path";
 import { z } from "zod";
 import { prisma, prismaRuntimeInfo } from "@/lib/db";
 import { requireAdminRequest } from "@/lib/admin-auth";
+import { storeOwnerRole } from "@/lib/auth-roles";
 import { notifyApplicant } from "@/lib/application-notifications";
 import { logAdminAudit } from "@/lib/admin-audit";
 import { getVendorReadiness } from "@/lib/vendor-readiness";
@@ -76,7 +77,7 @@ async function updateLocalSqliteVendorStatus(
           run(
             "UPDATE User SET email = ?, role = ?, updatedAt = ? WHERE id = ?",
             normalizedEmail,
-            user.role === "ADMIN" ? "ADMIN" : "VENDOR",
+            storeOwnerRole(user.role),
             now,
             user.id,
           );
@@ -287,7 +288,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
             where: { id: existingUser.id },
             data: {
               email: normalizedEmail,
-              role: existingUser.role === "ADMIN" ? "ADMIN" : "VENDOR",
+              role: storeOwnerRole(existingUser.role),
             },
             select: { id: true },
           })

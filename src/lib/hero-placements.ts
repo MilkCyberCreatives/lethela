@@ -9,7 +9,7 @@
 export type HeroSlot = "main" | "side";
 
 export type HeroPlacement = {
-  /** Unique id for this booking, e.g. "klipfontein-tavern-2027-01". */
+  /** Unique id for this booking, e.g. "example-store-2027-01". */
   id: string;
   slot: HeroSlot;
   /** The vendor's store slug: the card links to /vendors/<slug>. */

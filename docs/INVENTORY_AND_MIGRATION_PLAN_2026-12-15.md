@@ -421,3 +421,15 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
   collection reminder) were only told by WhatsApp, push and the dashboard. They now also get an email,
   and stores get a bell notification for a new order, so WhatsApp is an optional extra.
 - A store without its own email address is emailed at its first team member's.
+
+### 30 Dec 2026: Lethela's own shop
+
+- Owner decision: Lethela sells on the platform through its own shop, with Buy for me inside it, instead
+  of Klipfontein Tavern. It is a new shop. Nothing from the tavern is reused, and the tavern stays hidden
+  and uncontacted (`src/lib/departed-stores.ts`).
+- Name and link are in `src/lib/own-shop.ts` ("Lethela Corner" until the owner chooses otherwise).
+- Admin > Vendors > "Set up Lethela Corner" creates it under the signed-in owner's account. The owner
+  runs it from `/vendors/dashboard`. Address, hours, items and prices come from the owner.
+- Alcohol and tobacco are refused at setup: the tavern's liquor licence does not cover Lethela.
+- Buy for me shows on the shop page only while ordering is open, like everywhere else.
+- Owning a store no longer changes an OWNER or staff account to VENDOR (`storeOwnerRole`).

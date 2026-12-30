@@ -18,6 +18,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import BringLethelaForm from "@/components/BringLethelaForm";
+import BuyForMeStrip from "@/components/BuyForMeStrip";
 import CategoryCarousel from "@/components/CategoryCarousel";
 import FeedProductTile from "@/components/feed/FeedProductTile";
 import { DeliversHereGate, NearbyStoreRail } from "@/components/feed/NearbyFeed";
@@ -174,7 +175,12 @@ export default async function HomePage() {
 
       <div className="border-t border-slate-100 pt-4">
         {hasMarketplaceItems ? null : <MarketplaceEmptyState area="Klipfontein View" />}
-        {isOrderingPaused() ? null : <BuyForMeStrip />}
+        {isOrderingPaused() ? null : (
+          <BuyForMeStrip
+            title="Your shop is not on Lethela?"
+            text="Send us your list. We buy it for you, bring the slip and return what we did not spend."
+          />
+        )}
         <HowItWorksStrip />
         {liquorCount > 0 ? <LiquorSection itemCount={liquorCount} /> : null}
         <BringLethelaForm />
@@ -261,27 +267,6 @@ function MarketplaceEmptyState({ area }: { area: string }) {
             Join as a rider
           </Link>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function BuyForMeStrip() {
-  return (
-    <section className="container pt-6">
-      <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-xl font-bold text-slate-900">Your shop is not on Lethela?</h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
-            Send us your list. We buy it for you, bring the slip and return what we did not spend.
-          </p>
-        </div>
-        <Link
-          href="/buy-for-me"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg bg-lethela-primary px-5 text-sm font-semibold text-white"
-        >
-          Buy for me
-        </Link>
       </div>
     </section>
   );

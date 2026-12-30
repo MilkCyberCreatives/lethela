@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { logAdminAudit } from "@/lib/admin-audit";
+import { storeOwnerRole } from "@/lib/auth-roles";
 import { notifyApplicant } from "@/lib/application-notifications";
 import { getRiderReadiness } from "@/lib/rider-readiness";
 import { getVendorReadiness } from "@/lib/vendor-readiness";
@@ -86,8 +87,9 @@ export async function autoApproveVendor(vendorId: string) {
     update: { role: "OWNER" },
     create: { vendorId: vendor.id, userId: ownerId, role: "OWNER" },
   });
-  if (vendor.owner?.role !== "ADMIN" && vendor.owner?.role !== "VENDOR") {
-    await prisma.user.update({ where: { id: ownerId }, data: { role: "VENDOR" } });
+  const role = storeOwnerRole(vendor.owner?.role);
+  if (vendor.owner?.role !== role) {
+    await prisma.user.update({ where: { id: ownerId }, data: { role } });
   }
 
   await logAdminAudit({
