@@ -32,12 +32,25 @@ for (const name of fs.readdirSync(site)) {
 
 // Pages that were filled from the old database at build time are made afresh on the server.
 const manifestFile = path.join(site, ".next", "prerender-manifest.json");
-const { routes } = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+const prerendered = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
+const { routes } = prerendered;
 for (const [route, { initialRevalidateSeconds }] of Object.entries(routes)) {
   if (!initialRevalidateSeconds) continue;
   const file = path.join(site, ".next", "server", "app", route === "/" ? "index" : route);
   for (const end of [".html", ".rsc", ".meta", ".body"]) fs.rmSync(file + end, { force: true });
   fs.rmSync(`${file}.segments`, { recursive: true, force: true });
+}
+
+// Anyone can download the package, so Next's own keys stay out. The server makes its own (app.ts).
+const nextKeys = Object.values(prerendered.preview);
+prerendered.preview = {};
+fs.writeFileSync(manifestFile, JSON.stringify(prerendered));
+fs.writeFileSync(path.join(site, ".next", "server", "preview-props.json"), "{}");
+for (const name of fs.readdirSync(path.join(site, ".next"), { recursive: true })) {
+  const file = path.join(site, ".next", name);
+  if (!fs.statSync(file).isFile()) continue;
+  const text = fs.readFileSync(file, "latin1");
+  if (nextKeys.some((key) => text.includes(key))) throw new Error(`${name} still holds a Next key`);
 }
 
 // Passing visitors on is Vercel's part: here it would send a request back to this same server.

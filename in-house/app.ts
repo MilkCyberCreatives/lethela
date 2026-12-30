@@ -4,6 +4,7 @@ import http from "node:http";
 import path from "node:path";
 import { DATABASE, MOVE_STATUS, RELEASE, readSettings } from "./home.ts";
 import { readFrontDoor } from "./front-door.mjs";
+import { giveNextItsKeys } from "./next-keys.ts";
 
 const version = JSON.parse(fs.readFileSync(path.join(RELEASE, "version.json"), "utf8"));
 const engines = path.join(RELEASE, "node_modules", ".prisma", "client");
@@ -19,6 +20,7 @@ Object.assign(process.env, readSettings(), {
   UPLOAD_STORAGE: "database",
   NEXT_TELEMETRY_DISABLED: "1",
 });
+giveNextItsKeys(path.join(RELEASE, ".next"), process.env.NEXTAUTH_SECRET);
 // Axxess hides which Linux it runs, so Prisma cannot pick its engine by itself.
 if (engine && !process.env.PRISMA_QUERY_ENGINE_LIBRARY) {
   process.env.PRISMA_QUERY_ENGINE_LIBRARY = path.join(engines, engine);

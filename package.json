@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "npm run prisma:generate && next build --webpack && node scripts/build-in-house-package.mjs",
+    "build": "npm run prisma:generate && node scripts/fresh-next-keys.mjs && next build --webpack && node scripts/build-in-house-package.mjs",
     "start": "next start",
     "test": "node --import tsx --test tests/**/*.test.ts",
     "smoke": "node scripts/smoke-site.mjs",
