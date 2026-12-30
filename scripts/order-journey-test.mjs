@@ -1304,6 +1304,66 @@ await check("Buy for me: cancelled before shopping means a full refund", async (
   return `refund ${money(order.totalCents)}`;
 });
 
+// ---------- Lethela's own shop: set up by the admin, sells, and offers Buy for me
+await check("Admin sets up Lethela's own shop and it opens at once", async () => {
+  const openForm = async () => {
+    await go(admin, "/admin?view=vendors&status=ALL");
+    await admin.getByRole("button", { name: "Set up Lethela Corner" }).click();
+  };
+  const submit = async () => {
+    const response = admin.waitForResponse(
+      (r) => r.url().endsWith("/api/admin/own-shop") && r.request().method() === "POST",
+    );
+    await admin.getByRole("button", { name: "Create store" }).click();
+    return response;
+  };
+  await openForm();
+  await admin.getByLabel("Shop phone number").fill("0720000200");
+  await admin.getByLabel("Street address").fill("Stand 5, Test Street");
+  await admin.getByLabel("Township or suburb").fill("Klipfontein View");
+  await admin.getByLabel("City or town").fill("Midrand");
+  for (const day of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+    await admin.getByLabel(day, { exact: true }).check();
+  await admin.getByLabel("Item 1 name").fill("Castle Lite");
+  await admin.getByLabel("Item 1 price in rand").fill("20");
+  const refused = await expecting([400], submit);
+  assert(refused.status() === 400, `alcohol was accepted: ${refused.status()}`);
+  await admin.getByLabel("Item 1 name").fill("E2E Corner Bread");
+  await shot(admin, "own-shop-form");
+  const saved = await submit();
+  assert(saved.ok(), `create ${saved.status()} ${(await saved.text()).slice(0, 200)}`);
+  await admin.getByRole("link", { name: "See the shop page" }).waitFor({ timeout: 15000 });
+  await shot(admin, "own-shop-admin");
+  const shop = await prisma.vendor.findUnique({
+    where: { slug: "lethela-corner" },
+    include: { owner: true },
+  });
+  assert(shop?.status === "APPROVED" && shop.isActive, `status ${shop?.status}`);
+  assert(shop.owner.email === E2E_ACCOUNTS.admin.email, "wrong owner");
+  assert(shop.owner.role === "ADMIN", `admin became ${shop.owner.role}`);
+  return `${shop.name} ${shop.status}, admin keeps admin access`;
+});
+
+await check("Own shop page sells its item and offers Buy for me", async () => {
+  await go(guest, "/vendors/lethela-corner");
+  const text = await bodyText(guest);
+  assert(text.includes("E2E Corner Bread"), "item missing");
+  await shot(guest, "own-shop-page");
+  await guest.getByRole("main").getByRole("link", { name: "Buy for me" }).first().click();
+  await guest.waitForURL(/\/buy-for-me/);
+  await go(guest, "/vendors/e2e-kasi-kitchen");
+  assert(!/We buy it for you/.test(await bodyText(guest)), "other stores show it too");
+  return "only the own shop shows it";
+});
+
+await check("Admin runs the own shop from the store dashboard", async () => {
+  await go(admin, "/vendors/dashboard");
+  assert((await bodyText(admin)).includes("Lethela Corner"), "dashboard is not the own shop");
+  await go(admin, "/admin");
+  assert(new URL(admin.url()).pathname === "/admin", `admin lost access: ${admin.url()}`);
+  return "store and admin dashboards both open";
+});
+
 // ---------- customer sign-up, forgot / reset password
 const newCustomerCtx = await newContext("new-customer");
 const newCustomer = await newCustomerCtx.newPage();

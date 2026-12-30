@@ -42,6 +42,11 @@ export function isAdminRole(value: unknown) {
   return STAFF_ROLES.has(normalizeAppRole(value));
 }
 
+/** Owning a store never takes a Lethela admin's or the owner's own access away. */
+export function storeOwnerRole(currentRole: unknown): AppRole {
+  return isAdminRole(currentRole) ? normalizeAppRole(currentRole) : "VENDOR";
+}
+
 export function safePostLoginPath(role: AppRole, requestedPath?: string | null) {
   const requested = String(requestedPath || "").trim();
   // Browsers read "/\evil.example" and "/<tab>/evil.example" as another website, so only plain

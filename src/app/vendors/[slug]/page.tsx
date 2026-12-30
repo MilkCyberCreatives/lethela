@@ -4,12 +4,15 @@ import { ChevronDown, Clock, PackageSearch, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import BuyForMeStrip from "@/components/BuyForMeStrip";
 import Footer from "@/components/Footer";
 import MainHeader from "@/components/MainHeader";
 import MenuSectionList from "@/components/MenuSectionList";
 import ProductCard from "@/components/ProductCard";
 import StoreProducts from "@/components/StoreProducts";
 import AgeGate from "@/components/AgeGate";
+import { isOrderingPaused } from "@/lib/ordering";
+import { isOwnShop } from "@/lib/own-shop";
 import { groupIntoAisles } from "@/lib/product-aisles";
 import StructuredData from "@/components/StructuredData";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
@@ -406,6 +409,13 @@ export default async function VendorProfilePage({ params }: PageProps) {
           ) : null}
         </div>
       </section>
+
+      {isOwnShop(vendor.slug) && !isOrderingPaused() ? (
+        <BuyForMeStrip
+          title="Not on our shelf? We buy it for you"
+          text="Name any shop nearby and send us your list. You pay first, we bring it with the slip and return what we did not spend."
+        />
+      ) : null}
 
       {vendor.storeWideSpecial || specialProducts.length > 0 ? (
         <section className="container pt-8 md:pt-10" aria-labelledby="store-specials">

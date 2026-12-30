@@ -661,7 +661,7 @@ async function runCatalogSearch(query: string, tokens: string[], limit: number) 
   return hits;
 }
 
-// A store whose name matches comes first ("tavern" opens Klipfontein Tavern), then products,
+// A store whose name matches comes first ("corner" opens Lethela Corner), then products,
 // then stores that only matched on area, then categories.
 function rankGroup(hit: SearchHit) {
   if (hit.kind === "vendor") return hit.score >= STORE_NAME_MATCH ? 0 : 2;

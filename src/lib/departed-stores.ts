@@ -1,3 +1,4 @@
+import { isAdminRole } from "@/lib/auth-roles";
 import { prisma } from "@/lib/db";
 
 // Stores that left Lethela. Lethela never emails or WhatsApps them again, whatever the reason
@@ -62,7 +63,7 @@ export async function loadDepartedContacts(): Promise<DepartedContacts> {
   const phones = new Set<string>();
   for (const vendor of vendors) {
     const people = [vendor.owner, ...vendor.members.map((member) => member.user)].filter(
-      (user) => user && user.role !== "ADMIN",
+      (user) => user && !isAdminRole(user.role),
     );
     for (const contact of [vendor, ...people]) {
       const email = mailboxKey(contact?.email);
