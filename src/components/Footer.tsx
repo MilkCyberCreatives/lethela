@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Facebook, Instagram, Linkedin, MessageCircle, Music2, Youtube } from "lucide-react";
 import { getFooterSocialLinks, LEGAL_SERVICE_AREA, LEGAL_SUPPORT_EMAIL } from "@/lib/legal";
+import { OWN_SHOP } from "@/lib/own-shop";
 import { isOrderingPaused } from "@/lib/ordering";
 import { trackWhatsAppClick } from "@/lib/visitor";
 import { getOrderWhatsAppPhone } from "@/lib/whatsapp-order";
@@ -22,7 +23,7 @@ const EXPLORE_LINKS = [
   { href: "/search", label: "Search" },
   { href: "/categories", label: "All categories" },
   // Linked only while people can use it.
-  ...(isOrderingPaused() ? [] : [{ href: "/buy-for-me", label: "Buy for me" }]),
+  ...(isOrderingPaused() ? [] : [{ href: "/buy-for-me", label: OWN_SHOP.name }]),
   { href: "/how-it-works", label: "How it works" },
   { href: "/areas/klipfontein-view", label: "Klipfontein View" },
   { href: "/categories/groceries", label: "Groceries" },

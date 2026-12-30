@@ -30,6 +30,7 @@ import type { ProductLite } from "@/components/ProductCard";
 import StructuredData from "@/components/StructuredData";
 import { countLicensedLiquorItems, getHomeProducts, getHomeVendors } from "@/lib/home-data";
 import { activeHeroPlacements } from "@/lib/hero-placements";
+import { OWN_SHOP } from "@/lib/own-shop";
 import { isOrderingPaused } from "@/lib/ordering";
 import { MAX_LAUNCH_DELIVERY_DISTANCE_KM } from "@/lib/pricing";
 import { getMarketplaceLaunchStatus } from "@/lib/launch-readiness";
@@ -177,8 +178,8 @@ export default async function HomePage() {
         {hasMarketplaceItems ? null : <MarketplaceEmptyState area="Klipfontein View" />}
         {isOrderingPaused() ? null : (
           <BuyForMeStrip
-            title="Your shop is not on Lethela?"
-            text="Send us your list. We buy it for you, bring the slip and return what we did not spend."
+            title={OWN_SHOP.name}
+            text="Our own online shop. Tell us what you need and from which shop nearby. We buy it, bring it with the slip and return what we did not spend."
           />
         )}
         <HowItWorksStrip />

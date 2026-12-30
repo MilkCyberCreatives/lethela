@@ -1,3 +1,5 @@
+import { isOrderingPaused } from "@/lib/ordering";
+import { OWN_SHOP } from "@/lib/own-shop";
 import type { Prisma } from "@prisma/client";
 import { prisma, prismaRuntimeInfo } from "@/lib/db";
 import { getFallbackSearchSources } from "@/lib/catalog-fallback";
@@ -677,7 +679,7 @@ let storeSnapshot: { ts: number; rows: SnapshotRow[] } | null = null;
 async function loadStoreSnapshot(): Promise<SnapshotRow[]> {
   if (storeSnapshot && Date.now() - storeSnapshot.ts < CACHE_TTL_MS) return storeSnapshot.rows;
   const vendors = await getHomeVendors(null, 60).catch(() => []);
-  const rows = vendors.map((vendor) => ({
+  const rows: SnapshotRow[] = vendors.map((vendor) => ({
     id: vendor.id,
     kind: "vendor" as const,
     title: vendor.name,
@@ -692,7 +694,22 @@ async function loadStoreSnapshot(): Promise<SnapshotRow[]> {
     priceCents: null,
     isAlcohol: false,
   }));
-  if (rows.length > 0) storeSnapshot = { ts: Date.now(), rows };
+  // Lethela's own shop has no store record, because it has no address or stock of its own.
+  if (!isOrderingPaused()) {
+    rows.push({
+      id: OWN_SHOP.slug,
+      kind: "vendor",
+      title: OWN_SHOP.name,
+      searchText: `${OWN_SHOP.name} Buy for me`,
+      image: null,
+      slug: OWN_SHOP.slug,
+      vendorName: OWN_SHOP.name,
+      subtitle: "We buy it for you",
+      priceCents: null,
+      isAlcohol: false,
+    });
+  }
+  if (vendors.length > 0) storeSnapshot = { ts: Date.now(), rows };
   return rows;
 }
 
