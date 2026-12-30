@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
 import { fingerprint, kindOf, toSqlite } from "../in-house/copy-format";
 import { frontDoorPath, readFrontDoor } from "../in-house/front-door.mjs";
+import { giveNextItsKeys } from "../in-house/next-keys";
 import { addMissing } from "../in-house/schema";
 import { createKeys, isSignedRequest, open, seal, signRequest } from "../in-house/seal";
 import { movedSettings } from "../src/server/handover";
@@ -118,4 +121,28 @@ test("every setting the code reads moves, or is known to stay", () => {
     if (stays.test(name)) continue;
     assert.deepEqual(movedSettings({ [name]: "x" }), { [name]: "x" }, name);
   }
+});
+
+test("the server gives Next its own keys, the same after every restart", () => {
+  const built = fs.mkdtempSync(path.join(os.tmpdir(), "next-keys-"));
+  fs.mkdirSync(path.join(built, "server"));
+  const manifest = path.join(built, "prerender-manifest.json");
+  fs.writeFileSync(manifest, JSON.stringify({ version: 4, preview: {} }));
+  const keysFor = (secret?: string) => {
+    giveNextItsKeys(built, secret);
+    const { version, preview } = JSON.parse(fs.readFileSync(manifest, "utf8"));
+    const props = JSON.parse(
+      fs.readFileSync(path.join(built, "server", "preview-props.json"), "utf8"),
+    );
+    assert.equal(version, 4);
+    assert.deepEqual(props, preview);
+    assert.match(preview.previewModeId, /^[0-9a-f]{32}$/);
+    assert.match(preview.previewModeSigningKey, /^[0-9a-f]{64}$/);
+    assert.match(preview.previewModeEncryptionKey, /^[0-9a-f]{64}$/);
+    return preview.previewModeId;
+  };
+  assert.equal(keysFor("one"), keysFor("one"));
+  assert.notEqual(keysFor("one"), keysFor("two"));
+  assert.notEqual(keysFor(), keysFor());
+  fs.rmSync(built, { recursive: true });
 });
