@@ -48,6 +48,15 @@ export function normalizeOrderStatus(value: unknown): OrderStatus | null {
   return ORDER_STATUSES.includes(status as OrderStatus) ? (status as OrderStatus) : null;
 }
 
+/** What a store may still change: once a rider is on the order it can only be cancelled, and once
+ * the rider has collected it, only a rider or Lethela can change it. */
+export function storeMayChangeOrder(fromValue: unknown, toValue: unknown) {
+  const from = normalizeOrderStatus(fromValue);
+  if (from === "PICKED_UP" || from === "ON_THE_WAY") return false;
+  if (from === "RIDER_ASSIGNED" && normalizeOrderStatus(toValue) !== "CANCELLED") return false;
+  return canTransitionOrderStatus(fromValue, toValue);
+}
+
 export function canTransitionOrderStatus(fromValue: unknown, toValue: unknown) {
   const from = normalizeOrderStatus(fromValue);
   const to = normalizeOrderStatus(toValue);

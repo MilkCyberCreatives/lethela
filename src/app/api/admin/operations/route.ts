@@ -7,7 +7,6 @@ import { listAdminAuditLogs, logAdminAudit } from "@/lib/admin-audit";
 import {
   createDispatchAssignment,
   createRefundCase,
-  hasDispatchAssignment,
   hasOpenRefundCase,
   listOperationRows,
   recordOrderEvent,
@@ -18,9 +17,11 @@ import {
   notifyRiderOfAssignment,
 } from "@/lib/order-notifications";
 import { dispatchReadyOrder, scheduleOrderSweep } from "@/lib/order-automation";
-import { errandStatusProblem, refundCancelledErrand } from "@/lib/errand-orders";
+import { errandStatusProblem } from "@/lib/errand-orders";
 import { parseErrand, pickupStore } from "@/lib/errands";
 import { closeOpenOffers } from "@/lib/rider-offers";
+import { ORDER_CHANGED_MESSAGE, moveOrder } from "@/lib/order-move";
+import { markRefundPaid, settleCancellation } from "@/lib/order-refunds";
 import { canTransitionOrderStatus } from "@/lib/order-state";
 import { isConfirmedPayment } from "@/lib/payment-status";
 
@@ -50,6 +51,11 @@ const BodySchema = z.discriminatedUnion("action", [
     reason: z.string().min(3),
     evidenceUrl: z.string().optional(),
     note: z.string().optional(),
+  }),
+  z.object({
+    action: z.literal("refund-paid"),
+    orderRef: z.string().min(3),
+    reference: z.string().trim().min(3).max(120),
   }),
   z.object({
     action: z.literal("dispatch"),
@@ -283,7 +289,7 @@ export async function POST(req: NextRequest) {
   }
 
   const requiredPermission =
-    parsed.data.action === "refund"
+    parsed.data.action === "refund" || parsed.data.action === "refund-paid"
       ? "refunds:manage"
       : parsed.data.action === "event"
         ? "admin:read"
@@ -317,10 +323,20 @@ export async function POST(req: NextRequest) {
     if (errandProblem) {
       return NextResponse.json({ ok: false, error: errandProblem }, { status: 409 });
     }
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: parsed.data.status, statusReason: parsed.data.note?.trim() || null },
+    const { status } = parsed.data;
+    const moved = await moveOrder(order, {
+      status,
+      statusReason: parsed.data.note?.trim() || null,
+      // Riders can only take an order that nobody has, so putting it back frees it first.
+      ...(status === "READY_FOR_PICKUP" ? { assignedRiderId: null } : {}),
+      // Riders are not followed once an order is over.
+      ...(["READY_FOR_PICKUP", "DELIVERED", "CANCELLED"].includes(status)
+        ? { riderLat: null, riderLng: null, riderSpeed: null }
+        : {}),
     });
+    if (!moved) {
+      return NextResponse.json({ ok: false, error: ORDER_CHANGED_MESSAGE }, { status: 409 });
+    }
     await recordOrderEvent({
       orderId: order.id,
       publicId: order.publicId,
@@ -342,7 +358,7 @@ export async function POST(req: NextRequest) {
     }
     if (parsed.data.status === "CANCELLED") {
       await notifyCustomerOfCancellation(order.id).catch(() => null);
-      await refundCancelledErrand(order.publicId).catch(() => null);
+      await settleCancellation(order, "admin");
     }
   }
 
@@ -358,6 +374,20 @@ export async function POST(req: NextRequest) {
         { ok: false, error: "An open refund case already exists for this order." },
         { status: 409 },
       );
+    }
+    // A full refund closes the order; a part refund leaves it running.
+    const everything = parsed.data.amountCents >= order.totalCents;
+    if (everything && !canTransitionOrderStatus(order.status, "REFUND_REQUESTED")) {
+      return NextResponse.json(
+        { ok: false, error: "A rider has this order. Cancel it or wait until it is delivered." },
+        { status: 409 },
+      );
+    }
+    if (
+      everything &&
+      !(await moveOrder(order, { status: "REFUND_REQUESTED", statusReason: parsed.data.reason }))
+    ) {
+      return NextResponse.json({ ok: false, error: ORDER_CHANGED_MESSAGE }, { status: 409 });
     }
     await createRefundCase({
       orderId: order.id,
@@ -376,10 +406,6 @@ export async function POST(req: NextRequest) {
       note: parsed.data.reason,
       meta: { amountCents: parsed.data.amountCents },
     });
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "REFUND_REQUESTED", statusReason: parsed.data.reason },
-    });
     await logAdminAudit({
       actor,
       action: "create_refund_case",
@@ -390,6 +416,21 @@ export async function POST(req: NextRequest) {
         amountCents: parsed.data.amountCents,
         reason: parsed.data.reason,
       },
+    });
+  }
+
+  if (parsed.data.action === "refund-paid") {
+    const { reference } = parsed.data;
+    const paid = await markRefundPaid(order, { reference, actor });
+    if (!paid.ok) {
+      return NextResponse.json({ ok: false, error: paid.error }, { status: paid.status });
+    }
+    await logAdminAudit({
+      actor,
+      action: "refund_paid",
+      targetType: "order",
+      targetId: order.id,
+      after: { publicId: order.publicId, reference },
     });
   }
 
@@ -414,11 +455,14 @@ export async function POST(req: NextRequest) {
     if (!rider || rider.status !== "APPROVED") {
       return NextResponse.json({ ok: false, error: "Choose an approved rider." }, { status: 400 });
     }
-    if (await hasDispatchAssignment(order.id, rider.id)) {
+    if (order.status === "RIDER_ASSIGNED" && order.assignedRiderId === rider.id) {
       return NextResponse.json(
         { ok: false, error: "This rider is already assigned to the order." },
         { status: 409 },
       );
+    }
+    if (!(await moveOrder(order, { status: "RIDER_ASSIGNED", assignedRiderId: rider.id }))) {
+      return NextResponse.json({ ok: false, error: ORDER_CHANGED_MESSAGE }, { status: 409 });
     }
     await createDispatchAssignment({
       orderId: order.id,
@@ -428,10 +472,6 @@ export async function POST(req: NextRequest) {
       riderPhone: rider.phone,
       note: parsed.data.note,
       actor,
-    });
-    await prisma.order.update({
-      where: { id: order.id },
-      data: { status: "RIDER_ASSIGNED", assignedRiderId: rider.id },
     });
     await recordOrderEvent({
       orderId: order.id,

@@ -145,6 +145,29 @@ export async function hasOpenRefundCase(orderId: string) {
   return Number(rows[0]?.count || 0) > 0;
 }
 
+/** How much the open refund cases of an order add up to. */
+export async function openRefundCents(orderId: string) {
+  await ensureOrderOperationsTables();
+  const marker = prismaRuntimeInfo.provider === "postgresql" ? "$1" : "?";
+  const rows = await prisma.$queryRawUnsafe<Array<{ cents: number | bigint | null }>>(
+    `SELECT SUM(amount_cents) AS cents FROM app_refund_cases
+     WHERE order_id = ${marker}
+       AND status NOT IN ('COMPLETED', 'PAID', 'REJECTED', 'CANCELLED', 'CLOSED')`,
+    orderId,
+  );
+  return Number(rows[0]?.cents || 0);
+}
+
+/** Every refund still to be paid, whatever the order's own status is. */
+export async function countOpenRefundCases() {
+  await ensureOrderOperationsTables();
+  const rows = await prisma.$queryRawUnsafe<Array<{ count: number | bigint }>>(
+    `SELECT COUNT(*) AS count FROM app_refund_cases
+     WHERE status NOT IN ('COMPLETED', 'PAID', 'REJECTED', 'CANCELLED', 'CLOSED')`,
+  );
+  return Number(rows[0]?.count || 0);
+}
+
 /** Closes the open refund cases of an order once the money has been paid back. */
 export async function completeRefundCases(orderId: string, reference: string) {
   await ensureOrderOperationsTables();
@@ -158,21 +181,6 @@ export async function completeRefundCases(orderId: string, reference: string) {
     new Date().toISOString(),
     orderId,
   );
-}
-
-export async function hasDispatchAssignment(orderId: string, riderApplicationId: string) {
-  await ensureOrderOperationsTables();
-  const first = prismaRuntimeInfo.provider === "postgresql" ? "$1" : "?";
-  const second = prismaRuntimeInfo.provider === "postgresql" ? "$2" : "?";
-  const rows = await prisma.$queryRawUnsafe<Array<{ count: number | bigint }>>(
-    `SELECT COUNT(*) AS count FROM app_order_dispatches
-     WHERE order_id = ${first}
-       AND rider_application_id = ${second}
-       AND status NOT IN ('CANCELLED', 'CLOSED', 'REASSIGNED')`,
-    orderId,
-    riderApplicationId,
-  );
-  return Number(rows[0]?.count || 0) > 0;
 }
 
 export async function createRefundCase(input: RefundInput) {

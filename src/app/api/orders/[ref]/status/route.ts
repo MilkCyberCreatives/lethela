@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
 import { DEMO_ORDER_REF, isDemoOrderRef } from "@/lib/demo-order";
 import { getOrderRealtimeChannel } from "@/lib/order-tracking-access";
 import { pusherServer } from "@/lib/pusher-server";
@@ -9,10 +8,12 @@ import { requireVendor } from "@/lib/authz";
 import { readRiderConsoleToken } from "@/lib/rider-console";
 import { notifyOrderStatusPush } from "@/lib/order-notifications";
 import { settleWithin } from "@/lib/notification-channels";
-import { canTransitionOrderStatus, ORDER_STATUSES } from "@/lib/order-state";
+import { canTransitionOrderStatus, ORDER_STATUSES, storeMayChangeOrder } from "@/lib/order-state";
 import { parseOrderPayload } from "@/lib/order-notifications";
 import { recordOrderEvent } from "@/lib/order-operations";
-import { errandStatusProblem, refundCancelledErrand } from "@/lib/errand-orders";
+import { errandStatusProblem } from "@/lib/errand-orders";
+import { ORDER_CHANGED_MESSAGE, moveOrder } from "@/lib/order-move";
+import { settleCancellation } from "@/lib/order-refunds";
 import { dispatchReadyOrder, dispatchWaitingOrders } from "@/lib/order-automation";
 
 const BodySchema = z.object({
@@ -136,7 +137,10 @@ export async function POST(req: NextRequest, { params }: Params) {
   if (
     (isVendorAuthorized && !vendorStatuses.includes(canonicalStatus)) ||
     (isRiderAuthorized && !riderStatuses.includes(canonicalStatus)) ||
-    !canTransitionOrderStatus(order.status, canonicalStatus)
+    !(isRiderAuthorized ? canTransitionOrderStatus : storeMayChangeOrder)(
+      order.status,
+      canonicalStatus,
+    )
   ) {
     return NextResponse.json(
       { ok: false, error: "This status change is not allowed." },
@@ -177,26 +181,26 @@ export async function POST(req: NextRequest, { params }: Params) {
     );
   }
 
-  await prisma.order.update({
-    where: { id: order.id },
-    data: {
-      status: canonicalStatus,
-      statusReason: parsed.data.reason || null,
-      ...(isRiderAuthorized && canonicalStatus === "DELIVERED" && containsAlcohol
-        ? { liquorIdVerifiedAt: new Date() }
-        : {}),
-      ...(isRiderAuthorized && canonicalStatus === "READY_FOR_PICKUP"
-        ? { assignedRiderId: null }
-        : {}),
-      ...(canonicalStatus === "DELIVERED" || canonicalStatus === "CANCELLED"
-        ? {
-            riderLat: null,
-            riderLng: null,
-            riderSpeed: null,
-          }
-        : {}),
-    },
+  const moved = await moveOrder(order, {
+    status: canonicalStatus,
+    statusReason: parsed.data.reason || null,
+    ...(isRiderAuthorized && canonicalStatus === "DELIVERED" && containsAlcohol
+      ? { liquorIdVerifiedAt: new Date() }
+      : {}),
+    ...(isRiderAuthorized && canonicalStatus === "READY_FOR_PICKUP"
+      ? { assignedRiderId: null }
+      : {}),
+    ...(canonicalStatus === "DELIVERED" || canonicalStatus === "CANCELLED"
+      ? {
+          riderLat: null,
+          riderLng: null,
+          riderSpeed: null,
+        }
+      : {}),
   });
+  if (!moved) {
+    return NextResponse.json({ ok: false, error: ORDER_CHANGED_MESSAGE }, { status: 409 });
+  }
 
   await recordOrderEvent({
     orderId: order.id,
@@ -224,7 +228,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   }
 
   if (canonicalStatus === "CANCELLED") {
-    await refundCancelledErrand(order.publicId).catch(() => null);
+    await settleCancellation(order, isRiderAuthorized ? "rider" : "store");
   }
 
   // A ready order (from the store, or after a rider declines) goes straight to the

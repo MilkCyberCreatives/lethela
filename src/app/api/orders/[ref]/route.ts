@@ -29,7 +29,8 @@ const privateHeaders = {
 export async function GET(req: NextRequest, { params }: Params) {
   const limited = await checkRateLimit({
     key: "order-tracking-details",
-    limit: 60,
+    // The page asks every 12 seconds (75 times in 15 minutes) and again when it is opened.
+    limit: 240,
     windowMs: 15 * 60 * 1000,
     headers: req.headers,
   });

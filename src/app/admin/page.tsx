@@ -44,6 +44,7 @@ import {
   toneForStatus,
 } from "@/components/dashboard/kit/ui";
 import NotificationBell from "@/components/dashboard/NotificationBell";
+import AdminRefundCases, { isOpenRefund } from "@/components/admin/AdminRefundCases";
 import AdminErrands from "@/components/admin/AdminErrands";
 import AdminLiveMap from "@/components/admin/AdminLiveMap";
 import AdminPublicRequests from "@/components/admin/AdminPublicRequests";
@@ -1653,6 +1654,27 @@ export default function AdminPage() {
     }
   }
 
+  async function recordRefundPaid(orderRef: string, reference: string) {
+    setSavingKey("operation:refund-paid");
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/admin/operations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "refund-paid", orderRef, reference }),
+      });
+      const json = await response.json().catch(() => ({}));
+      if (!response.ok || !json.ok) throw new Error(json.error || "Failed to save the refund.");
+      setNotice(`Refund for ${orderRef} saved. The customer has been told.`);
+      await load();
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, "Failed to save the refund."));
+    } finally {
+      setSavingKey(null);
+    }
+  }
+
   const filteredVendors = useMemo(
     () =>
       vendors.filter((vendor) =>
@@ -1851,10 +1873,7 @@ export default function AdminPage() {
       });
 
     operationsRefunds
-      .filter(
-        (refund) =>
-          !["COMPLETED", "PAID", "REJECTED", "CANCELLED", "CLOSED"].includes(refund.status),
-      )
+      .filter(isOpenRefund)
       .slice(0, 3)
       .forEach((refund) => {
         rows.push({
@@ -1956,9 +1975,7 @@ export default function AdminPage() {
     return statusText(message.recipientType).toLowerCase();
   };
 
-  const openRefundCount = operationsRefunds.filter(
-    (refund) => !["COMPLETED", "PAID", "REJECTED", "CANCELLED", "CLOSED"].includes(refund.status),
-  ).length;
+  const openRefundCount = operationsRefunds.filter(isOpenRefund).length;
 
   const selectedOperationsOrder = useMemo(() => {
     const ref = operationsForm.orderRef.trim();
@@ -3945,16 +3962,10 @@ export default function AdminPage() {
                   meta: formatSaDateTime(event.createdAt),
                 }))}
               />
-              <OperationsFeed
-                id="refund-cases"
-                title="Refund cases"
-                empty="No refund cases."
-                items={operationsRefunds.map((refund) => ({
-                  id: refund.id,
-                  title: `${refund.publicId} · ${money(refund.amountCents)} · ${statusText(refund.status)}`,
-                  body: `${refund.reason}${refund.note ? ` · ${refund.note}` : ""}`,
-                  meta: formatSaDateTime(refund.createdAt),
-                }))}
+              <AdminRefundCases
+                refunds={operationsRefunds}
+                busy={savingKey !== null}
+                onPaid={(orderRef, reference) => void recordRefundPaid(orderRef, reference)}
               />
               <OperationsFeed
                 title="Rider assignments"
@@ -4283,18 +4294,16 @@ function OperationsList({ title, items }: { title: string; items: string[] }) {
 }
 
 function OperationsFeed({
-  id,
   title,
   empty,
   items,
 }: {
-  id?: string;
   title: string;
   empty: string;
   items: Array<{ id: string; title: string; body: string; meta: string }>;
 }) {
   return (
-    <Panel id={id} title={title} padded={false} className="scroll-mt-24">
+    <Panel title={title} padded={false}>
       {items.length === 0 ? (
         <p className="px-4 py-4 text-sm text-slate-500 sm:px-5">{empty}</p>
       ) : (

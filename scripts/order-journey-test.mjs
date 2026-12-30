@@ -1112,6 +1112,34 @@ await check("Guest tracking page shows Delivered", async () => {
   return "ok";
 });
 
+// ---------- a paid store order that is cancelled: refund opened, paid back and closed
+await check("Cancelled paid order opens a refund that admin can close", async () => {
+  const { user, id, publicId, ozowReference, ozowTxnId, checkoutKey, ...copy } = state.guest.order;
+  const ref = `${publicId}-C`;
+  await prisma.order.create({ data: { ...copy, publicId: ref, status: "PREPARING" } });
+  const status = await admin.evaluate(
+    (orderRef) =>
+      fetch("/api/admin/operations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "status", orderRef, status: "CANCELLED", note: "E2E" }),
+      }).then((r) => r.status),
+    ref,
+  );
+  assert(status === 200, `cancel ${status}`);
+  await go(admin, "/admin?view=operations");
+  const row = admin.locator("#refund-cases li").filter({ hasText: ref });
+  await row.waitFor({ timeout: 20000 });
+  assert(/Still to pay back/.test(await row.innerText()), "refund not open");
+  await shot(admin, "admin-refund-open");
+  await row.getByLabel("Refund reference").fill("E2E bank 123");
+  await row.getByRole("button", { name: "Money paid back" }).click();
+  await row.getByText("Paid back", { exact: true }).waitFor({ timeout: 20000 });
+  const order = await prisma.order.findUnique({ where: { publicId: ref } });
+  assert(order.status === "REFUNDED", order.status);
+  return `${ref} ${money(order.totalCents)} REFUNDED`;
+});
+
 await check("Admin Customers lists the guest as Guest", async () => {
   await go(admin, "/admin");
   await admin

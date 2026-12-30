@@ -87,7 +87,8 @@ test("operations reject zero refunds, duplicate cases and support successful pay
   assert.match(route, /amountCents: z\.number\(\)\.int\(\)\.positive\(\)/);
   assert.match(route, /isConfirmedPayment\(order\.paymentStatus\)/);
   assert.match(route, /hasOpenRefundCase/);
-  assert.match(route, /hasDispatchAssignment/);
+  // Only the rider who has the order now is refused, so one who gave it back can get it again.
+  assert.match(route, /order\.assignedRiderId === rider\.id/);
   assert.match(operations, /Math\.max\(1,/);
 });
 

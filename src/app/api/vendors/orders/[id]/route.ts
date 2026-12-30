@@ -8,7 +8,9 @@ import { getOrderRealtimeChannel } from "@/lib/order-tracking-access";
 import { pusherServer } from "@/lib/pusher-server";
 import { notifyOrderStatusPush } from "@/lib/order-notifications";
 import { settleWithin } from "@/lib/notification-channels";
-import { canTransitionOrderStatus, normalizeOrderStatus } from "@/lib/order-state";
+import { normalizeOrderStatus, storeMayChangeOrder } from "@/lib/order-state";
+import { ORDER_CHANGED_MESSAGE, moveOrder } from "@/lib/order-move";
+import { settleCancellation } from "@/lib/order-refunds";
 import { recordOrderEvent } from "@/lib/order-operations";
 import { dispatchReadyOrder } from "@/lib/order-automation";
 import { isConfirmedPayment } from "@/lib/payment-status";
@@ -51,6 +53,7 @@ export async function PATCH(req: Request, { params }: Params) {
         ozowReference: true,
         status: true,
         paymentStatus: true,
+        assignedRiderId: true,
       },
     });
     if (!order) {
@@ -64,7 +67,11 @@ export async function PATCH(req: Request, { params }: Params) {
       );
     }
     const currentStatus = normalizeOrderStatus(order.status);
-    if (!currentStatus || !canTransitionOrderStatus(currentStatus, parsed.data.status)) {
+    // A second tap on the same button changes nothing and messages nobody.
+    if (currentStatus === parsed.data.status) {
+      return NextResponse.json({ ok: true, status: currentStatus });
+    }
+    if (!currentStatus || !storeMayChangeOrder(currentStatus, parsed.data.status)) {
       return NextResponse.json(
         {
           ok: false,
@@ -74,20 +81,16 @@ export async function PATCH(req: Request, { params }: Params) {
       );
     }
 
-    const updated = await prisma.order.update({
-      where: { id: order.id },
-      data: {
-        status: parsed.data.status,
-        statusReason: parsed.data.reason || null,
-        ...(parsed.data.status === "CANCELLED"
-          ? {
-              riderLat: null,
-              riderLng: null,
-              riderSpeed: null,
-            }
-          : {}),
-      },
+    const moved = await moveOrder(order, {
+      status: parsed.data.status,
+      statusReason: parsed.data.reason || null,
+      ...(parsed.data.status === "CANCELLED"
+        ? { riderLat: null, riderLng: null, riderSpeed: null }
+        : {}),
     });
+    if (!moved) {
+      return NextResponse.json({ ok: false, error: ORDER_CHANGED_MESSAGE }, { status: 409 });
+    }
     await recordOrderEvent({
       orderId: order.id,
       publicId: order.publicId,
@@ -107,6 +110,10 @@ export async function PATCH(req: Request, { params }: Params) {
       // realtime may be disabled in local environments
     }
 
+    if (parsed.data.status === "CANCELLED") {
+      await settleCancellation(order, "store");
+    }
+
     // A ready order goes straight to a free rider; the messages follow the outcome.
     if (parsed.data.status === "READY_FOR_PICKUP") {
       await dispatchReadyOrder(order.id);
@@ -114,7 +121,7 @@ export async function PATCH(req: Request, { params }: Params) {
       await settleWithin(notifyOrderStatusPush(order.id, parsed.data.status), 3000);
     }
 
-    return NextResponse.json({ ok: true, order: updated });
+    return NextResponse.json({ ok: true, status: parsed.data.status });
   } catch (error: unknown) {
     return NextResponse.json(
       { ok: false, error: vendorApiErrorMessage(error, "Failed to update the vendor order.") },

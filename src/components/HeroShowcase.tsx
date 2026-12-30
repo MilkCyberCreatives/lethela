@@ -190,9 +190,12 @@ function Card({ slide, size }: { slide: Slide; size: "main" | "side" }) {
 export default function HeroShowcase({
   main,
   side,
+  hasLiquor,
 }: {
   main: HeroPlacement[];
   side: HeroPlacement[];
+  /** A licensed store has drinks to sell; without one the drinks card would open an empty page. */
+  hasLiquor: boolean;
 }) {
   const slides: Slide[] = [
     ...main.map((placement) => ({ kind: "paid" as const, placement })),
@@ -200,7 +203,7 @@ export default function HeroShowcase({
   ];
   const tiles: Slide[] = [
     ...side.map((placement) => ({ kind: "paid" as const, placement })),
-    ...HOUSE_SIDE,
+    ...HOUSE_SIDE.filter((slide) => hasLiquor || slideKey(slide) !== "house-liquor"),
   ].slice(0, 2);
 
   const track = useRef<HTMLDivElement>(null);
@@ -305,7 +308,9 @@ export default function HeroShowcase({
       </div>
 
       {/* minmax(0,1fr) lets the tiles shrink on a 320 px phone instead of widening the page. */}
-      <div className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 lg:grid-cols-1 lg:grid-rows-2">
+      <div
+        className={`grid gap-3 lg:grid-cols-1 ${tiles.length > 1 ? "grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-rows-2" : "grid-cols-[minmax(0,1fr)]"}`}
+      >
         {tiles.map((tile) => (
           <div key={slideKey(tile)} className="h-36 min-w-0 sm:h-44 lg:h-auto">
             <Card slide={tile} size="side" />

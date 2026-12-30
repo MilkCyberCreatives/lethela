@@ -132,6 +132,7 @@ export default async function HomePage() {
         initialArea={address}
         launchStatus={launchStatus}
         spotlight={vendors.find((vendor) => vendor.isOpen !== false) ?? vendors[0] ?? null}
+        hasLiquor={liquorCount > 0}
         placements={activeHeroPlacements()}
       />
       <section className="container pb-2 pt-4">
