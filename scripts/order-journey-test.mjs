@@ -1314,7 +1314,12 @@ await check("Lethela Corner is found in search and opens Buy for me", async () =
   await guest.getByRole("heading", { name: "Lethela Corner" }).waitFor({ timeout: 15000 });
   assert(/no shop to visit/.test(await bodyText(guest)), "does not say it is online only");
   const bread = guest.getByRole("button", { name: "Add Brown bread 700g" });
-  await bread.click();
+  // A tap before the page has finished loading does nothing, so tap until the first one lands.
+  const firstItem = guest.getByLabel("Item 1", { exact: true });
+  for (let tries = 0; tries < 20 && (await firstItem.inputValue()) === ""; tries++) {
+    await bread.click();
+    await guest.waitForTimeout(300);
+  }
   await bread.click();
   await guest.getByRole("button", { name: "Add Fresh milk 2L" }).click();
   assert((await guest.getByLabel("Item 1", { exact: true }).inputValue()) === "Brown bread 700g");
