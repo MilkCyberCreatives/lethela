@@ -433,3 +433,17 @@ Operational P0s are outside code: complete store hours/menus/addresses and rider
 - `/vendors/lethela-corner` leads to `/buy-for-me`. The homepage, footer and search show Lethela Corner
   only while ordering is open. Name: `src/lib/own-shop.ts`.
 - Owning a store no longer changes an OWNER or staff account to VENDOR (`storeOwnerRole`).
+
+### 30 Dec 2026: full inspection, orders and refunds
+
+- The tracking page asked for more refreshes than the server allowed, so it failed after about 12 minutes,
+  and one failed refresh cleared the page. The limit is higher and a failed refresh keeps the order shown.
+- Refunds could be opened but never closed, and a cancelled paid order opened none. Cancelling now opens a
+  full refund, and Admin > Operations > Refund cases records the reference once the money is paid back. A
+  part refund leaves the order's status alone. Lethela still pays the money back in Ozow or at the bank.
+- Status changes only count if the order hasn't changed meanwhile (`src/lib/order-move.ts`), so two people
+  can't overwrite each other. A store can't change an order once a rider has collected it.
+- A rider who gave an order back can be given it again. Store and rider are told when an order is cancelled.
+- Customers get email for paid, on the way and delivered; guests without an email address get none.
+- The checkout success page waits up to 5 minutes for Ozow's confirmation instead of about 10 seconds.
+- The homepage "Cold drinks, 18+" card shows only while a store has drinks to sell.

@@ -94,6 +94,7 @@ type HeroProps = {
   launchStatus?: MarketplaceLaunchStatus;
   spotlight?: HeroSpotlight | null;
   /** Paid placements showing today (see src/lib/hero-placements.ts). */
+  hasLiquor?: boolean;
   placements?: { main: HeroPlacement[]; side: HeroPlacement[] };
 };
 
@@ -109,6 +110,7 @@ export default function Hero({
   initialArea = null,
   launchStatus = fallbackLaunchStatus,
   spotlight = null,
+  hasLiquor = false,
   placements = { main: [], side: [] },
 }: HeroProps) {
   const router = useRouter();
@@ -553,7 +555,7 @@ export default function Hero({
           {searchNotice ? (
             <p className="mt-4 text-center text-sm text-slate-500">{searchNotice}</p>
           ) : null}
-          <HeroShowcase main={placements.main} side={placements.side} />
+          <HeroShowcase main={placements.main} side={placements.side} hasLiquor={hasLiquor} />
         </div>
       </div>
     </section>

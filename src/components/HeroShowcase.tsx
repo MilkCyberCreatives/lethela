@@ -190,9 +190,12 @@ function Card({ slide, size }: { slide: Slide; size: "main" | "side" }) {
 export default function HeroShowcase({
   main,
   side,
+  hasLiquor,
 }: {
   main: HeroPlacement[];
   side: HeroPlacement[];
+  /** A licensed store has drinks to sell; without one the drinks card would open an empty page. */
+  hasLiquor: boolean;
 }) {
   const slides: Slide[] = [
     ...main.map((placement) => ({ kind: "paid" as const, placement })),
@@ -200,7 +203,7 @@ export default function HeroShowcase({
   ];
   const tiles: Slide[] = [
     ...side.map((placement) => ({ kind: "paid" as const, placement })),
-    ...HOUSE_SIDE,
+    ...HOUSE_SIDE.filter((slide) => hasLiquor || slideKey(slide) !== "house-liquor"),
   ].slice(0, 2);
 
   const track = useRef<HTMLDivElement>(null);

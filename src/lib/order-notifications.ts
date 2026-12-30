@@ -385,14 +385,16 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
     if (claimed) {
       pushQueued = true;
       tasks.push(
-        sendPushToUsers([order.userId], "orderUpdatesEnabled", {
-          title: cashOnDelivery ? "Order placed" : "Order paid",
-          body: cashOnDelivery
-            ? `${orderRef} is placed. Pay ${rand(order.totalCents)} in cash to the rider.`
-            : `${orderRef} has been paid. We will keep you posted as it moves.`,
-          url: `/orders/${orderRef}`,
-          tag: `lethela-order-${orderRef}`,
-        }),
+        notifyCustomerOfOrder(
+          orderId,
+          {
+            title: cashOnDelivery ? "Order placed" : "Order paid",
+            body: cashOnDelivery
+              ? `${orderRef} is placed. Pay ${rand(order.totalCents)} in cash to the rider.`
+              : `${orderRef} for ${rand(order.totalCents)} has been paid. We will keep you posted as it moves.`,
+          },
+          { whatsapp: false },
+        ),
       );
     }
   }
@@ -406,6 +408,13 @@ export async function notifyVendorOfPaidOrder(orderId: string) {
     pushQueued,
   } as const;
 }
+
+const NOTHING_SENT = { sent: 0, failed: 0, total: 0 };
+
+const CUSTOMER_EMAIL_STAGES: Record<string, string> = {
+  ON_THE_WAY: "Your order is on the way",
+  DELIVERED: "Your order was delivered",
+};
 
 export async function notifyOrderStatusPush(
   orderId: string,
@@ -454,7 +463,6 @@ export async function notifyOrderStatusPush(
     order.vendor.ownerId,
     ...order.vendor.members.map((member) => member.userId),
   ].filter((value): value is string => Boolean(value));
-  const customerUserIds = order.userId ? [order.userId] : [];
 
   const [vendorDelivery, customerDelivery] = await Promise.all([
     sendPushToUsers(vendorUserIds, "orderUpdatesEnabled", {
@@ -463,12 +471,21 @@ export async function notifyOrderStatusPush(
       url: "/vendors/dashboard",
       tag: `lethela-order-${orderRef}`,
     }),
-    sendPushToUsers(customerUserIds, "orderUpdatesEnabled", {
-      title: "Order status updated",
-      body: customerBody,
-      url: `/orders/${orderRef}`,
-      tag: `lethela-order-${orderRef}`,
-    }),
+    // The stages a customer waits for also go out by email and bell, for phones without push.
+    !order.userId
+      ? NOTHING_SENT
+      : CUSTOMER_EMAIL_STAGES[status]
+        ? notifyCustomerOfOrder(
+            orderId,
+            { title: CUSTOMER_EMAIL_STAGES[status], body: customerBody },
+            { whatsapp: false },
+          ).then(() => NOTHING_SENT)
+        : sendPushToUsers([order.userId], "orderUpdatesEnabled", {
+            title: "Order status updated",
+            body: customerBody,
+            url: `/orders/${orderRef}`,
+            tag: `lethela-order-${orderRef}`,
+          }),
   ]);
 
   return {
@@ -799,7 +816,8 @@ export async function notifyCustomerOfCancellation(orderId: string) {
     totalCents: order.totalCents,
     orderUrl: absoluteUrl(`/orders/${orderRef}`),
   });
-  const email = cleanLine(order.user?.email);
+  // Guests have a placeholder address that no mail server accepts.
+  const email = isGuestEmail(order.user?.email) ? "" : cleanLine(order.user?.email);
   const phone = cleanLine(details?.whatsappNumber) || cleanLine(details?.customerPhone);
 
   const tasks: Promise<unknown>[] = [];
@@ -841,7 +859,12 @@ export async function notifyCustomerOfCancellation(orderId: string) {
 type OrderMessage = { title: string; body: string };
 
 /** Tells the customer something about their order by bell, push, email and WhatsApp. */
-export async function notifyCustomerOfOrder(orderId: string, message: OrderMessage) {
+export async function notifyCustomerOfOrder(
+  orderId: string,
+  message: OrderMessage,
+  // WhatsApp costs money for each message, so everyday updates leave it out.
+  options: { whatsapp?: boolean } = {},
+) {
   const order = await prisma.order.findUnique({
     where: { id: orderId },
     select: {
@@ -859,9 +882,38 @@ export async function notifyCustomerOfOrder(orderId: string, message: OrderMessa
     userId: order.userId,
     // Guests have a placeholder address that no mail server accepts.
     email: isGuestEmail(order.user?.email) ? "" : cleanLine(order.user?.email),
-    phone: cleanLine(details?.whatsappNumber) || cleanLine(details?.customerPhone),
+    phone:
+      options.whatsapp === false
+        ? ""
+        : cleanLine(details?.whatsappNumber) || cleanLine(details?.customerPhone),
     type: "order-update",
     href: `/orders/${orderRef}`,
+  });
+}
+
+/** Tells a store something about one of its orders. */
+export async function notifyStoreOfOrder(orderId: string, message: OrderMessage) {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: {
+      vendor: {
+        select: {
+          email: true,
+          ownerId: true,
+          members: { select: { userId: true, user: { select: { email: true } } }, take: 20 },
+        },
+      },
+    },
+  });
+  if (!order) return;
+  const { vendor } = order;
+  const userId = vendor.ownerId ?? vendor.members[0]?.userId ?? null;
+  await sendOrderMessage(message, {
+    userId,
+    email: storeAlertEmail(vendor),
+    phone: "",
+    type: "store-update",
+    href: "/vendors/dashboard",
   });
 }
 

@@ -169,6 +169,8 @@ export default function OrderTrackingPage() {
         const json = await response.json().catch(() => ({}));
 
         if (!response.ok || !json?.ok || !json.order) {
+          // A hiccup while the order is on screen: keep showing it and ask again shortly.
+          if (silent && response.status !== 404) return;
           setOrder(null);
           setError(
             response.status === 404
@@ -180,6 +182,7 @@ export default function OrderTrackingPage() {
 
         setOrder(json.order as OrderPayload);
       } catch {
+        if (silent) return;
         setOrder(null);
         setError("Could not load order tracking right now.");
       } finally {

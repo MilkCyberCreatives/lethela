@@ -46,6 +46,10 @@ function normalizeOrderState(payload: OrderResponse): OrderState {
   return "pending";
 }
 
+// Ozow can take a few minutes to confirm: ask quickly at first, then every 10 seconds for 5 minutes.
+const CONFIRM_ATTEMPTS = 34;
+const confirmDelayMs = (attempt: number) => (attempt < 4 ? 2000 : 10_000);
+
 export default function CheckoutSuccessContent({ refId, trackingToken, isSandbox }: Props) {
   const clear = useCart((state) => state.clear);
   const clearedRef = useRef(false);
@@ -72,15 +76,19 @@ export default function CheckoutSuccessContent({ refId, trackingToken, isSandbox
         setOrderData(json.order ?? null);
         setState(nextState);
 
-        if (nextState === "pending" && attempt < 4) {
+        if (nextState === "pending" && attempt < CONFIRM_ATTEMPTS) {
           const timeoutId = window.setTimeout(() => {
             void fetchOrderState(attempt + 1);
-          }, 2000);
+          }, confirmDelayMs(attempt));
           timeouts.push(timeoutId);
         }
       } catch {
-        if (!cancelled) {
-          setState("pending");
+        if (cancelled) return;
+        setState("pending");
+        if (attempt < CONFIRM_ATTEMPTS) {
+          timeouts.push(
+            window.setTimeout(() => void fetchOrderState(attempt + 1), confirmDelayMs(attempt)),
+          );
         }
       }
     };

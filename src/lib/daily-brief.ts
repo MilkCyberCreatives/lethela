@@ -12,6 +12,7 @@ import {
   settleWithin,
   splitCsv,
 } from "@/lib/notification-channels";
+import { countOpenRefundCases } from "@/lib/order-operations";
 import { claimOrderNotification, releaseOrderNotification } from "@/lib/order-notifications";
 import { ONLINE_PAID_STATUSES, CONFIRMED_PAYMENT_STATUSES } from "@/lib/payment-status";
 import { listRecentPlatformMessages } from "@/lib/platform-messages";
@@ -202,7 +203,7 @@ export async function loadDailyBrief(now = new Date()): Promise<DailyBrief> {
         createdAt: { lt: new Date(now.getTime() - STUCK_ORDER_MS), gte: weekAgo },
       },
     }),
-    prisma.order.count({ where: { status: "REFUND_REQUESTED" } }),
+    countOpenRefundCases(),
     prisma.user.count({
       where: {
         createdAt: range,
