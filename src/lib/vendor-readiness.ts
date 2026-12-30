@@ -1,5 +1,3 @@
-import { OWN_SHOP } from "@/lib/own-shop";
-
 export const VENDOR_STATUS = {
   DRAFT: "DRAFT",
   SUBMITTED: "SUBMITTED",
@@ -88,9 +86,8 @@ export function hasRealStoreName(value: string | null | undefined) {
 }
 
 // Lethela's own owner and pilot stores ("Lethela", "Lethela Owner Store", "Lethela Pilot Kitchen")
-// are internal accounts, not stores customers can order from. Lethela's own shop is a real store.
+// are internal accounts, not stores customers can order from.
 export function isTestStoreName(name: string) {
-  if (name.trim().toLowerCase() === OWN_SHOP.name.toLowerCase()) return false;
   return /^(test|testing|asdf|qwerty|sample|example|lethela)\b/i.test(name.trim());
 }
 

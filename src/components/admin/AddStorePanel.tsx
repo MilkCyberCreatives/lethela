@@ -5,7 +5,6 @@ import { Plus, Trash2 } from "lucide-react";
 import { SetupLinkActions, type SetupLink } from "@/components/admin/OwnerSetupLink";
 import { dashButton, dashField, Notice, Panel } from "@/components/dashboard/kit/ui";
 import { customerPriceCents } from "@/lib/pricing";
-import { OWN_SHOP } from "@/lib/own-shop";
 import { DEFAULT_PROVINCE, SA_PROVINCES } from "@/lib/provinces";
 import { STORE_TYPES } from "@/lib/vendor-readiness";
 
@@ -53,14 +52,7 @@ async function uploadPhoto(file: File) {
 }
 
 // Lets Lethela set up a store and its menu for an owner who agreed to join, then hand it over.
-// With `ownShop` it sets up Lethela's own shop instead, which has no other owner to hand over to.
-export default function AddStorePanel({
-  onCreated,
-  ownShop = false,
-}: {
-  onCreated: () => void;
-  ownShop?: boolean;
-}) {
+export default function AddStorePanel({ onCreated }: { onCreated: () => void }) {
   const [open, setOpen] = useState(false);
   const [rows, setRows] = useState<ItemRow[]>(() => [emptyRow()]);
   const [days, setDays] = useState<number[]>([]);
@@ -94,13 +86,13 @@ export default function AddStorePanel({
           image: row.photo ? await uploadPhoto(row.photo) : null,
         });
       }
-      const response = await fetch(ownShop ? "/api/admin/own-shop" : "/api/admin/vendors/create", {
+      const response = await fetch("/api/admin/vendors/create", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          ...(ownShop
-            ? {}
-            : { storeName: text("storeName"), ownerName: text("ownerName"), email: text("email") }),
+          storeName: text("storeName"),
+          ownerName: text("ownerName"),
+          email: text("email"),
           phone: text("phone"),
           storeType: text("storeType"),
           address: text("address"),
@@ -115,10 +107,6 @@ export default function AddStorePanel({
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok || !json.ok) throw new Error(json.error || "Could not create the store.");
-      if (ownShop) {
-        onCreated();
-        return;
-      }
       setCreated({
         name: json.vendor.name,
         items: json.itemCount,
@@ -139,7 +127,7 @@ export default function AddStorePanel({
     return (
       <button type="button" className={dashButton.primary} onClick={() => setOpen(true)}>
         <Plus aria-hidden="true" />
-        {ownShop ? `Set up ${OWN_SHOP.name}` : "Add a store"}
+        Add a store
       </button>
     );
   }
@@ -152,12 +140,8 @@ export default function AddStorePanel({
 
   return (
     <Panel
-      title={ownShop ? `Set up ${OWN_SHOP.name}` : "Add a store for an owner"}
-      description={
-        ownShop
-          ? "Lethela's own shop. You run it from your own account, so there is no extra password."
-          : "Only for an owner who agreed to join. They choose their own password at the end."
-      }
+      title="Add a store for an owner"
+      description="Only for an owner who agreed to join. They choose their own password at the end."
       action={
         <button type="button" className={dashButton.quiet} onClick={close}>
           Close
@@ -175,22 +159,13 @@ export default function AddStorePanel({
       ) : (
         <form className="space-y-5" onSubmit={(event) => void submit(event)}>
           <div className="grid gap-4 sm:grid-cols-2">
-            {ownShop ? null : (
-              <>
-                <Field label="Store name" name="storeName" required minLength={2} />
-                <Field label="Owner's name" name="ownerName" />
-                <Field label="Owner's email" name="email" type="email" required />
-              </>
-            )}
-            <Field
-              label={ownShop ? "Shop phone number" : "Owner's WhatsApp number"}
-              name="phone"
-              type="tel"
-              required
-            />
-            <Field label="Street address" name="address" required={ownShop} />
-            <Field label="Township or suburb" name="suburb" required={ownShop} />
-            <Field label="City or town" name="city" required={ownShop} />
+            <Field label="Store name" name="storeName" required minLength={2} />
+            <Field label="Owner's name" name="ownerName" />
+            <Field label="Owner's email" name="email" type="email" required />
+            <Field label="Owner's WhatsApp number" name="phone" type="tel" required />
+            <Field label="Street address" name="address" />
+            <Field label="Township or suburb" name="suburb" />
+            <Field label="City or town" name="city" />
             <label className="grid gap-1.5">
               <span className={dashField.label}>Province</span>
               <select className={dashField.input} name="province" defaultValue={DEFAULT_PROVINCE}>
@@ -238,9 +213,7 @@ export default function AddStorePanel({
           </fieldset>
 
           <fieldset className="space-y-3">
-            <legend className={dashField.label}>
-              {ownShop ? "What the shop sells" : "Menu, at the store's own prices"}
-            </legend>
+            <legend className={dashField.label}>Menu, at the store&apos;s own prices</legend>
             {rows.map((row, index) => (
               <div
                 key={row.key}

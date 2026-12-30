@@ -3,13 +3,14 @@ import { ClipboardList, CreditCard, ReceiptText, ShoppingBasket } from "lucide-r
 import BuyForMeForm from "@/components/BuyForMeForm";
 import PageShell from "@/components/PageShell";
 import { ERRAND_NOT_ALLOWED, errandHours, errandHoursLabel } from "@/lib/errands";
+import { OWN_SHOP } from "@/lib/own-shop";
 import { isOrderingPaused } from "@/lib/ordering";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Buy for me",
+  title: `${OWN_SHOP.name}: we buy it for you`,
   description:
-    "Send Lethela to a shop near you. Pay online first, we buy what is on your list, deliver it with the slip and return what we did not spend.",
+    "Lethela Corner is Lethela's online shop. Send us to a shop near you: pay online first, we buy what is on your list, deliver it with the slip and return what we did not spend.",
   path: "/buy-for-me",
   // Search engines should only find it while people can use it.
   noIndex: isOrderingPaused(),
@@ -42,10 +43,11 @@ export default function BuyForMePage() {
   return (
     <PageShell>
       <div className="max-w-3xl">
-        <h1 className="text-3xl font-bold md:text-4xl">Buy for me</h1>
+        <h1 className="text-3xl font-bold md:text-4xl">{OWN_SHOP.name}</h1>
+        <p className="mt-1 text-lg font-semibold text-lethela-primary">Buy for me</p>
         <p className="mt-3 text-base leading-7 text-slate-600">
-          Need something from a shop that is not on Lethela? Tell us what to buy. We fetch it and
-          bring it to your door.
+          Need something from a shop nearby? Tell us what to buy. We fetch it and bring it to your
+          door. {OWN_SHOP.online}
         </p>
       </div>
 

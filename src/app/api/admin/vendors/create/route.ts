@@ -3,11 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireAdminRequest } from "@/lib/admin-auth";
 import { logAdminAudit } from "@/lib/admin-audit";
-import { ManagedStoreSchema, storeSlug } from "@/lib/managed-stores";
+import { ManagedStoreSchema, storeSlug, weekHours } from "@/lib/managed-stores";
 import { resolveAppBaseUrl } from "@/lib/password-reset";
 import { isUniqueConstraintError } from "@/lib/registration-schema";
 import { VENDOR_STATUS } from "@/lib/vendor-readiness";
-import { createDraftStore } from "@/server/create-store";
 import { buildOwnerSetupLink } from "@/server/owner-setup-link";
 
 const PRIVATE_HEADERS = { "cache-control": "private, no-store" };
@@ -53,12 +52,43 @@ export async function POST(req: NextRequest) {
         data: { email: store.email, name: store.ownerName, phone: store.phone, role: "VENDOR" },
         select: { id: true, email: true, name: true },
       });
-      const vendor = await createDraftStore(tx, store, {
-        name: store.storeName,
-        slug,
-        email: store.email,
-        ownerId: user.id,
+      const vendor = await tx.vendor.create({
+        data: {
+          name: store.storeName,
+          slug,
+          email: store.email,
+          phone: store.phone,
+          address: store.address,
+          suburb: store.suburb,
+          township: store.suburb,
+          city: store.city,
+          province: store.province,
+          storeType: store.storeType || null,
+          ownerId: user.id,
+          status: VENDOR_STATUS.DRAFT,
+          isActive: false,
+          cuisine: "[]",
+          members: { create: { userId: user.id, role: "OWNER" } },
+          hours: { create: weekHours(store) },
+        },
+        select: { id: true, name: true, slug: true, phone: true },
       });
+      if (store.items.length > 0) {
+        const section = await tx.menuSection.create({
+          data: { vendorId: vendor.id, title: "Menu" },
+          select: { id: true },
+        });
+        await tx.item.createMany({
+          data: store.items.map((item) => ({
+            vendorId: vendor.id,
+            sectionId: section.id,
+            name: item.name,
+            description: item.description,
+            priceCents: item.priceCents,
+            image: item.image || null,
+          })),
+        });
+      }
       return { user, vendor };
     });
 

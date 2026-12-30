@@ -1,51 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { storeOwnerRole } from "../src/lib/auth-roles";
+import { ERRAND_STORE_SLUG } from "../src/lib/errands";
 import { DEPARTED_STORES } from "../src/lib/departed-stores";
-import { OwnShopSchema, storeSlug } from "../src/lib/managed-stores";
-import { OWN_SHOP, ownShopItemProblem } from "../src/lib/own-shop";
-import { isPublicCatalogVendor } from "../src/lib/public-catalog";
-import { isTestStoreName } from "../src/lib/vendor-readiness";
+import { OWN_SHOP, isOwnShop } from "../src/lib/own-shop";
 
-const shop = {
-  phone: "0720000001",
-  address: "Stand 1",
-  suburb: "Test Suburb",
-  city: "Test City",
-  province: "Gauteng",
-  openDays: [1],
-  items: [{ name: "Bread", priceCents: 1800 }],
-};
-const problem = (change: object) =>
-  OwnShopSchema.safeParse({ ...shop, ...change }).error?.issues[0]?.message;
-
-test("Lethela's own shop is a public store, although other Lethela stores are test accounts", () => {
-  assert.equal(isTestStoreName(OWN_SHOP.name), false);
-  assert.equal(isTestStoreName("Lethela Owner Store"), true);
-  assert.equal(isPublicCatalogVendor(OWN_SHOP), true);
-  assert.equal(storeSlug(OWN_SHOP.name), OWN_SHOP.slug);
+test("the shop link leads to Buy for me, never to a store page with an address", () => {
+  const page = fs.readFileSync("src/app/vendors/[slug]/page.tsx", "utf8");
+  assert.equal(OWN_SHOP.path, "/buy-for-me");
+  assert.equal(page.match(/if \(isOwnShop\(slug\)\) redirect\(OWN_SHOP\.path\)/g)?.length, 2);
+  assert.equal(isOwnShop("lethela-corner"), true);
+  assert.equal(isOwnShop(ERRAND_STORE_SLUG), false);
 });
 
-test("the own shop never matches a store that left, so its messages are not blocked", () => {
+test("customers are told there is no shop to visit", () => {
+  assert.match(OWN_SHOP.online, /online only/);
+  assert.match(fs.readFileSync("src/app/buy-for-me/page.tsx", "utf8"), /OWN_SHOP\.online/);
+});
+
+test("the own shop shares nothing with a store that left", () => {
   for (const store of DEPARTED_STORES) {
     assert.ok(!OWN_SHOP.slug.startsWith(store.slug));
     assert.ok(!OWN_SHOP.name.toLowerCase().includes(store.name.toLowerCase()));
   }
-});
-
-test("the own shop needs a full address, an open day and an item before it is saved", () => {
-  assert.equal(problem({}), undefined);
-  assert.match(problem({ address: "" })!, /full address/);
-  assert.match(problem({ openDays: [] })!, /open day/);
-  assert.match(problem({ items: [] })!, /at least one item/);
-  assert.match(problem({ openMin: 600, closeMin: 540 })!, /after opening/);
-});
-
-test("the own shop can't list alcohol or tobacco, but can list everyday goods", () => {
-  assert.match(problem({ items: [{ name: "Castle Lite 6 pack", priceCents: 9000 }] })!, /licence/);
-  assert.match(ownShopItemProblem("Cigarettes")!, /tobacco/);
-  assert.equal(ownShopItemProblem("Ginger beer 2L"), null);
-  assert.equal(ownShopItemProblem("Panado"), null);
 });
 
 test("owning a store never demotes Lethela's owner or staff", () => {
