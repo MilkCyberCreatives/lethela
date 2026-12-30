@@ -24,6 +24,7 @@ import {
   errandsOpenAt,
   type ErrandSubstitution,
 } from "@/lib/errands";
+import { OWN_SHOP_SHELF } from "@/lib/own-shop-shelf";
 import { formatZAR } from "@/lib/format";
 import { persistPreferredLocation, readPreferredLocation } from "@/lib/location-preference";
 import { canBypassOrderingPause, isOrderingPausedFor } from "@/lib/ordering";
@@ -180,11 +181,14 @@ export default function BuyForMeForm({ hours }: { hours: { from: number; to: num
 
   if (isOrderingPausedFor(role)) {
     return (
-      <div
-        role="status"
-        className="mt-6 max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
-      >
-        {ERRANDS_CLOSED_MESSAGE}
+      <div className="mt-6 max-w-3xl space-y-4">
+        <div
+          role="status"
+          className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+        >
+          {ERRANDS_CLOSED_MESSAGE}
+        </div>
+        <Shelf />
       </div>
     );
   }
@@ -201,6 +205,20 @@ export default function BuyForMeForm({ hours }: { hours: { from: number; to: num
         position === index ? { ...line, ...patch } : line,
       ),
     });
+  }
+
+  /** Puts a product on the list, or one more of it when it is already there. */
+  function pick(name: string) {
+    const at = draft.lines.findIndex((line) => line.name.trim() === name);
+    if (at >= 0) {
+      return changeLine(at, { qty: String(Math.min(99, (Number(draft.lines[at].qty) || 1) + 1)) });
+    }
+    const filled = draft.lines.filter((line) => line.name.trim());
+    if (filled.length >= ERRAND_MAX_LINES) {
+      return setError(`One request holds up to ${ERRAND_MAX_LINES} different items.`);
+    }
+    setError(null);
+    change({ lines: [...filled, { name, qty: "1" }] });
   }
 
   function field(name: TextField, label: string, placeholder: string, more: object = {}) {
@@ -332,8 +350,17 @@ export default function BuyForMeForm({ hours }: { hours: { from: number; to: num
         />
       ) : (
         <form onSubmit={(event) => void review(event)} className="space-y-4" noValidate>
+          <Shelf
+            onPick={pick}
+            picked={Object.fromEntries(
+              draft.lines.map((line) => [line.name.trim(), Number(line.qty) || 1]),
+            )}
+          />
           <section className={cardClass}>
-            <h2 className="mb-3 text-lg font-bold">What must we buy?</h2>
+            <h2 className="text-lg font-bold">Buy for me</h2>
+            <p className="mb-3 mt-1 text-sm leading-6 text-slate-600">
+              Your list. Type anything else you want, and tell us which shop to buy it from.
+            </p>
             <div className="grid gap-3 md:grid-cols-2">
               {field("shopName", "Shop name", "e.g. the supermarket you like")}
               {field("shopArea", "Where is the shop?", "e.g. mall, street or suburb", {
@@ -600,6 +627,64 @@ function Review({
       >
         {busy ? "Opening Ozow..." : `Pay ${formatZAR(quote.totalCents)} with Ozow`}
       </Button>
+    </section>
+  );
+}
+
+/**
+ * Lethela Corner's products. Tapping one puts it on the list below. Without `onPick` the
+ * products are only shown, for when the shop is closed.
+ */
+function Shelf({
+  onPick,
+  picked = {},
+}: {
+  onPick?: (name: string) => void;
+  picked?: Record<string, number>;
+}) {
+  return (
+    <section className={cardClass} aria-labelledby="shelf-title">
+      <h2 id="shelf-title" className="text-lg font-bold">
+        Products
+      </h2>
+      <p className="mt-1 text-sm leading-6 text-slate-600">
+        {onPick ? "Tap what you need and it goes on your list. " : ""}
+        You pay the price on the shop&apos;s till slip, never more than the limit you set.
+      </p>
+      {OWN_SHOP_SHELF.map((group) => (
+        <div key={group.title} className="mt-4">
+          <h3 className="text-sm font-semibold text-slate-900">{group.title}</h3>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {group.items.map((name) => (
+              <li key={name}>
+                {onPick ? (
+                  <button
+                    type="button"
+                    aria-label={`Add ${name}`}
+                    onClick={() => onPick(name)}
+                    className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm ${
+                      picked[name]
+                        ? "border-lethela-primary bg-lethela-primary/10 font-semibold text-slate-900"
+                        : "border-slate-300 text-slate-800"
+                    }`}
+                  >
+                    {name}
+                    {picked[name] ? (
+                      <span aria-hidden="true">x {picked[name]}</span>
+                    ) : (
+                      <Plus className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                    )}
+                  </button>
+                ) : (
+                  <span className="inline-flex min-h-9 items-center rounded-full border border-slate-200 px-3 text-sm text-slate-700">
+                    {name}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
   );
 }

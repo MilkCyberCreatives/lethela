@@ -1313,6 +1313,13 @@ await check("Lethela Corner is found in search and opens Buy for me", async () =
   await guest.waitForURL(/\/buy-for-me/);
   await guest.getByRole("heading", { name: "Lethela Corner" }).waitFor({ timeout: 15000 });
   assert(/no shop to visit/.test(await bodyText(guest)), "does not say it is online only");
+  const bread = guest.getByRole("button", { name: "Add Brown bread 700g" });
+  await bread.click();
+  await bread.click();
+  await guest.getByRole("button", { name: "Add Fresh milk 2L" }).click();
+  assert((await guest.getByLabel("Item 1", { exact: true }).inputValue()) === "Brown bread 700g");
+  assert((await guest.getByLabel("How many of item 1").inputValue()) === "2", "tap twice is not 2");
+  assert((await guest.getByLabel("Item 2", { exact: true }).inputValue()) === "Fresh milk 2L");
   await shot(guest, "own-shop-page");
   await go(guest, "/");
   await guest.getByRole("heading", { name: "Lethela Corner" }).scrollIntoViewIfNeeded();
