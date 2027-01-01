@@ -132,7 +132,10 @@ const nextConfig = {
   // The package for Lethela's own server is made from this (scripts/build-in-house-package.mjs).
   output: process.env.VERCEL || process.env.LETHELA_PACKAGE === "1" ? "standalone" : undefined,
   async rewrites() {
-    if (!backend || process.env.LETHELA_IN_HOUSE === "true") return [];
+    // Only the live site. Previews, tests and the server itself must never reach the live data.
+    if (!backend || !process.env.VERCEL) return [];
+    if (!process.env.VERCEL_ENV) throw new Error("Vercel does not say if this is the live site");
+    if (process.env.VERCEL_ENV !== "production") return [];
     const { frontDoorRewrites } = await import("./in-house/front-door.mjs");
     return { beforeFiles: frontDoorRewrites(backend, process.env.NEXTAUTH_SECRET) };
   },

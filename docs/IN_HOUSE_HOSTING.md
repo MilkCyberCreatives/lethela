@@ -23,7 +23,7 @@ ever see www.lethela.co.za, and opening the other address directly sends them th
 ## The switch
 
 `in-house/front-door.json` holds the server's address. Empty: Vercel runs the site itself. Filled in
-and merged: Vercel passes visitors on. Emptying it again goes back to Neon, which is safe only until
+and merged: Vercel passes visitors on (only the live site does; previews and tests never do). Emptying it again goes back to Neon, which is safe only until
 new orders or accounts have been saved on the server.
 
 ## The move, in order
