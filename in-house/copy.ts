@@ -13,6 +13,7 @@ import {
   fingerprint,
   kindOf,
   toSqlite,
+  toSqliteIndex,
 } from "./copy-format.ts";
 import { type PrivateKeys, createKeys, open, signRequest } from "./seal.ts";
 import { addMissing, openDatabase, readSchema } from "./schema.ts";
@@ -81,12 +82,9 @@ async function copyTable(keys: PrivateKeys, db: ReturnType<typeof openDatabase>,
     });
   }
   for (const definition of table.indexes) {
-    const parts = /^CREATE (UNIQUE )?INDEX (\S+) ON \S+ USING btree (\([^()]+\))$/.exec(definition);
-    if (!parts) throw new Error(`Cannot copy this index: ${definition}`);
-    const name = parts[2].replace(/^"|"$/g, "");
-    db.exec(
-      `CREATE ${parts[1] ?? ""}INDEX IF NOT EXISTS ${q(name)} ON ${q(table.name)} ${parts[3]}`,
-    );
+    const index = toSqliteIndex(table.name, definition);
+    if (index) db.exec(index);
+    else console.log(`Left out, only for speed: ${definition}`);
   }
   const insert = db.prepare(
     `INSERT INTO ${q(table.name)} (${table.columns.map((c) => q(c.name)).join(", ")})
@@ -159,6 +157,18 @@ async function copyData(keys: PrivateKeys, trial: boolean) {
   };
   clear();
   const before = await askJson<TableInfo[]>(keys, { what: "tables" });
+  // Says everything that cannot be copied at once, before the long part starts.
+  const problems = before.flatMap((table) =>
+    table.indexes.flatMap((definition) => {
+      try {
+        toSqliteIndex(table.name, definition);
+        return [];
+      } catch (error) {
+        return [(error as Error).message];
+      }
+    }),
+  );
+  if (problems.length) throw new Error(problems.join("; "));
   const db = openDatabase(file);
   db.exec("PRAGMA foreign_keys = OFF; PRAGMA synchronous = OFF");
   addMissing(db, readSchema(RELEASE));

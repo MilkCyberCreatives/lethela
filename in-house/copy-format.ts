@@ -38,6 +38,20 @@ export const SQLITE_TYPE: Record<Kind, string> = {
   bytes: "BLOB",
 };
 
+/**
+ * The same index for SQLite. One that only makes PostgreSQL faster (such as its word search) is left
+ * out: it holds no data. A unique one is a rule about the data, so it must come across or stop the copy.
+ */
+export function toSqliteIndex(table: string, definition: string): string | null {
+  const parts = /^CREATE (UNIQUE )?INDEX (\S+) ON \S+ USING btree (\([^()]+\))$/.exec(definition);
+  if (parts) {
+    const name = parts[2].replace(/^"|"$/g, "");
+    return `CREATE ${parts[1] ?? ""}INDEX IF NOT EXISTS "${name}" ON "${table}" ${parts[3]}`;
+  }
+  if (/^CREATE INDEX /.test(definition)) return null;
+  throw new Error(`Cannot copy this rule: ${definition}`);
+}
+
 /** A value as PostgreSQL's JSON prints it, turned into what SQLite keeps. */
 export function toSqlite(kind: Kind, value: unknown): Value {
   if (value === null || value === undefined) return null;

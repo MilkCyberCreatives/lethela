@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { fingerprint, kindOf, toSqlite } from "../in-house/copy-format";
+import { fingerprint, kindOf, toSqlite, toSqliteIndex } from "../in-house/copy-format";
 import { frontDoorPath, readFrontDoor } from "../in-house/front-door.mjs";
 import { giveNextItsKeys } from "../in-house/next-keys";
 import { addMissing } from "../in-house/schema";
@@ -145,4 +145,18 @@ test("the server gives Next its own keys, the same after every restart", () => {
   assert.notEqual(keysFor("one"), keysFor("two"));
   assert.notEqual(keysFor(), keysFor());
   fs.rmSync(built, { recursive: true });
+});
+
+test("indexes come across, except those that only make PostgreSQL faster", () => {
+  assert.equal(
+    toSqliteIndex(
+      "Order",
+      'CREATE UNIQUE INDEX "Order_ozowTxnId_key" ON public."Order" USING btree ("ozowTxnId")',
+    ),
+    'CREATE UNIQUE INDEX IF NOT EXISTS "Order_ozowTxnId_key" ON "Order" ("ozowTxnId")',
+  );
+  const search = `CREATE INDEX product_search_tsv_idx ON public."Product" USING gin (to_tsvector('simple'::regconfig, name))`;
+  assert.equal(toSqliteIndex("Product", search), null);
+  const rule = `CREATE UNIQUE INDEX one ON public."User" USING btree (lower(email))`;
+  assert.throws(() => toSqliteIndex("User", rule), /Cannot copy this rule/);
 });
