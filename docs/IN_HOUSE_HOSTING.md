@@ -40,4 +40,10 @@ new orders or accounts have been saved on the server.
 
 If step 4 cannot finish, empty `front-door.json` and merge: the old site is back, unchanged.
 
+First try, 1 January 2027: the copy matched and the server opened, but Axxess's own bot protection
+showed visitors coming through Vercel a "One moment, please..." page, so the switch was undone within
+the hour. The data copied then is still in `data/lethela.db` on the server and is not in use. Before
+the next try, Axxess must let Vercel's visitors through, and that file must be moved aside, because
+nothing is copied while it exists.
+
 Nothing in Neon is changed or deleted by any of this.

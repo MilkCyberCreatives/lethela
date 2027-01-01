@@ -122,6 +122,12 @@ function backup() {
   log(`Backup made: lethela-${day}.db`);
 }
 
+/** Whether Vercel passes visitors on to this server, in the version that is installed here. */
+function isOpen() {
+  const file = at("current", "in-house", "front-door.json");
+  return Boolean(JSON.parse(fs.readFileSync(file, "utf8")).backend);
+}
+
 /**
  * The one-time move. While Vercel still runs the site this only tries the copy, until it has worked
  * once. When Vercel passes visitors on (front-door.json), it brings the settings and then the data.
@@ -130,9 +136,7 @@ function backup() {
 function move() {
   if (fs.existsSync(DATABASE) || !fs.existsSync(at("private", "key.json"))) return;
   if (Date.now() < MOVE_FROM) return;
-  const { backend } = JSON.parse(
-    fs.readFileSync(at("current", "in-house", "front-door.json"), "utf8"),
-  );
+  const backend = isOpen();
   const status = fs.existsSync(MOVE_STATUS) ? fs.readFileSync(MOVE_STATUS, "utf8") : "";
   if (!backend && status.includes("Trial copy matched")) return;
   for (const part of backend ? ["settings", "data"] : ["trial"]) {
@@ -150,7 +154,8 @@ function move() {
 }
 
 async function sweep() {
-  if (!fs.existsSync(DATABASE)) return;
+  // While Vercel runs the site itself, that site sends the messages. Two would send them twice.
+  if (!fs.existsSync(DATABASE) || !isOpen()) return;
   const answer = await openSite("/api/cron/order-sweep");
   if (!answer.ok) throw new Error(`The order check answered ${answer.status}`);
 }
